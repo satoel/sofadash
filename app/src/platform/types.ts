@@ -1,0 +1,61 @@
+export interface AppInfo {
+  id: string;
+  name: string;
+  show: boolean;
+  iconPath: string | null;
+}
+
+export interface VideoSource {
+  /** Stable key, e.g. "HDMI2". */
+  id: string;
+  type: string;
+  number: number;
+  /** Name reported by the TV. Empty on the TU7100. */
+  editName: string;
+  hasSignal: boolean;
+}
+
+export interface Rect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export type RemoteKey = 'back' | 'red' | 'green' | 'yellow' | 'blue';
+
+export interface PlatformAdapter {
+  readonly kind: 'tizen' | 'mock';
+  apps: {
+    /** Slow on a real TV (2.6 to 3.7 s): never await it before painting. */
+    list(): Promise<AppInfo[]>;
+    launch(appId: string): Promise<void>;
+  };
+  /** The TV has a single video window, so each call replaces whatever was showing. */
+  video: {
+    /** HDMI inputs, the ones with signal first. */
+    listSources(): Promise<VideoSource[]>;
+    /** Live video in front of the page. Resolves false if a later call replaced it. */
+    showPreview(source: VideoSource, rect: Rect): Promise<boolean>;
+    /** Full-screen video behind the page. Resolves false if a later call replaced it. */
+    showBehind(source: VideoSource): Promise<boolean>;
+    /** Leaves the app and opens the TV's native viewer. */
+    openDirect(source: VideoSource): Promise<void>;
+    hide(): Promise<void>;
+  };
+  /** Global TV mute. Whoever changes it must restore the user's state. */
+  audio: {
+    isMuted(): boolean;
+    setMuted(muted: boolean): void;
+  };
+  keys: {
+    readonly codes: Readonly<Record<number, RemoteKey>>;
+    /** Asks the TV to send the color keys to the app. */
+    register(): void;
+  };
+  lifecycle: {
+    isVisible(): boolean;
+    onVisibilityChange(listener: (visible: boolean) => void): () => void;
+    exit(): void;
+  };
+}

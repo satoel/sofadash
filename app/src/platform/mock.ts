@@ -1,0 +1,91 @@
+import { documentVisibility, FULL_SCREEN, setPageTransparent, sortSources } from './shared';
+import type { PlatformAdapter, Rect, VideoSource } from './types';
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+const SOURCES: VideoSource[] = [
+  { id: 'HDMI1', type: 'HDMI', number: 1, editName: '', hasSignal: false },
+  { id: 'HDMI2', type: 'HDMI', number: 2, editName: '', hasSignal: true },
+];
+
+const APPS = [
+  ['MoonLightS.MoonlightWasm', 'Moonlight'],
+  ['AprZAARz4r.Jellyfin', 'Jellyfin'],
+  ['MCmYXNxgcu.DisneyPlus', 'Disney+'],
+  ['org.tizen.netflix-app', 'Netflix'],
+] as const;
+
+/** Browser stand-in for the TV, with the delays measured on the TU7100. */
+export function createMockPlatform(): PlatformAdapter {
+  let muted = false;
+  let videoCall = 0;
+  let firstShow = true;
+  let layer: HTMLElement | null = null;
+
+  function removeLayer() {
+    if (layer) layer.remove();
+    layer = null;
+  }
+
+  async function show(source: VideoSource, rect: Rect, behind: boolean): Promise<boolean> {
+    const current = ++videoCall;
+    await wait(firstShow ? 673 : 75);
+    if (current !== videoCall) return false;
+    firstShow = false;
+    removeLayer();
+    setPageTransparent(behind);
+    layer = document.createElement('div');
+    layer.className = 'mock-video';
+    layer.textContent = source.hasSignal ? `PS5 · HDMI ${source.number}` : 'Sin señal';
+    layer.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;z-index:${behind ? -1 : 10}`;
+    document.body.appendChild(layer);
+    return true;
+  }
+
+  return {
+    kind: 'mock',
+    apps: {
+      async list() {
+        await wait(2600);
+        return APPS.map(([id, name]) => ({ id, name, show: true, iconPath: null }));
+      },
+      async launch(appId) {
+        console.info('[mock] launch', appId);
+      },
+    },
+    video: {
+      async listSources() {
+        await wait(164);
+        return sortSources(SOURCES);
+      },
+      showPreview: (source, rect) => show(source, rect, false),
+      showBehind: (source) => show(source, FULL_SCREEN, true),
+      async openDirect(source) {
+        console.info('[mock] native viewer', source.id);
+      },
+      async hide() {
+        videoCall++;
+        setPageTransparent(false);
+        removeLayer();
+      },
+    },
+    audio: {
+      isMuted: () => muted,
+      setMuted(value) {
+        muted = value;
+        console.info('[mock] mute', value);
+      },
+    },
+    keys: {
+      // Backspace, then 1 to 4.
+      codes: { 8: 'back', 49: 'red', 50: 'green', 51: 'yellow', 52: 'blue' },
+      register() {},
+    },
+    lifecycle: {
+      ...documentVisibility,
+      exit() {
+        console.info('[mock] exit');
+      },
+    },
+  };
+}

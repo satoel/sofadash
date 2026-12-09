@@ -18,7 +18,11 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 
 ## Fase 0 (0.1)
 
+Abrir Sofadash: aparece una pantalla de prueba con una fila y una grilla.
+
 - [ ] La .wgt se instala y abre.
-- [ ] El foco se mueve con las flechas y Back sale de la app.
-- [ ] Las cuatro teclas de colores llegan.
-- [ ] DOM listo en menos de 600 ms (se muestra en pantalla en el modo debug).
+- [ ] El foco se mueve con las flechas por la fila y la grilla, y Back sale de la app. El cierre usa `getCurrentApplication().exit()`, que la sonda no probó.
+- [ ] Las cuatro teclas de colores llegan: abajo aparece un ✓ al lado de cada una.
+- [ ] DOM listo en menos de 600 ms: se ve arriba a la derecha. Anotar el número con la app recién instalada y en otras dos aperturas.
+- [ ] Mantener azul 1 segundo muestra los tiempos de arranque (y los vuelve a ocultar). Sacarle una foto.
+- [ ] OK sobre la tarjeta HDMI 2 muestra la imagen en vivo adentro de la tarjeta, sin tapar el borde; OK otra vez la saca. **Se escucha** el sonido de la entrada: el mute llega en la fase 1.

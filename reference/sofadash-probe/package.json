@@ -1,0 +1,21 @@
+{
+  "name": "sofadash-probe",
+  "version": "0.1.1",
+  "description": "Sonda de compatibilidad de Sofadash: lista y abre apps nativas desde TizenBrew y mide el arranque",
+  "packageType": "app",
+  "appName": "Sofadash Probe",
+  "appPath": "app/index.html",
+  "serviceFile": "service.js",
+  "keys": [
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue"
+  ],
+  "keywords": [
+    "tizenbrew",
+    "tizen",
+    "samsung"
+  ],
+  "license": "MIT"
+}

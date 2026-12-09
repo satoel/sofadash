@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sofadash — Sistema visual y foco</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9CDD3}a:hover{color:#F3F4F6}
+.lbl{margin:0 0 20px;font-size:20px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#8B929B}
+.sw{display:flex;flex-direction:column;gap:12px;font-size:20px;color:#C9CDD3}
+.sw i{display:block;height:96px;border-radius:16px;border:1px solid #2A2D33}
+.sw small{font-size:18px;color:#8B929B}
+.ts{display:flex;align-items:baseline;justify-content:space-between;padding:14px 0;border-bottom:1px solid #1A1C20}
+.ts small{font-size:20px;color:#8B929B}
+.fs{width:200px;height:128px;box-sizing:border-box;padding:20px;border-radius:20px;background:#15171B;border:2px solid #1F2227;display:flex;align-items:flex-end;color:#E6E8EB;font:inherit;font-size:22px;font-weight:600;text-align:left}
+.cap{margin:20px 0 0;font-size:20px;color:#C9CDD3}
+.cap small{display:block;margin-top:4px;font-size:18px;color:#8B929B}
+</style>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 64px 96px; background: #0B0C0E; color: #F3F4F6; font-family: Inter, 'Samsung One UI Sans', sans-serif; display: flex; flex-direction: column; gap: 56px">
+
+  <header>
+    <h1 style="margin: 0; font-size: 56px; font-weight: 600; letter-spacing: -1.5px">Sistema visual</h1>
+    <p style="margin: 12px 0 0; font-size: 24px; color: #9AA0A8">Un fondo oscuro, un solo acento que significa «encendido» y un foco que se ve desde el sillón.</p>
+  </header>
+
+  <section>
+    <h2 class="lbl">Color</h2>
+    <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 24px">
+      <div class="sw"><i style="background: #0B0C0E"></i>Fondo<small>#0B0C0E</small></div>
+      <div class="sw"><i style="background: #15171B"></i>Superficie<small>#15171B</small></div>
+      <div class="sw"><i style="background: #1F2227"></i>Superficie en foco<small>#1F2227</small></div>
+      <div class="sw"><i style="background: #F3F4F6"></i>Texto<small>#F3F4F6</small></div>
+      <div class="sw"><i style="background: #9AA0A8"></i>Texto secundario<small>#9AA0A8</small></div>
+      <div class="sw"><i style="background: #F5B95B"></i>Acento: encendido<small>#F5B95B</small></div>
+      <div class="sw"><i style="background: #5CD18B"></i>Conectado<small>#5CD18B</small></div>
+      <div class="sw"><i style="background: #E5484D"></i>Alerta<small>#E5484D</small></div>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 96px">
+    <section>
+      <h2 class="lbl">Tipografía</h2>
+      <div class="ts"><span style="font-size: 72px; font-weight: 300; letter-spacing: -2px; line-height: 1">22:41</span><small>Reloj 128 / 300</small></div>
+      <div class="ts"><span style="font-size: 44px; font-weight: 600; letter-spacing: -1px">Título</span><small>64 / 600</small></div>
+      <div class="ts"><span style="font-size: 24px; font-weight: 400">Cuerpo y nombres de tarjetas</span><small>24 / 400–600</small></div>
+      <div class="ts"><span style="font-size: 20px; font-weight: 400; color: #9AA0A8">Detalle: el mínimo legible a 3 m</span><small>20 / 400</small></div>
+    </section>
+
+    <section>
+      <h2 class="lbl">Estados de foco</h2>
+      <div style="display: flex; gap: 32px">
+        <div><button class="fs">Reposo</button><p class="cap">Reposo<small>Borde #1F2227</small></p></div>
+        <div><button class="fs" style="transform: scale(1.06); background: #1F2227; border-color: #F3F4F6; box-shadow: 0 16px 40px rgba(0,0,0,.55)">Foco</button><p class="cap">Foco<small>×1,06 · borde blanco</small></p></div>
+        <div><button class="fs" style="transform: scale(0.98); background: #23262C; border-color: #F3F4F6">Presionado</button><p class="cap">Presionado<small>×0,98 · 80 ms</small></p></div>
+      </div>
+      <p style="margin: 32px 0 0; font-size: 20px; line-height: 1.5; color: #9AA0A8">Solo se animan transform y opacity (120 ms al mover el foco, 200 ms entre pantallas). Sin backdrop-filter: Chromium 69 no lo soporta.</p>
+    </section>
+  </div>
+</div>
+</body>
+</html>

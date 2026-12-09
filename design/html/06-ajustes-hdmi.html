@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sofadash — Ajustes de entradas HDMI</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9CDD3}a:hover{color:#F3F4F6}
+.nav{height:68px;padding:0 24px;border-radius:18px;background:transparent;border:2px solid transparent;color:#9AA0A8;font:inherit;font-size:24px;font-weight:500;text-align:left}
+.lbl{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#8B929B}
+.opt{flex:1;display:flex;flex-direction:column;justify-content:flex-start;box-sizing:border-box;padding:28px;border-radius:22px;background:#15171B;border:2px solid #1F2227;color:#F3F4F6;font:inherit;text-align:left}
+.opt b{display:block;font-size:26px;font-weight:600}
+.opt span{display:block;margin-top:10px;font-size:20px;line-height:1.45;color:#9AA0A8}
+.row{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;height:76px;padding:0 28px;border-radius:18px;background:#15171B;border:2px solid #1F2227;color:#F3F4F6;font:inherit;text-align:left}
+.row b{display:block;font-size:24px;font-weight:500}
+.row small{display:block;margin-top:4px;font-size:18px;color:#9AA0A8}
+.sw{width:64px;height:36px;border-radius:18px;background:#2A2D33;position:relative;flex:none}
+.sw i{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:14px;background:#9AA0A8}
+</style>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 56px 96px 48px; background: #0B0C0E; color: #F3F4F6; font-family: Inter, 'Samsung One UI Sans', sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+  <header>
+    <p style="margin: 0; font-size: 22px; color: #8B929B">Inicio  /  Ajustes</p>
+    <h1 style="margin: 8px 0 0; font-size: 56px; font-weight: 600; letter-spacing: -1.5px">Entradas HDMI</h1>
+  </header>
+
+  <div style="display: flex; gap: 64px">
+    <nav style="width: 340px; display: flex; flex-direction: column; gap: 8px" aria-label="Secciones de ajustes">
+      <button class="nav">Apariencia y temas</button>
+      <button class="nav" style="background: #15171B; color: #F3F4F6">Entradas HDMI</button>
+      <button class="nav">Home Assistant</button>
+      <button class="nav">Apps y dock</button>
+      <button class="nav">Avisos</button>
+      <button class="nav">Sistema</button>
+    </nav>
+
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 36px">
+      <section>
+        <h2 class="lbl">Al abrir una entrada</h2>
+        <div style="display: flex; gap: 24px">
+          <button class="opt" style="background: #1F2227; border-color: #F3F4F6; transform: scale(1.02); box-shadow: 0 16px 40px rgba(0,0,0,.55)">
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <b>Con avisos (overlay)</b>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F5B95B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+            </div>
+            <span>La entrada se ve dentro de Sofadash y los avisos de Home Assistant aparecen encima. El dispositivo se maneja con su propio control.</span>
+          </button>
+          <button class="opt">
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <b>HDMI directo</b>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4A4F57" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
+            </div>
+            <span>Sofadash le pasa la entrada a la tele, sin nada en el medio. Sin avisos encima. Usalo si notás latencia.</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="lbl">Vista previa en Inicio</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <button class="row"><span><b>Imagen en vivo en la tarjeta</b><small>Muestra lo que pasa en la entrada aunque no la abras</small></span><span class="sw" style="background: #F5B95B"><i style="left: 32px; background: #0B0C0E"></i></span></button>
+          <button class="row"><span><b>Sonido al enfocar la tarjeta</b><small>Se escucha solo mientras el foco está sobre la entrada</small></span><span class="sw" style="background: #F5B95B"><i style="left: 32px; background: #0B0C0E"></i></span></button>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="lbl">Nombres de las entradas</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <button class="row"><span><b>HDMI 2 · PS5</b><small>Con señal · tocá OK para cambiar el nombre</small></span><span style="font-size: 20px; color: #C9CDD3">PlayStation</span></button>
+          <button class="row"><span><b>HDMI 1</b><small>Sin señal · se oculta del Inicio</small></span><span style="font-size: 20px; color: #8B929B">Sin nombre</span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

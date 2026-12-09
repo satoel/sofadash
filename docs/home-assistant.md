@@ -1,0 +1,108 @@
+# Home Assistant
+
+Home Assistant es opcional y se configura entero desde Ajustes › Home Assistant (diseño: `design/screens/09-ajustes-home-assistant.png`). Cada función se puede apagar, y lo que se muestra se elige y se ordena. Sofadash tiene que ser un buen launcher aunque Home Assistant esté apagado.
+
+## Conexión
+
+- Vinculación a mano (URL + token de larga duración) o por QR desde el celular (fase 2).
+- WebSocket `/api/websocket` con `home-assistant-js-websocket`. Reconexión con espera exponencial de 1 a 30 s.
+- El token se guarda solo en el almacenamiento de Sofadash y nunca va a logs. Se recomienda un usuario de Home Assistant dedicado, sin permisos de administrador.
+
+## Interruptor general
+
+"Usar Home Assistant", arriba de todo en Ajustes. Apagado:
+
+- Sofadash no abre el WebSocket ni guarda datos de la casa.
+- Desaparecen de todos los temas los widgets que dependen de Home Assistant, junto con la pantalla Casa y sus atajos de teclas.
+- Ajustes › Home Assistant muestra solo el interruptor y "Vincular".
+- El token queda guardado: al prenderlo de nuevo no hay que volver a vincular. "Olvidar Home Assistant" lo borra.
+
+## Funciones
+
+Cada una se prende y se apaga por separado. Una función apagada no se suscribe a nada en Home Assistant, para ahorrar memoria y red.
+
+| Función | Qué hace | Widgets o pantallas | Por defecto |
+|---|---|---|---|
+| Casa en el Inicio | Tarjetas con las entidades destacadas, incluidas cámaras | `house.summary`, `ha.status`, `cameras` | Prendida |
+| Escenas | Fila de escenas y scripts en el Inicio, tecla roja | `scenes` | Prendida |
+| Pantalla Casa | Ambientes y control de cada entidad, tecla verde | pantalla Casa, `house.rooms` | Prendida |
+| Avisos | Avisos sobre el Inicio y sobre el HDMI en modo overlay | capa de avisos | Prendida |
+| Clima | Temperatura y estado desde una entidad `weather` | `weather` | Prendida |
+| Ahora suena | Lo que suena en un `media_player`, con controles | `nowplaying` | Apagada (llega en 1.1) |
+| Casa en modo ambiente | Luces y puertas en el modo ambiente | parte de la pantalla Ambiente | Prendida |
+
+Si se agrega una función nueva, se suma a esta tabla, a la configuración y a Ajustes.
+
+## Qué se muestra
+
+Cada fila abre un selector: lista con casillas, OK marca o desmarca, mantener OK y las flechas mueven un elemento para ordenarlo.
+
+| Fila | Qué se elige | Fuente en Home Assistant | Por defecto |
+|---|---|---|---|
+| Ambientes | Qué áreas aparecen en Casa y en qué orden | Registro de áreas | Las áreas con al menos una entidad que Sofadash sabe controlar |
+| Entidades del Inicio | Las tarjetas de "Casa en el Inicio" y su orden | Estados (`subscribe_entities`) | Las primeras 4 luces, climas, cerraduras o cámaras |
+| Escenas | Escenas y scripts de la fila, y su orden | Dominios `scene` y `script` | Todas las escenas, hasta 6 |
+| Avisos que llegan a la tele | Fuentes de avisos y su prioridad | Ver abajo | Las tres fuentes prendidas |
+| Clima | Qué entidad `weather` usar | Dominio `weather` | La primera que haya |
+| Ahora suena | Qué `media_player` mostrar | Dominio `media_player` | Ninguno |
+
+La cantidad de tarjetas que entra depende del tema: el widget muestra las primeras N de la lista ordenada.
+
+## Fuentes de avisos
+
+1. **Evento de automatización** (la más flexible). Cualquier automatización de Home Assistant dispara el evento y Sofadash lo recibe con `subscribe_events`:
+
+```yaml
+# Acción en una automatización de Home Assistant
+- event: sofadash_notify
+  event_data:
+    title: "Terminó el lavarropas"
+    message: "Ciclo de 58 minutos"
+    image: camera.entrada   # opcional: entidad de cámara o URL de imagen
+    priority: normal        # normal | high (high = interrupción en modo HDMI directo)
+    duration: 10            # opcional, en segundos; pisa el valor de Ajustes › Avisos
+    tag: lavarropas         # opcional: un aviso nuevo con el mismo tag reemplaza al anterior
+```
+
+   El nombre del evento sale de `APP_SLUG` (`<slug>_notify`). Si el proyecto cambia de nombre, cambia el evento: documentarlo en el README.
+
+2. **Timbre:** una entidad `binary_sensor` o `event` del timbre más una cámara. Muestra el aviso con la cámara en vivo y las acciones "Ver en grande" y "Descartar".
+3. **Alarma:** un `alarm_control_panel` que pasa a `triggered`. Prioridad alta.
+
+Cada fuente se prende y se apaga por separado, y tiene su prioridad. La apariencia (tamaño, posición, transparencia, duración) se elige en Ajustes › Avisos (`docs/hdmi.md`).
+
+## Temas sin huecos
+
+- Cada widget declara de qué función depende (`requires: ["ha.home"]`, por ejemplo).
+- El renderizador no dibuja los widgets cuya función está apagada o sin datos. Un contenedor que queda vacío tampoco se dibuja, así no quedan huecos ni títulos solos.
+- La navegación espacial se recalcula sola: lo que no se dibuja no es enfocable.
+- Las teclas de colores asignadas a una función apagada pasan a su siguiente acción configurada o quedan sin acción. La barra de ayuda de teclas no las muestra.
+
+## Configuración guardada
+
+```json
+"homeAssistant": {
+  "enabled": true,
+  "url": "http://homeassistant.local:8123",
+  "features": {
+    "home": true, "scenes": true, "houseScreen": true, "notifications": true,
+    "weather": true, "nowPlaying": false, "ambient": true
+  },
+  "areas": ["living", "cocina", "dormitorio", "entrada"],
+  "homeEntities": ["light.living", "climate.living", "lock.entrada", "camera.entrada"],
+  "scenes": ["scene.cine", "scene.gaming", "scene.cena", "script.apagar_todo"],
+  "notificationSources": {
+    "event": { "enabled": true },
+    "doorbell": { "enabled": true, "entity": "binary_sensor.timbre", "camera": "camera.entrada", "priority": "high" },
+    "alarm": { "enabled": true, "entity": "alarm_control_panel.casa", "priority": "high" }
+  },
+  "weatherEntity": "weather.casa",
+  "mediaPlayer": null
+}
+```
+
+El token no va en este objeto: se guarda aparte y no se exporta con "Exportar configuración".
+
+## Pendiente (después de la 1.0)
+
+- Editar estas listas desde el celular, en la misma página de la vinculación por QR. Es más cómodo que ordenar con el control cuando hay muchas entidades.

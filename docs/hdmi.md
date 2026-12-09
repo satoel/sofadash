@@ -1,0 +1,107 @@
+# Entradas HDMI
+
+Las entradas HDMI son ciudadanas de primera en Sofadash: aparecen en el Inicio con la imagen en vivo, se escuchan solo cuando el foco está encima y se abren en uno de dos modos que el usuario elige en Ajustes. El código base está en `docs/platform-notes.md` y en `reference/sofadash-probe/app/index.html`.
+
+## Comportamiento en el Inicio
+
+| Situación | Imagen | Sonido |
+|---|---|---|
+| Hay una entrada con señal y el foco está en otro lado | En vivo, en la tarjeta de la entrada principal | Silenciado |
+| El foco entra a la tarjeta de una entrada | En vivo, esa entrada | **Activado** tras 300 ms de foco estable |
+| El foco sale de la tarjeta | Sigue en vivo | Silenciado de inmediato |
+| La entrada no tiene señal | Sin video: nombre y "Sin señal" | — |
+| Se abre una app, Ajustes u otra pantalla de Sofadash que tape la tarjeta | Se oculta la ventana de TV | Estado del usuario restaurado |
+| Sofadash pasa a segundo plano | Se oculta la ventana de TV | Estado del usuario restaurado |
+
+Reglas:
+
+- Hay **una sola ventana de TV** (`MAIN`). Si hay varias entradas con señal, solo una está en vivo: la que tiene el foco o, si ninguna lo tiene, la **entrada principal** (Ajustes; por defecto, la última que se abrió).
+- Cambiar de entrada en la ventana tarda unos 75 ms después de la primera vez (673 ms la primera): se puede hacer al mover el foco entre tarjetas.
+- La imagen en vivo es un **rectángulo de hardware**: no tiene esquinas redondeadas y no se escala con el foco. La tarjeta en vivo marca el foco con borde blanco y sombra, sin `scale`. El marco redondeado de la tarjeta rodea al video con un margen interno.
+- Los avisos del Inicio no se dibujan sobre el rectángulo del video (en la vista previa el video va delante de la página).
+- Si el layout del tema mueve la tarjeta (scroll, cambio de tema, animación), se vuelve a pedir `show()` con el rectángulo nuevo al terminar el movimiento.
+- Ajustes › Entradas HDMI › "Imagen en vivo en la tarjeta" y "Sonido al enfocar la tarjeta" permiten apagar cada cosa.
+
+## Sonido
+
+El mute de la tele es global. Máquina de estados de `AudioService`:
+
+- Al arrancar: `userMuted = tvaudiocontrol.isMute()`.
+- `previewMuted(true)`: silencia solo si `userMuted` es falso.
+- `previewMuted(false)`: quita el silencio solo si `userMuted` es falso.
+- Si el usuario aprieta la tecla de mute del control mientras está en Sofadash, se actualiza `userMuted`.
+- `restore()`: deja el mute como estaba `userMuted`. Se llama siempre en: `visibilitychange` oculto, antes de abrir una app, antes del paso directo a HDMI, al entrar al modo overlay y al cerrar Sofadash.
+- Prueba en la tele pendiente: si aparece un ícono de mute en pantalla al silenciar la vista previa. Si aparece y molesta, la alternativa es bajar el volumen a 0 con `tvaudiocontrol.setVolume()` y restaurarlo (a verificar).
+
+## Abrir una entrada: dos modos
+
+Ajustes › Entradas HDMI › "Al abrir una entrada". El valor por defecto es **Con avisos (overlay)**. En las pruebas no se percibió más lag que en el modo directo.
+
+### Con avisos (overlay)
+
+- El HDMI se muestra a pantalla completa **dentro de Sofadash**, con el video detrás de la página (`zPosition` `'BEHIND'`) y la página transparente.
+- Sofadash dibuja encima la capa de avisos de Home Assistant (timbre, cámara, alarmas) y nada más. Sin relojes ni barras fijas: la pantalla es de lo que se esté viendo.
+- El sonido es el del HDMI (`restore()` del mute).
+- Teclas en este modo:
+  - **Back:** vuelve al Inicio.
+  - **OK sobre un aviso visible:** abre la acción del aviso (por ejemplo, la cámara a pantalla completa).
+  - **Colores:** atajos configurables (por defecto, rojo = escenas).
+  - El resto de las teclas se ignora. El dispositivo (consola, PC, decodificador, Chromecast) se maneja con su propio control.
+- A verificar en la tele: si el control remoto de la tele sigue manejando el dispositivo por HDMI-CEC en este modo.
+
+### HDMI directo
+
+- `setSource` + visor nativo de la tele (`org.tizen.tv-viewer`). Sofadash sale de pantalla.
+- Cero procesamiento de Sofadash en el medio. Sin avisos encima.
+- Avisos importantes en este modo: **interrupción**. Ante un evento prioritario (timbre), el servicio de Sofadash lo trae al frente con la cámara grande y la entrada en un recuadro. Con OK se vuelve a la entrada en modo directo. Fase 3 (0.6).
+
+### Por entrada (versión 1.1)
+
+Cada entrada puede tener su propio modo, que pisa el general. Por ejemplo: PS5 en overlay y la PC en directo.
+
+## Apariencia de los avisos
+
+Ajustes › Avisos (diseño: `design/screens/08-ajustes-avisos.png`). Lo que se elige ahí vale para todos los avisos: sobre el Inicio y sobre el HDMI en modo overlay. Se aplica al instante y queda guardado en la configuración.
+
+| Ajuste | Opciones | Por defecto |
+|---|---|---|
+| Tamaño | Chico, Mediano, Grande | Mediano |
+| Posición | 8 posiciones en una grilla de 3 × 3; el centro no se puede elegir | Abajo a la derecha |
+| Transparencia del fondo | 0 a 60 %, de a 10 % con ◀ ▶ | 30 % |
+| Duración | 5 s, 10 s, 20 s o hasta cerrarlo | 10 s |
+
+Además hay una vista previa en vivo (el aviso de ejemplo sobre una imagen de video) y el botón **Probar aviso**, que muestra uno de verdad. Si hay una entrada HDMI en vivo, el aviso de prueba se ve encima de ella.
+
+Reglas:
+
+- **Tamaños reales, no `scale`:** cada tamaño tiene su ancho y su tipografía, para que el texto se vea nítido. Chico: 440 px de ancho, texto de 20 px. Mediano: 560 px, 22 a 30 px. Grande: 720 px, 28 a 36 px. Nunca menos de 20 px.
+- **Posición dentro de la zona segura:** 96 px a los lados y 54 px arriba y abajo. El centro queda libre para lo que se esté viendo.
+- **Solo el fondo se transparenta:** el texto, los íconos y la imagen de la cámara quedan opacos. Desde un 30 % de transparencia el texto lleva una sombra suave para mantener el contraste. No hay blur detrás del panel (`backdrop-filter` no existe en M69).
+- **Sobre la tarjeta en vivo del Inicio:** el video de la vista previa va delante de la página, así que taparía el aviso. Si el aviso se superpone con la tarjeta en vivo, el video de la tarjeta se oculta mientras el aviso está en pantalla y vuelve al cerrarse.
+- **Varios avisos a la vez:** se apilan desde la posición elegida hacia el centro de la pantalla, con un máximo de 3 visibles.
+- **Temas:** el tema define el estilo del aviso (colores, radios, sombra) con los tokens `notification.*`. Tamaño, posición, transparencia y duración son del usuario y pisan lo que diga el tema.
+- **Configuración guardada:**
+
+```json
+"notifications": { "size": "m", "position": "bottom-right", "bgTransparency": 30, "durationSec": 10 }
+```
+
+`durationSec: null` significa "hasta cerrarlo". Valores de `position`: `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`.
+
+- **A verificar en la tele:** que el fondo semitransparente se mezcle con el video de la entrada (modo `'BEHIND'`) y no se vea negro ni con bordes raros.
+
+## Nombres de las entradas
+
+- `editName` llega vacío en la TU7100: el nombre lo pone el usuario.
+- La primera vez que aparece una entrada con señal sin nombre, Sofadash ofrece ponerle uno, con atajos: PlayStation, Xbox, Nintendo Switch, PC, Chromecast, Apple TV y "Otro".
+- Si `editName` trae algo útil en otra tele, se usa como sugerencia. Los nombres genéricos ("HDMI 1", "Dispositivo desconocido") se ignoran (expresión regular en la sonda).
+- Extra (después de la fase 2): si Home Assistant sabe qué pasa en el dispositivo, la tarjeta lo puede mostrar. Por ejemplo, con la integración de PlayStation Network: "PS5 · Stellar Blade".
+
+## Entradas sin señal
+
+- Se ocultan del Inicio por defecto y siguen visibles en Ajustes.
+- `VIDEOSOURCE` no avisa cuando aparece señal: Sofadash vuelve a consultar al volver a primer plano y cada 30 s mientras el Inicio está visible. Es liviano (164 ms medidos).
+
+## Al prender la tele
+
+Muchos dispositivos se prenden con la tele por HDMI-CEC cuando la tele arranca en su entrada. Con "Autoejecutar última app" la tele arranca en Sofadash y no en la entrada. Sofadash muestra esa entrada en vivo en su tarjeta si tiene señal, y con OK se abre.

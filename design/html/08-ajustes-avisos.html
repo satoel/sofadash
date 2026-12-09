@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sofadash — Ajustes de avisos</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.nav{height:68px;padding:0 24px;border-radius:18px;background:transparent;border:2px solid transparent;color:#9AA0A8;font:inherit;font-size:24px;font-weight:500;text-align:left}
+.lbl{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#8B929B}
+.seg{display:flex;gap:12px}
+.seg button{flex:1;white-space:nowrap;height:64px;border-radius:16px;background:#15171B;border:2px solid #1F2227;color:#9AA0A8;font:inherit;font-size:22px;font-weight:500}
+.seg button.on{background:#1F2227;color:#F3F4F6}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:10px;vertical-align:2px}
+.pos{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px;width:384px;height:216px;box-sizing:border-box;padding:12px;border-radius:18px;background:#0E0F12;border:2px solid #1F2227}
+.pos button{border-radius:10px;background:#15171B;border:2px solid #23262C;font:inherit}
+.hint{font-size:20px;line-height:1.45;color:#9AA0A8}
+.btn{height:64px;padding:0 32px;border-radius:32px;background:#15171B;border:2px solid #2A2D33;color:#F3F4F6;font:inherit;font-size:22px;font-weight:600}
+</style>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 56px 96px 48px; background: #0B0C0E; color: #F3F4F6; font-family: Inter, 'Samsung One UI Sans', sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+  <header>
+    <p style="margin: 0; font-size: 22px; color: #8B929B">Inicio  /  Ajustes</p>
+    <h1 style="margin: 8px 0 0; font-size: 56px; font-weight: 600; letter-spacing: -1.5px">Avisos</h1>
+  </header>
+
+  <div style="display: flex; gap: 64px">
+    <nav style="width: 340px; display: flex; flex-direction: column; gap: 8px" aria-label="Secciones de ajustes">
+      <button class="nav">Apariencia y temas</button>
+      <button class="nav">Entradas HDMI</button>
+      <button class="nav">Home Assistant</button>
+      <button class="nav">Apps y dock</button>
+      <button class="nav" style="background: #15171B; color: #F3F4F6">Avisos</button>
+      <button class="nav">Sistema</button>
+    </nav>
+
+    <div style="flex: 1; display: flex; gap: 56px">
+
+      <div style="width: 620px; display: flex; flex-direction: column; gap: 36px">
+        <section>
+          <h2 class="lbl">Tamaño</h2>
+          <div class="seg">
+            <button>Chico</button>
+            <button class="on"><span class="dot" style="background: #F5B95B"></span>Mediano</button>
+            <button>Grande</button>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="lbl">Posición</h2>
+          <div style="display: flex; gap: 32px; align-items: center">
+            <div class="pos" role="group" aria-label="Posición del aviso en la pantalla">
+              <button aria-label="Arriba a la izquierda"></button>
+              <button aria-label="Arriba al centro"></button>
+              <button aria-label="Arriba a la derecha"></button>
+              <button aria-label="Centro a la izquierda"></button>
+              <button aria-label="Centro, no disponible" disabled style="background: transparent; border: 2px dashed #23262C"></button>
+              <button aria-label="Centro a la derecha"></button>
+              <button aria-label="Abajo a la izquierda"></button>
+              <button aria-label="Abajo al centro"></button>
+              <button aria-label="Abajo a la derecha" style="background: #F5B95B; border-color: #F3F4F6; transform: scale(1.06); box-shadow: 0 12px 32px rgba(0,0,0,.55)"></button>
+            </div>
+            <div>
+              <p style="margin: 0; font-size: 26px; font-weight: 600">Abajo a la derecha</p>
+              <p class="hint" style="margin: 8px 0 0">El centro queda libre para lo que estés viendo.</p>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="lbl">Transparencia del fondo</h2>
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-size: 24px; font-weight: 500">Se ve el video detrás del aviso</span>
+            <span style="font-size: 24px; font-weight: 600">30 %</span>
+          </div>
+          <div style="position: relative; height: 36px; margin-top: 12px">
+            <div style="position: absolute; left: 0; right: 0; top: 14px; height: 8px; border-radius: 4px; background: #2A2D33"></div>
+            <div style="position: absolute; left: 0; width: 50%; top: 14px; height: 8px; border-radius: 4px; background: #F5B95B"></div>
+            <div style="position: absolute; left: calc(50% - 18px); top: 0; width: 36px; height: 36px; border-radius: 18px; background: #F3F4F6"></div>
+          </div>
+          <p class="hint" style="margin: 12px 0 0">◀ ▶ de a 10 %, hasta 60 %. El texto no se transparenta.</p>
+        </section>
+
+        <section>
+          <h2 class="lbl">Duración</h2>
+          <div class="seg">
+            <button>5 s</button>
+            <button class="on"><span class="dot" style="background: #F5B95B"></span>10 s</button>
+            <button>20 s</button>
+            <button style="flex: 1.7">Hasta cerrarlo</button>
+          </div>
+        </section>
+      </div>
+
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <h2 class="lbl">Vista previa</h2>
+        <div style="position: relative; width: 640px; height: 360px; border-radius: 18px; overflow: hidden; border: 2px solid #1F2227; background: #0E0F12">
+          <div style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(0.33333); transform-origin: 0 0; background: radial-gradient(ellipse at 30% 40%, #3B4A5C 0%, #1C2530 45%, #0C1016 100%)">
+            <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 380px; background: linear-gradient(180deg, rgba(12,16,22,0) 0%, #2C2418 100%)"></div>
+            <div style="position: absolute; left: 640px; top: 300px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, #E0A55A 0%, rgba(224,165,90,0) 70%); opacity: .5"></div>
+            <span style="position: absolute; left: 96px; top: 54px; font-size: 40px; color: rgba(243,244,246,.55)">HDMI 2</span>
+
+            <section style="position: absolute; right: 96px; bottom: 54px; width: 560px; box-sizing: border-box; padding: 20px; border-radius: 28px; background: rgba(21,23,27,.7); border: 2px solid rgba(255,255,255,.12); box-shadow: 0 24px 64px rgba(0,0,0,.5)" aria-label="Aviso de ejemplo">
+              <div style="height: 236px; border-radius: 18px; background: #0E0F12; border: 1px solid #23262C"></div>
+              <div style="padding: 20px 8px 4px">
+                <p style="margin: 0; font-size: 30px; font-weight: 600">Tocaron el timbre</p>
+                <p style="margin: 6px 0 0; font-size: 22px; color: #C9CDD3">Entrada · hace 5 s</p>
+              </div>
+            </section>
+          </div>
+        </div>
+        <p class="hint" style="margin: 20px 0 0">Así se ve sobre la entrada en modo con avisos. Los cambios se aplican al instante.</p>
+        <div style="margin-top: 28px">
+          <button class="btn">Probar aviso</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>

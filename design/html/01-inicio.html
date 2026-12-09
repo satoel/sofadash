@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sofadash — Inicio</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9CDD3}a:hover{color:#F3F4F6}
+.lbl{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#8B929B}
+.ht{flex:1;box-sizing:border-box;height:132px;padding:24px 28px;border-radius:20px;background:#15171B;border:2px solid #1F2227;display:flex;align-items:center;gap:20px;color:#F3F4F6;font:inherit;text-align:left}
+.ht b{display:block;font-size:24px;font-weight:600}
+.ht span{display:block;margin-top:6px;font-size:20px;color:#9AA0A8}
+.pill{height:64px;padding:0 32px;border-radius:32px;background:#15171B;border:2px solid #1F2227;color:#E6E8EB;font:inherit;font-size:22px;font-weight:500}
+.app{width:264px;height:168px;box-sizing:border-box;padding:24px;border-radius:24px;background:#15171B;border:2px solid #1F2227;display:flex;flex-direction:column;justify-content:space-between;color:#C9CDD3;font:inherit;text-align:left}
+.app b{font-size:24px;font-weight:600;color:#E6E8EB}
+.live{position:relative;width:416px;height:234px;padding:0;border-radius:24px;overflow:hidden;border:2px solid #1F2227;background:#15171B;font:inherit;color:inherit}
+.key{display:flex;align-items:center;gap:10px;font-size:20px;color:#C9CDD3}
+.dot{width:14px;height:14px;border-radius:7px}
+</style>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 56px 96px 48px; background: #0B0C0E; color: #F3F4F6; font-family: Inter, 'Samsung One UI Sans', sans-serif; display: flex; flex-direction: column; justify-content: space-between">
+
+  <header style="display: flex; justify-content: space-between; align-items: flex-start">
+    <div>
+      <p style="margin: 0; font-size: 24px; font-weight: 500; color: #9AA0A8">Buenas noches</p>
+      <h1 style="margin: 4px 0 0; font-size: 128px; font-weight: 300; letter-spacing: -4px; line-height: 1">22:41</h1>
+      <p style="margin: 14px 0 0; font-size: 26px; color: #C9CDD3">Martes 8 de diciembre</p>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 20px">
+      <div style="display: flex; align-items: baseline; gap: 16px">
+        <span style="font-size: 64px; font-weight: 300; letter-spacing: -2px">24°</span>
+        <span style="font-size: 22px; color: #9AA0A8">Despejado · Madrid</span>
+      </div>
+      <div style="display: flex; gap: 12px">
+        <span style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px; border-radius: 22px; background: #15171B; font-size: 20px; color: #C9CDD3"><span class="dot" style="background: #5CD18B"></span>Home Assistant</span>
+        <span style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px; border-radius: 22px; background: #15171B; font-size: 20px; color: #C9CDD3"><span class="dot" style="background: #F5B95B"></span>3 luces encendidas</span>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2 class="lbl">Casa</h2>
+    <div style="display: flex; gap: 24px">
+      <button class="ht" style="border-color: #2A2620"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F5B95B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><div><b>Luces del living</b><span>Encendidas · 60%</span></div></button>
+      <button class="ht" style="border-color: #2A2620"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F5B95B" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><div><b>Aire acondicionado</b><span>Frío · 24°</span></div></button>
+      <button class="ht"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#9AA0A8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Puerta de entrada</b><span>Cerrada</span></div></button>
+      <button class="ht"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#9AA0A8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg><div><b>Cámara de entrada</b><span>Sin movimiento</span></div></button>
+    </div>
+    <div style="display: flex; gap: 16px; margin-top: 24px">
+      <button class="pill">Cine</button>
+      <button class="pill">Gaming</button>
+      <button class="pill">Cena</button>
+      <button class="pill">Apagar todo</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="lbl">Entradas y apps</h2>
+    <div style="display: flex; gap: 24px; align-items: flex-end">
+      <button class="live" style="transform: scale(1.04); border-color: #F3F4F6; box-shadow: 0 16px 40px rgba(0,0,0,.55)" aria-label="PS5 en HDMI 2, en vivo">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #1B1E23; color: #6F767F; font-size: 18px">Imagen en vivo de la entrada</div>
+        <span style="position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(0,0,0,.6); font-size: 16px; font-weight: 600; letter-spacing: 1px; color: #F3F4F6"><span style="width: 10px; height: 10px; border-radius: 5px; background: #E5484D"></span>EN VIVO</span>
+        <span style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: rgba(11,12,14,.78)">
+          <span style="text-align: left"><b style="display: block; font-size: 24px; font-weight: 600; color: #FFFFFF">PS5</b><span style="font-size: 18px; color: #C9CDD3">HDMI 2</span></span>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F5B95B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </span>
+      </button>
+      <button class="app"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M10.5 8.5v4l3.5-2z"/></svg><b>Moonlight</b></button>
+      <button class="app"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9v6l5-3z"/></svg><b>TizenTube</b></button>
+      <button class="app"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><b>Jellyfin</b></button>
+      <button class="app"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><b>Todas las apps</b></button>
+    </div>
+    <p style="margin: 20px 0 0; font-size: 22px; color: #C9CDD3"><span style="color: #F3F4F6; font-weight: 600">PS5</span> · Se escucha mientras la elegís · OK para abrir</p>
+  </section>
+
+  <footer style="display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid #1A1C20">
+    <div style="display: flex; gap: 40px">
+      <span class="key"><span class="dot" style="background: #E5484D"></span>Escenas</span>
+      <span class="key"><span class="dot" style="background: #46A758"></span>Casa</span>
+      <span class="key"><span class="dot" style="background: #F5D90A"></span>Buscar</span>
+      <span class="key"><span class="dot" style="background: #3E63DD"></span>Ajustes</span>
+    </div>
+    <span style="font-size: 20px; color: #8B929B">OK abrir · Mantener OK para editar</span>
+  </footer>
+</div>
+</body>
+</html>

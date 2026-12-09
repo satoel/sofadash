@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sofadash Probe</title>
+<meta name="viewport" content="width=1920">
+<script>window.__t0 = Date.now();</script>
+<style>
+  html, body { margin: 0; background: #0B0C0E; color: #F3F4F6; font-family: 'Samsung One UI Sans', sans-serif; }
+  body { width: 1920px; height: 1080px; box-sizing: border-box; padding: 54px 96px; overflow: hidden; }
+  h1 { margin: 0 0 6px; font-size: 44px; font-weight: 600; }
+  .sub { margin: 0 0 24px; font-size: 22px; color: #9AA0A8; }
+  .cols { display: -webkit-flex; display: flex; }
+  .col { -webkit-flex: 1; flex: 1; min-width: 0; margin-right: 48px; }
+  .col:last-child { margin-right: 0; }
+  h2 { margin: 0 0 14px; font-size: 20px; letter-spacing: 3px; text-transform: uppercase; color: #8B929B; }
+  .kv { font-size: 21px; line-height: 1.55; }
+  .kv b { color: #F3F4F6; font-weight: 600; }
+  .ok { color: #5CD18B; } .bad { color: #E5484D; } .warn { color: #F5B95B; }
+  #preview { position: relative; width: 480px; height: 270px; border-radius: 16px; background: #15171B; border: 2px solid #1F2227; }
+  #preview span { position: absolute; left: 16px; bottom: 12px; font-size: 18px; color: #8B929B; }
+  #previewres { margin-top: 10px; font-size: 19px; color: #C9CDD3; }
+  #apps { list-style: none; margin: 0; padding: 0; height: 640px; overflow: hidden; }
+  #apps li { margin: 0 0 8px; padding: 12px 20px; border-radius: 14px; background: #15171B; border: 2px solid #1F2227; font-size: 22px; }
+  #apps li small { display: block; margin-top: 2px; font-size: 16px; color: #8B929B; }
+  #apps li.hdmi { border-color: #2A2620; }
+  #apps li.focus { border-color: #F3F4F6; background: #1F2227; }
+  #log { margin: 0; height: 640px; overflow: hidden; font: 18px/1.5 monospace; color: #C9CDD3; white-space: pre-wrap; }
+  .foot { position: absolute; left: 96px; right: 96px; bottom: 36px; font-size: 19px; color: #8B929B; }
+  /* Modo "HDMI dentro de Sofadash": la página queda transparente y el video va detrás */
+  body.embedded, html.embedded { background: transparent !important; }
+  body.embedded .ui { visibility: hidden; }
+  #toast { display: none; position: absolute; right: 96px; bottom: 96px; width: 560px; padding: 24px 28px; border-radius: 24px; background: rgba(21, 23, 27, 0.94); border: 2px solid #2A2D33; }
+  #toast b { display: block; font-size: 28px; font-weight: 600; }
+  #toast span { display: block; margin-top: 6px; font-size: 20px; color: #9AA0A8; }
+  #embedhint { display: none; position: absolute; left: 96px; top: 54px; padding: 10px 18px; border-radius: 20px; background: rgba(0, 0, 0, 0.6); font-size: 18px; color: #C9CDD3; }
+  body.embedded #embedhint { display: block; }
+</style>
+</head>
+<body>
+<div class="ui">
+  <h1>Sofadash Probe 0.1.1</h1>
+  <p class="sub" id="ctx">Detectando entorno…</p>
+  <div class="cols">
+    <div class="col">
+      <h2>Entorno y tiempos</h2>
+      <div class="kv" id="env"></div>
+      <h2 style="margin-top: 24px">Vista previa HDMI</h2>
+      <div id="preview"><span id="previewlabel">Pasá el foco por una entrada HDMI</span></div>
+      <div id="previewres">—</div>
+    </div>
+    <div class="col">
+      <h2 id="appstitle">Entradas y apps</h2>
+      <ul id="apps"></ul>
+    </div>
+    <div class="col">
+      <h2>Registro</h2>
+      <pre id="log"></pre>
+    </div>
+  </div>
+  <div class="foot">▲▼ elegir · OK abrir (en HDMI: directo a la entrada) · Azul: HDMI dentro de Sofadash con aviso de prueba · Verde: ver/ocultar apps del sistema · Amarillo: método · Rojo: reporte</div>
+</div>
+<div id="embedhint">HDMI dentro de Sofadash · Back o Azul para volver</div>
+<div id="toast"><b>Tocaron el timbre</b><span>Entrada · aviso de prueba de Sofadash</span></div>
+
+<script>
+(function () {
+  'use strict';
+  var VERSION = '0.1.1';
+  var SVC = 'http://127.0.0.1:8099';
+  var hasPageTizen = typeof tizen !== 'undefined' && !!tizen && !!tizen.application;
+  var canWindow = hasPageTizen && !!tizen.tvwindow && !!tizen.systeminfo;
+
+  // Filtro de apps del sistema
+  var SYSTEM_ID = /^(org\.tizen\.|com\.samsung\.|adplatform\.|org\.volt\.)/i;
+  var SYSTEM_EXCEPT = /^(ZODRT12q2l\.WebAccountExtension|aQjWjLsPaO\.MultiScreenWebLauncher|30IKH0OX8U\.)/;
+  var KEEP_NAME = /netflix|youtube|internet|browser|prime|disney|spotify|smartthings|max\b|plex|twitch|apple tv|galer/i;
+  var PIN_NAME = /moonlight|tizenbrew|tizentube|youtube|jellyfin|spotify|netflix|prime|disney|sofadash/i;
+
+  var report = {
+    probeVersion: VERSION,
+    context: hasPageTizen ? 'wgt (tizen disponible en la página)' : 'modulo TizenBrew (sin tizen en la página)',
+    userAgent: navigator.userAgent,
+    pageHasTizen: hasPageTizen,
+    timings: {}, service: null, apps: null, icon: null, launches: [],
+    hdmi: { available: canWindow, sources: [], preview: [], native: [], embedded: [] }
+  };
+  var allApps = [];
+  var items = [];
+  var focus = 0;
+  var showSystem = false;
+  var modes = [];
+  var mode = 0;
+  var serviceUp = false;
+  var previewTimer = null;
+  var previewing = null;
+  var embedded = null;
+  var muted = false;
+
+  function $(id) { return document.getElementById(id); }
+  function log(msg) {
+    var line = new Date().toTimeString().slice(0, 8) + '  ' + msg + '\n';
+    var el = $('log');
+    el.textContent = (line + el.textContent).slice(0, 5000);
+    report.log = (report.log || []).concat([line.trim()]).slice(-60);
+  }
+  function kv(label, value, cls) {
+    return '<div>' + label + ': <b class="' + (cls || '') + '">' + value + '</b></div>';
+  }
+  function errText(e) { return e ? ((e.name || 'Error') + ': ' + (e.message || e)) : 'error'; }
+  function getJSON(path, cb) {
+    var x = new XMLHttpRequest();
+    var t0 = Date.now();
+    x.open('GET', SVC + path, true);
+    x.timeout = 6000;
+    x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} cb(j ? null : 'respuesta inválida', j, Date.now() - t0); };
+    x.onerror = function () { cb('sin conexión con el servicio', null, Date.now() - t0); };
+    x.ontimeout = function () { cb('timeout', null, Date.now() - t0); };
+    x.send();
+  }
+  function sendReport() {
+    if (!serviceUp) return;
+    var x = new XMLHttpRequest();
+    x.open('POST', SVC + '/report', true);
+    x.setRequestHeader('Content-Type', 'text/plain');
+    x.send(JSON.stringify(report));
+  }
+
+  // ---------- Audio ----------
+  function setMute(on) {
+    if (!hasPageTizen || !tizen.tvaudiocontrol) return;
+    try { tizen.tvaudiocontrol.setMute(on); muted = on; } catch (e) { log('Mute falló: ' + errText(e)); }
+  }
+
+  // ---------- Render ----------
+  function renderEnv() {
+    var t = report.timings, s = report.service;
+    $('ctx').textContent = report.context;
+    $('env').innerHTML =
+      kv('tizen en la página', hasPageTizen ? 'sí' : 'no', hasPageTizen ? 'ok' : 'warn') +
+      kv('Ventana de TV (HDMI)', canWindow ? 'disponible' : 'no disponible', canWindow ? 'ok' : 'warn') +
+      kv('Servicio del módulo', s ? (s.ok ? 'activo · Node ' + s.node : s.error) : 'buscando…', s ? (s.ok ? 'ok' : 'bad') : '') +
+      kv('Navegación → DOM listo', t.domReady != null ? t.domReady + ' ms' : '—') +
+      kv('Listar apps tardó', report.apps && report.apps.ms != null ? report.apps.ms + ' ms' : '—') +
+      kv('Método para abrir apps', modes.length ? modes[mode] : 'ninguno', modes.length ? 'ok' : 'bad');
+  }
+
+  function rebuildItems() {
+    var hdmi = [], pinned = [], rest = [], hidden = 0;
+    for (var h = 0; h < report.hdmi.sources.length; h++) {
+      var src = report.hdmi.sources[h];
+      hdmi.push({ kind: 'hdmi', source: src.raw, name: src.label, id: (src.label !== src.port ? src.port + ' · ' : '') + (src.connected ? 'con señal' : 'sin señal') });
+    }
+    for (var i = 0; i < allApps.length; i++) {
+      var a = allApps[i];
+      var isSystem = !a.name || ((SYSTEM_ID.test(a.id) || SYSTEM_EXCEPT.test(a.id)) && !KEEP_NAME.test(a.name)) || /^adplayer$/i.test(a.name);
+      if (isSystem && !showSystem) { hidden++; continue; }
+      var it = { kind: 'app', app: a, name: a.name || '(sin nombre)', id: a.id };
+      if (PIN_NAME.test(a.name || '')) pinned.push(it); else rest.push(it);
+    }
+    items = hdmi.concat(pinned, rest);
+    focus = Math.min(focus, Math.max(0, items.length - 1));
+    $('appstitle').textContent = 'Entradas y apps · ' + (items.length - hdmi.length) + (showSystem ? ' con sistema' : ' (' + hidden + ' ocultas)');
+    if (report.apps) { report.apps.shown = items.length - hdmi.length; report.apps.hiddenSystem = hidden; }
+    renderItems();
+  }
+
+  function renderItems() {
+    var html = '';
+    var start = Math.max(0, Math.min(focus - 4, items.length - 12));
+    for (var i = start; i < Math.min(items.length, start + 12); i++) {
+      var it = items[i];
+      html += '<li class="' + (it.kind === 'hdmi' ? 'hdmi ' : '') + (i === focus ? 'focus' : '') + '">' + it.name + '<small>' + it.id + '</small></li>';
+    }
+    $('apps').innerHTML = html || '<li>Sin datos todavía</li>';
+    schedulePreview();
+  }
+
+  // ---------- Apps ----------
+  function setApps(list, ms, source) {
+    allApps = list.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    report.apps = { ok: true, source: source, ms: ms, total: list.length,
+      visibleFlag: list.filter(function (a) { return a.show; }).length };
+    log('Apps: ' + list.length + ' en total (' + ms + ' ms, vía ' + source + ')');
+    allApps = allApps.filter(function (a) { return a.show; });
+    rebuildItems(); renderEnv(); sendReport();
+  }
+
+  function loadAppsDirect() {
+    var t0 = Date.now();
+    try {
+      tizen.application.getAppsInfo(function (list) {
+        var out = [];
+        for (var i = 0; i < list.length; i++) out.push({ id: list[i].id, name: list[i].name, show: list[i].show, iconPath: list[i].iconPath });
+        setApps(out, Date.now() - t0, 'tizen en la página');
+      }, function (e) { report.apps = { ok: false, error: errText(e) }; log('getAppsInfo falló: ' + errText(e)); renderEnv(); });
+    } catch (e) { report.apps = { ok: false, error: String(e) }; log('getAppsInfo excepción: ' + e); renderEnv(); }
+  }
+
+  // ---------- HDMI ----------
+  // Nombre de la entrada como lo muestra Samsung (editName: el que detecta por HDMI-CEC o el que le pusiste).
+  // Si es un nombre genérico ("HDMI 1", "Dispositivo desconocido"), se usa el puerto.
+  var PLACEHOLDER = /^(?:hdmi(?: \d+)?|input(?: hdmi)?(?: \d+)?|source(?: hdmi)?(?: \d+)?|entrada(?: hdmi)?(?: \d+)?|fuente(?: hdmi)?(?: \d+)?|unknown(?: device)?|unrecognized(?: device)?|dispositivo desconocido|desconocido|sin dispositivo|no device|not connected|no conectado|disconnected)$/i;
+  function deviceName(editName) {
+    if (typeof editName !== 'string') return '';
+    var name = editName.replace(/\s+/g, ' ').trim();
+    var plain = name.toLowerCase().replace(/[_.-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return name && !PLACEHOLDER.test(plain) ? name : '';
+  }
+
+  function loadSources() {
+    if (!canWindow) { log('HDMI: sin tizen.tvwindow (solo funciona en la versión .wgt)'); return; }
+    var t0 = Date.now();
+    try {
+      tizen.systeminfo.getPropertyValue('VIDEOSOURCE', function (info) {
+        var out = [];
+        var add = function (list, connected) {
+          for (var i = 0; list && i < list.length; i++) {
+            var s = list[i];
+            if (s.type !== 'HDMI') continue;
+            var port = 'HDMI ' + s.number;
+            var name = deviceName(s.editName);
+            out.push({ raw: s, type: s.type, number: s.number, connected: connected || s.signal === true,
+              editName: s.editName, port: port, label: name || port });
+          }
+        };
+        add(info.connected, true);
+        add(info.disconnected, false);
+        out.sort(function (a, b) { return (b.connected - a.connected) || (a.number - b.number); });
+        report.hdmi.sources = out.map(function (s) { return { label: s.label, port: s.port, editName: s.editName, connected: s.connected, raw: s.raw }; });
+        log('HDMI: ' + out.map(function (s) { return s.port + ' = "' + (s.editName || '') + '"'; }).join(', ') + ' (' + (Date.now() - t0) + ' ms)');
+        rebuildItems();
+      }, function (e) { log('VIDEOSOURCE falló: ' + errText(e)); });
+    } catch (e) { log('VIDEOSOURCE excepción: ' + errText(e)); }
+  }
+
+  function hideWindow() {
+    if (!canWindow) return;
+    try { tizen.tvwindow.hide(function () {}, function () {}, 'MAIN'); } catch (e) {}
+  }
+
+  function schedulePreview() {
+    if (embedded) return;
+    clearTimeout(previewTimer);
+    var it = items[focus];
+    if (!it || it.kind !== 'hdmi') {
+      if (previewing) { hideWindow(); previewing = null; $('previewlabel').textContent = 'Pasá el foco por una entrada HDMI'; }
+      return;
+    }
+    previewTimer = setTimeout(function () { startPreview(it); }, 400);
+  }
+
+  function startPreview(it) {
+    if (!canWindow) return;
+    var r = $('preview').getBoundingClientRect();
+    var rect = [Math.round(r.left) + 'px', Math.round(r.top) + 'px', Math.round(r.width) + 'px', Math.round(r.height) + 'px'];
+    var t0 = Date.now();
+    var entry = { source: it.name, at: t0 };
+    report.hdmi.preview.push(entry);
+    $('previewlabel').textContent = 'Cargando ' + it.name + '…';
+    setMute(true);
+    try {
+      tizen.tvwindow.setSource(it.source, function () {
+        tizen.tvwindow.show(function () {
+          entry.ok = true; entry.ms = Date.now() - t0;
+          previewing = it;
+          $('previewlabel').textContent = '';
+          $('previewres').innerHTML = '<span class="ok">' + it.name + ' en vivo, sin sonido (' + entry.ms + ' ms)</span>';
+          log('Vista previa ' + it.name + ' OK en ' + entry.ms + ' ms');
+          sendReport();
+        }, function (e) { entry.ok = false; entry.error = errText(e); $('previewres').innerHTML = '<span class="bad">show() falló: ' + entry.error + '</span>'; log('show() falló: ' + entry.error); }, rect, 'MAIN');
+      }, function (e) { entry.ok = false; entry.error = errText(e); $('previewres').innerHTML = '<span class="bad">setSource() falló: ' + entry.error + '</span>'; log('setSource falló: ' + entry.error); }, 'MAIN');
+    } catch (e) { entry.ok = false; entry.error = 'excepción: ' + errText(e); log('Vista previa excepción: ' + errText(e)); }
+  }
+
+  // OK sobre una entrada: pasa a la entrada en forma nativa (sin Sofadash en el medio)
+  function openNative(it) {
+    var t0 = Date.now();
+    var entry = { source: it.name, at: t0 };
+    report.hdmi.native.push(entry);
+    log('Pasando a ' + it.name + ' en forma nativa…');
+    clearTimeout(previewTimer);
+    setMute(false);
+    try {
+      tizen.tvwindow.setSource(it.source, function () {
+        tizen.application.launch('org.tizen.tv-viewer', function () {
+          entry.ok = true; entry.ms = Date.now() - t0; log('Visor nativo abierto (' + entry.ms + ' ms)'); sendReport();
+        }, function (e) {
+          log('launch tv-viewer falló: ' + errText(e) + ' · probando appControl');
+          try {
+            tizen.application.launchAppControl(new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/main'), 'org.tizen.tv-viewer',
+              function () { entry.ok = true; entry.via = 'appControl'; entry.ms = Date.now() - t0; log('Visor nativo abierto por appControl'); sendReport(); },
+              function (e2) { entry.ok = false; entry.error = errText(e2); log('appControl falló: ' + entry.error); sendReport(); });
+          } catch (e3) { entry.ok = false; entry.error = errText(e3); log('appControl excepción: ' + entry.error); }
+        });
+      }, function (e) { entry.ok = false; entry.error = errText(e); log('setSource falló: ' + entry.error); }, 'MAIN');
+    } catch (e) { entry.ok = false; entry.error = errText(e); log('Paso nativo excepción: ' + entry.error); }
+  }
+
+  // Azul sobre una entrada: HDMI a pantalla completa dentro de Sofadash, con un aviso encima a los 3 s
+  function enterEmbedded(it) {
+    if (!canWindow) return;
+    var t0 = Date.now();
+    var entry = { source: it.name, at: t0 };
+    report.hdmi.embedded.push(entry);
+    clearTimeout(previewTimer);
+    document.documentElement.className = 'embedded';
+    document.body.className = 'embedded';
+    setMute(false);
+    var full = ['0px', '0px', '1920px', '1080px'];
+    var shown = function () {
+      entry.ok = true; entry.ms = Date.now() - t0; embedded = it;
+      log('HDMI dentro de Sofadash (' + entry.zPosition + ') en ' + entry.ms + ' ms');
+      setTimeout(function () { if (embedded) { $('toast').style.display = 'block'; entry.toastShown = true; sendReport(); } }, 3000);
+      setTimeout(function () { $('toast').style.display = 'none'; }, 9000);
+    };
+    var failed = function (e) { entry.ok = false; entry.error = errText(e); log('Modo dentro de Sofadash falló: ' + entry.error); exitEmbedded(); };
+    try {
+      tizen.tvwindow.setSource(it.source, function () {
+        try { entry.zPosition = 'BEHIND'; tizen.tvwindow.show(shown, failed, full, 'MAIN', 'BEHIND'); }
+        catch (e) { entry.zPosition = 'por defecto'; tizen.tvwindow.show(shown, failed, full, 'MAIN'); }
+      }, failed, 'MAIN');
+    } catch (e) { failed(e); }
+  }
+
+  function exitEmbedded() {
+    embedded = null;
+    hideWindow();
+    previewing = null;
+    $('toast').style.display = 'none';
+    document.documentElement.className = '';
+    document.body.className = '';
+    log('Volviste de HDMI dentro de Sofadash');
+    schedulePreview();
+  }
+
+  // ---------- Servicio (versión módulo) ----------
+  function pingService(attempt) {
+    getJSON('/ping', function (err, j, ms) {
+      if (err) {
+        if (attempt < 12) return setTimeout(function () { pingService(attempt + 1); }, 500);
+        report.service = { ok: false, error: err };
+        if (!hasPageTizen) { modes = ['REST 8001']; log('Servicio: ' + err); }
+        renderEnv();
+        return;
+      }
+      serviceUp = true;
+      report.service = j;
+      report.timings.serviceVsPage = j.serviceStartedAt - performance.timing.navigationStart;
+      log('Servicio OK en el intento ' + (attempt + 1) + ' (' + ms + ' ms)');
+      if (!hasPageTizen) modes = j.hasTizenApplication ? ['servicio (tizen)', 'REST 8001'] : ['REST 8001'];
+      renderEnv();
+      if (!hasPageTizen) {
+        getJSON('/apps', function (err2, r) {
+          if (err2 || !r.ok) { report.apps = { ok: false, error: err2 || r.error }; log('Listar apps falló: ' + (err2 || r.error)); renderEnv(); sendReport(); return; }
+          setApps(r.data.apps, r.data.ms, 'servicio');
+        });
+      }
+      sendReport();
+    });
+  }
+
+  function launchApp(app) {
+    if (!modes.length) return;
+    var m = modes[mode];
+    var entry = { app: app.id, method: m, at: Date.now() };
+    report.launches.push(entry);
+    log('Abriendo ' + app.name + ' con ' + m + '…');
+    if (m === 'tizen en la página') {
+      try {
+        tizen.application.launch(app.id, function () { entry.ok = true; log('OK'); sendReport(); },
+          function (e) { entry.ok = false; entry.error = errText(e); log('Error: ' + entry.error); sendReport(); });
+      } catch (e) { entry.ok = false; entry.error = String(e); log('Excepción: ' + e); }
+    } else if (m === 'servicio (tizen)') {
+      getJSON('/launch?id=' + encodeURIComponent(app.id), function (err, r) {
+        entry.ok = !err && r && r.ok; entry.error = err || (r && r.error); log(entry.ok ? 'OK' : 'Error: ' + entry.error); sendReport();
+      });
+    } else if (serviceUp) {
+      getJSON('/launch-rest?id=' + encodeURIComponent(app.id), function (err, r) {
+        entry.ok = !err && r && r.ok && r.data.status < 400; entry.detail = r && r.data; entry.error = err || (r && r.error);
+        log(entry.ok ? 'OK (HTTP ' + r.data.status + ')' : 'Error: ' + (entry.error || JSON.stringify(entry.detail))); sendReport();
+      });
+    } else {
+      fetch('http://127.0.0.1:8001/api/v2/applications/' + encodeURIComponent(app.id), { method: 'POST', mode: 'no-cors' })
+        .then(function () { entry.ok = 'enviado'; log('Pedido enviado por REST (si la app se abre, funcionó)'); })
+        .catch(function (e) { entry.ok = false; entry.error = String(e); log('Error REST: ' + e); });
+    }
+  }
+
+  // ---------- Teclas ----------
+  document.addEventListener('keydown', function (e) {
+    if (embedded) {
+      if (e.keyCode === 10009 || e.keyCode === 406 || e.keyCode === 8) { e.preventDefault(); exitEmbedded(); }
+      return;
+    }
+    var it = items[focus];
+    switch (e.keyCode) {
+      case 38: focus = Math.max(0, focus - 1); renderItems(); break;
+      case 40: focus = Math.min(items.length - 1, focus + 1); renderItems(); break;
+      case 13:
+        if (!it) break;
+        if (it.kind === 'hdmi') openNative(it); else launchApp(it.app);
+        break;
+      case 406: if (it && it.kind === 'hdmi') enterEmbedded(it); else log('Azul: elegí primero una entrada HDMI'); break;
+      case 404: showSystem = !showSystem; log(showSystem ? 'Mostrando apps del sistema' : 'Ocultando apps del sistema'); rebuildItems(); break;
+      case 405: if (modes.length) { mode = (mode + 1) % modes.length; renderEnv(); log('Método: ' + modes[mode]); } break;
+      case 403: sendReport(); log(serviceUp ? 'Reporte enviado' : 'Sin servicio: sacale una foto a la pantalla'); break;
+    }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (muted) setMute(false); }
+    else { log('Volviste a Sofadash Probe'); schedulePreview(); }
+  });
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var t = performance.timing;
+      report.timings.domReady = t.domContentLoadedEventEnd - t.navigationStart;
+      report.timings.load = t.loadEventEnd - t.navigationStart;
+      renderEnv();
+    }, 0);
+  });
+
+  if (hasPageTizen) {
+    var keys = ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue'];
+    for (var k = 0; k < keys.length; k++) { try { tizen.tvinputdevice.registerKey(keys[k]); } catch (e) {} }
+    modes = ['tizen en la página', 'REST 8001'];
+    loadSources();
+    loadAppsDirect();
+  }
+  renderEnv();
+  rebuildItems();
+  log('Sofadash Probe ' + VERSION + ' · ' + report.context);
+  pingService(0);
+})();
+</script>
+</body>
+</html>

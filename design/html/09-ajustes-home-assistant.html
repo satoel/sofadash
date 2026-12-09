@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sofadash — Ajustes de Home Assistant</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.nav{height:68px;padding:0 24px;border-radius:18px;background:transparent;border:2px solid transparent;color:#9AA0A8;font:inherit;font-size:24px;font-weight:500;text-align:left}
+.lbl{margin:0 0 16px;font-size:20px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#8B929B}
+.row{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;height:76px;padding:0 24px;border-radius:18px;background:#15171B;border:2px solid #1F2227;color:#F3F4F6;font:inherit;text-align:left}
+.row b{display:block;font-size:23px;font-weight:500}
+.row small{display:block;margin-top:4px;font-size:18px;color:#9AA0A8}
+.list{display:flex;flex-direction:column;gap:10px}
+.sw{width:64px;height:36px;border-radius:18px;background:#2A2D33;position:relative;flex:none}
+.sw i{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:14px;background:#9AA0A8}
+.val{display:flex;align-items:center;gap:14px;font-size:20px;color:#C9CDD3;white-space:nowrap}
+.btn{height:56px;padding:0 26px;border-radius:28px;background:#15171B;border:2px solid #2A2D33;color:#F3F4F6;font:inherit;font-size:20px;font-weight:600}
+</style>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 56px 96px 48px; background: #0B0C0E; color: #F3F4F6; font-family: Inter, 'Samsung One UI Sans', sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+  <header>
+    <p style="margin: 0; font-size: 22px; color: #8B929B">Inicio  /  Ajustes</p>
+    <h1 style="margin: 8px 0 0; font-size: 56px; font-weight: 600; letter-spacing: -1.5px">Home Assistant</h1>
+  </header>
+
+  <div style="display: flex; gap: 64px">
+    <nav style="width: 340px; display: flex; flex-direction: column; gap: 8px" aria-label="Secciones de ajustes">
+      <button class="nav">Apariencia y temas</button>
+      <button class="nav">Entradas HDMI</button>
+      <button class="nav" style="background: #15171B; color: #F3F4F6">Home Assistant</button>
+      <button class="nav">Apps y dock</button>
+      <button class="nav">Avisos</button>
+      <button class="nav">Sistema</button>
+    </nav>
+
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 32px">
+
+      <section style="display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; height: 104px; padding: 0 28px; border-radius: 22px; background: #15171B; border: 2px solid #1F2227">
+        <div style="display: flex; align-items: center; gap: 18px">
+          <span style="width: 14px; height: 14px; border-radius: 7px; background: #5CD18B"></span>
+          <div>
+            <p style="margin: 0; font-size: 24px; font-weight: 600">Usar Home Assistant</p>
+            <p style="margin: 4px 0 0; font-size: 18px; color: #9AA0A8">Conectado a homeassistant.local · si lo apagás, Sofadash queda como launcher solo</p>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 24px">
+          <button class="btn">Volver a vincular</button>
+          <span class="sw" style="background: #F5B95B"><i style="left: 32px; background: #0B0C0E"></i></span>
+        </div>
+      </section>
+
+      <div style="display: flex; gap: 40px">
+        <section style="width: 620px">
+          <h2 class="lbl">Funciones</h2>
+          <div class="list">
+            <button class="row"><span><b>Casa en el Inicio</b><small>Tarjetas con tus entidades destacadas</small></span><span class="sw" style="background: #F5B95B"><i style="left: 32px; background: #0B0C0E"></i></span></button>
+            <button class="row"><span><b>Escenas</b><small>Fila en el Inicio y tecla roja</small></span><span class="sw" style="background: #F5B95B"><i style="left: 32px; background: #0B0C0E"></i></span></button>
+            <button class="row"><span><b>Pantalla Casa</b><small>Ambientes y control de cada entidad</small></span><span class="sw" style="background: #F5B95B"><i style="left: 32px; background: #0B0C0E"></i></span></button>
+            <button class="row"><span><b>Avisos</b><small>Timbre, alarmas y tus automatizaciones</small></span><span class="sw" style="background: #F5B95B"><i style="left: 32px; background: #0B0C0E"></i></span></button>
+            <button class="row"><span><b>Clima</b><small>Desde tu entidad del tiempo</small></span><span class="sw" style="background: #F5B95B"><i style="left: 32px; background: #0B0C0E"></i></span></button>
+            <button class="row" style="background: #1F2227; border-color: #F3F4F6; transform: scale(1.02); box-shadow: 0 16px 40px rgba(0,0,0,.55)"><span><b>Ahora suena</b><small>Música y controles de un reproductor</small></span><span class="sw"><i></i></span></button>
+            <button class="row"><span><b>Casa en modo ambiente</b><small>Luces y puertas cuando no usás la tele</small></span><span class="sw" style="background: #F5B95B"><i style="left: 32px; background: #0B0C0E"></i></span></button>
+          </div>
+        </section>
+
+        <section style="flex: 1">
+          <h2 class="lbl">Qué se muestra</h2>
+          <div class="list">
+            <button class="row"><span><b>Ambientes</b><small>Living, Cocina, Dormitorio, Entrada</small></span><span class="val">4 de 7 <span style="font-size: 26px; color: #6F767F">›</span></span></button>
+            <button class="row"><span><b>Entidades del Inicio</b><small>Luces del living, Aire, Puerta, Cámara</small></span><span class="val">4 <span style="font-size: 26px; color: #6F767F">›</span></span></button>
+            <button class="row"><span><b>Escenas</b><small>Cine, Gaming, Cena, Apagar todo</small></span><span class="val">4 <span style="font-size: 26px; color: #6F767F">›</span></span></button>
+            <button class="row"><span><b>Avisos que llegan a la tele</b><small>Timbre, alarma y evento sofadash_notify</small></span><span class="val">3 <span style="font-size: 26px; color: #6F767F">›</span></span></button>
+            <button class="row"><span><b>Clima</b><small>weather.casa</small></span><span class="val"><span style="font-size: 26px; color: #6F767F">›</span></span></button>
+            <button class="row" style="opacity: .45"><span><b>Ahora suena</b><small>Función apagada</small></span><span class="val"><span style="font-size: 26px; color: #6F767F">›</span></span></button>
+          </div>
+          <p style="margin: 18px 0 0; font-size: 20px; line-height: 1.45; color: #9AA0A8">Lo que apagues desaparece de todos los temas, sin dejar huecos. OK sobre una fila para elegir y ordenar.</p>
+        </section>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>

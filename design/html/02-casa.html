@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sofadash — Casa</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9CDD3}a:hover{color:#F3F4F6}
+.room{height:72px;padding:0 28px;border-radius:20px;background:transparent;border:2px solid transparent;color:#9AA0A8;font:inherit;font-size:26px;font-weight:500;text-align:left;display:flex;align-items:center;justify-content:space-between}
+.room small{font-size:20px;color:#6F767F}
+.card{box-sizing:border-box;height:236px;padding:28px;border-radius:24px;background:#15171B;border:2px solid #1F2227;display:flex;flex-direction:column;justify-content:space-between;color:#F3F4F6;font:inherit;text-align:left}
+.card .n{font-size:24px;font-weight:600}
+.card .s{margin-top:6px;font-size:20px;color:#9AA0A8}
+.big{font-size:56px;font-weight:300;letter-spacing:-2px;line-height:1}
+.key{display:flex;align-items:center;gap:10px;font-size:20px;color:#C9CDD3}
+.dot{width:14px;height:14px;border-radius:7px}
+</style>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 56px 96px 48px; background: #0B0C0E; color: #F3F4F6; font-family: Inter, 'Samsung One UI Sans', sans-serif; display: flex; flex-direction: column; justify-content: space-between">
+
+  <header style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div>
+      <p style="margin: 0; font-size: 22px; color: #8B929B">Inicio  /  Casa</p>
+      <h1 style="margin: 8px 0 0; font-size: 64px; font-weight: 600; letter-spacing: -1.5px">Living</h1>
+    </div>
+    <div style="display: flex; align-items: center; gap: 28px; font-size: 22px; color: #C9CDD3">
+      <span>23,4° adentro</span>
+      <span style="width: 1px; height: 28px; background: #2A2D33"></span>
+      <span>3 de 5 encendidos</span>
+      <span style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px; border-radius: 22px; background: #15171B; font-size: 20px"><span class="dot" style="background: #5CD18B"></span>En vivo</span>
+    </div>
+  </header>
+
+  <div style="display: flex; gap: 48px">
+    <nav style="width: 360px; display: flex; flex-direction: column; gap: 8px" aria-label="Ambientes">
+      <button class="room" style="background: #15171B; color: #F3F4F6">Living <small style="color: #F5B95B">3 activos</small></button>
+      <button class="room">Cocina <small>1 activo</small></button>
+      <button class="room">Dormitorio <small>Todo apagado</small></button>
+      <button class="room">Balcón <small>Todo apagado</small></button>
+      <button class="room">Cámaras <small>2</small></button>
+    </nav>
+
+    <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+      <button class="card" style="transform: scale(1.04); background: #1F2227; border-color: #F3F4F6; box-shadow: 0 16px 40px rgba(0,0,0,.55)">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F5B95B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+          <span class="big">60%</span>
+        </div>
+        <div style="width: 100%">
+          <div class="n">Luz de techo</div>
+          <div style="margin-top: 14px; height: 8px; border-radius: 4px; background: #2A2D33"><div style="width: 60%; height: 8px; border-radius: 4px; background: #F5B95B"></div></div>
+          <div class="s" style="margin-top: 12px; color: #C9CDD3">◀ ▶ brillo · OK apagar</div>
+        </div>
+      </button>
+      <button class="card">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#6F767F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+        <div><div class="n">Lámpara de pie</div><div class="s">Apagada</div></div>
+      </button>
+      <button class="card">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F5B95B" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18"/><path d="M5 9v6M9 9v6M13 9v6M17 9v6"/></svg>
+        <div><div class="n">Tira LED de la tele</div><div class="s">Ámbar · 30%</div></div>
+      </button>
+      <button class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F5B95B" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>
+          <span class="big">24°</span>
+        </div>
+        <div><div class="n">Aire acondicionado</div><div class="s">Frío · automático</div></div>
+      </button>
+      <button class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#9AA0A8" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 8h16M4 13h16"/></svg>
+          <span class="big" style="color: #C9CDD3">50%</span>
+        </div>
+        <div><div class="n">Persiana</div><div class="s">Abierta a la mitad</div></div>
+      </button>
+      <button class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#9AA0A8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>
+          <span class="big" style="color: #C9CDD3">48%</span>
+        </div>
+        <div><div class="n">Humedad</div><div class="s">Sensor del living</div></div>
+      </button>
+    </div>
+  </div>
+
+  <footer style="display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid #1A1C20">
+    <div style="display: flex; gap: 40px">
+      <span class="key"><span class="dot" style="background: #E5484D"></span>Escenas del living</span>
+      <span class="key"><span class="dot" style="background: #F5D90A"></span>Todo el living apagado</span>
+    </div>
+    <span style="font-size: 20px; color: #8B929B">Volver: Inicio · Los cambios se aplican al instante</span>
+  </footer>
+</div>
+</body>
+</html>

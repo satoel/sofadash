@@ -1,0 +1,85 @@
+import {
+  doesFocusableExist,
+  FocusContext,
+  getCurrentFocusKey,
+  setFocus,
+  useFocusable,
+} from '@noriginmedia/norigin-spatial-navigation';
+import { type ComponentChildren, createContext } from 'preact';
+import { useContext, useEffect, useMemo } from 'preact/hooks';
+import { readJson, writeJson } from '../services/storage';
+
+interface ScreenState {
+  name: string;
+  groupKey: string;
+  /** The card that had the focus last time, until it gets it back or the user moves. */
+  wanted: string | undefined;
+  /** Some card already took the initial focus. */
+  claimed: boolean;
+}
+
+/** Last focused card of each screen. Kept across restarts so the app reopens where it was. */
+const lastFocus = readJson<Record<string, string>>('focus', {});
+
+export const ScreenContext = createContext<ScreenState>({
+  name: '',
+  groupKey: '',
+  wanted: undefined,
+  claimed: true,
+});
+
+export function rememberFocus(screen: string, focusKey: string): void {
+  if (lastFocus[screen] === focusKey) return;
+  lastFocus[screen] = focusKey;
+  writeJson('focus', lastFocus);
+}
+
+/**
+ * Cards may register after their screen asked for the focus (effects can run in either order, and
+ * lists arrive late), so each one checks whether the focus is waiting for somebody to take it.
+ */
+export function useInitialFocus(focusKey: string): void {
+  const screen = useContext(ScreenContext);
+  useEffect(() => {
+    const current = getCurrentFocusKey();
+    const isWanted = screen.wanted === focusKey;
+    const isNowhere = current === screen.groupKey || !doesFocusableExist(current);
+    if (!isWanted && (screen.claimed || !isNowhere)) return;
+    screen.claimed = true;
+    if (isWanted) screen.wanted = undefined;
+    setFocus(focusKey);
+  }, []);
+}
+
+/**
+ * Every focusable of a screen hangs from this single group, so moving around depends only on
+ * where things are drawn, whatever the theme's layout.
+ */
+export function Screen({ name, children }: { name: string; children: ComponentChildren }) {
+  const group = useFocusable<object, HTMLDivElement>({
+    focusKey: `screen:${name}`,
+    isFocusBoundary: true,
+  });
+  const state = useMemo<ScreenState>(
+    () => ({ name, groupKey: group.focusKey, wanted: lastFocus[name], claimed: false }),
+    [],
+  );
+  useEffect(() => {
+    // The wanted card, if it registered first, is already taking the focus.
+    if (!state.claimed) setFocus(group.focusKey);
+    const stopWanting = () => {
+      state.wanted = undefined;
+    };
+    window.addEventListener('keydown', stopWanting);
+    return () => window.removeEventListener('keydown', stopWanting);
+  }, []);
+  return (
+    <ScreenContext.Provider value={state}>
+      <FocusContext.Provider value={group.focusKey}>
+        <div ref={group.ref} class={`screen screen--${name}`}>
+          {children}
+        </div>
+      </FocusContext.Provider>
+    </ScreenContext.Provider>
+  );
+}

@@ -14,6 +14,8 @@ export function bundleOptions({ dev, outdir }) {
     format: 'iife',
     target: 'chrome69',
     charset: 'utf8',
+    loader: { '.woff2': 'file' },
+    assetNames: '[name]',
     jsx: 'automatic',
     jsxImportSource: 'preact',
     alias: { react: 'preact/compat' },

@@ -1,0 +1,38 @@
+import { useRef, useState } from 'preact/hooks';
+import { useApp } from '../app-context';
+import { AppTile } from '../components/AppTile';
+import { Screen } from '../navigation/Screen';
+import { useStore } from '../services/store';
+import { ScreenHeader } from './ScreenHeader';
+
+export function AppsScreen() {
+  const { apps } = useApp();
+  const list = useStore(apps.store);
+  const grid = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [offset, setOffset] = useState(0);
+
+  // Scrolls with a transform, keeping the focused row clear of both edges.
+  const reveal = (tile: HTMLElement) => {
+    if (!grid.current || !viewport.current) return;
+    const margin = 24;
+    const top = tile.offsetTop - margin;
+    const bottom = tile.offsetTop + tile.offsetHeight + margin;
+    const height = viewport.current.offsetHeight;
+    setOffset((old) => Math.max(0, Math.min(top, Math.max(old, bottom - height))));
+  };
+
+  return (
+    <Screen name="apps">
+      <ScreenHeader path="Inicio" title="Todas las apps" />
+      <div class="apps" ref={viewport}>
+        <div class="apps__grid" ref={grid} style={{ transform: `translateY(${-offset}px)` }}>
+          {list.map((app) => (
+            <AppTile key={app.id} app={app} onFocus={reveal} />
+          ))}
+        </div>
+        {!list.length && <p class="apps__empty">Buscando las apps de la tele…</p>}
+      </div>
+    </Screen>
+  );
+}

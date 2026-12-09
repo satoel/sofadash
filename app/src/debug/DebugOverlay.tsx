@@ -9,7 +9,7 @@ const ROWS: Array<{ mark: BootMark; label: string; target?: number }> = [
   { mark: 'apps', label: 'Lista de apps' },
 ];
 
-export function DebugOverlay({ lastKey, appCount }: { lastKey: string; appCount: number | null }) {
+export function DebugOverlay({ lastKey, appCount }: { lastKey: string; appCount: number }) {
   const marks = useBootMarks();
   return (
     <div class="debug">
@@ -28,7 +28,7 @@ export function DebugOverlay({ lastKey, appCount }: { lastKey: string; appCount:
       })}
       <div class="debug__row">
         <span>Apps</span>
-        <b>{appCount === null ? '—' : appCount}</b>
+        <b>{appCount}</b>
       </div>
       <div class="debug__row">
         <span>Última tecla</span>

@@ -47,7 +47,16 @@ export function createMockPlatform(): PlatformAdapter {
     apps: {
       async list() {
         await wait(2600);
-        return APPS.map(([id, name]) => ({ id, name, show: true, iconPath: null }));
+        const extra = Array.from(
+          { length: 32 },
+          (_, i) => [`mock.app${i}`, `App ${i + 1}`] as const,
+        );
+        return [...APPS, ...extra].map(([id, name]) => ({
+          id,
+          name,
+          show: true,
+          iconPath: null,
+        }));
       },
       async launch(appId) {
         console.info('[mock] launch', appId);

@@ -1,24 +1,4 @@
-/* Values from design/tokens.json. The theme engine (phase 1) will generate these variables. */
-:root {
-  --color-bg: #0b0c0e;
-  --color-surface: #15171b;
-  --color-surface-focus: #1f2227;
-  --color-border: #1f2227;
-  --color-text: #f3f4f6;
-  --color-text-soft: #c9cdd3;
-  --color-text-muted: #9aa0a8;
-  --color-ok: #5cd18b;
-  --color-alert: #e5484d;
-  --color-key-red: #e5484d;
-  --color-key-green: #46a758;
-  --color-key-yellow: #f5d90a;
-  --color-key-blue: #3e63dd;
-  --font-family: Inter, 'Samsung One UI Sans', sans-serif;
-  --radius-tile: 24px;
-  --focus-ring: 2px solid #f3f4f6;
-  --focus-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-}
-
+/* Colors, sizes and fonts come from the theme's tokens, set as variables on <html>. */
 html,
 body {
   margin: 0;
@@ -32,41 +12,44 @@ html.is-video-behind body {
 }
 
 #app {
+  position: relative;
   width: 1920px;
   height: 1080px;
+  overflow: hidden;
   transform-origin: 0 0;
   color: var(--color-text);
-  font: 400 24px/1.3 var(--font-family);
+  font: var(--font-body) var(--font-family);
+}
+
+p,
+h1,
+h2 {
+  margin: 0;
+}
+
+b {
+  font-weight: 600;
+}
+
+.icon {
+  display: block;
+  flex: none;
 }
 
 .screen {
-  display: flex;
-  flex-direction: column;
+  height: 1080px;
+}
+
+.screen--apps,
+.screen--settings {
   box-sizing: border-box;
-  height: 100%;
-  padding: 54px 96px;
-}
-
-.header,
-.footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.title {
-  margin: 0;
-  font: 600 64px/1.1 var(--font-family);
-}
-
-.subtitle {
-  margin: 8px 0 0;
-  color: var(--color-text-muted);
+  padding: var(--space-safe-y) var(--space-safe-x);
 }
 
 .label {
-  margin: 40px 0 16px;
-  font: 600 20px/1.3 var(--font-family);
+  margin-bottom: 16px;
+  font: var(--font-caption) var(--font-family);
+  font-weight: 600;
   letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -75,83 +58,211 @@ html.is-video-behind body {
 .row {
   display: flex;
 }
-
+.row--bottom {
+  align-items: flex-end;
+}
 .row > * + * {
   margin-left: 24px;
 }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+.row--pills > * + * {
+  margin-left: 16px;
 }
 
+/* Cards */
 .card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
   box-sizing: border-box;
-  width: 264px;
-  height: 168px;
-  padding: 24px;
   border: 2px solid var(--color-border);
-  border-radius: var(--radius-tile);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
-  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--motion-focus-ms) var(--motion-easing);
 }
-
-.grid .card {
-  width: auto;
-}
-
 .card.is-focused {
+  position: relative;
   z-index: 1;
   border: var(--focus-ring);
   background: var(--color-surface-focus);
   box-shadow: var(--focus-shadow);
-  transform: scale(1.06);
+  transform: scale(var(--focus-scale));
+}
+.card.is-pressed {
+  transform: scale(var(--focus-pressed-scale));
+  transition-duration: var(--focus-pressed-ms);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 264px;
+  height: 168px;
+  padding: 24px;
+  border-radius: var(--radius-tile);
+  color: var(--color-text-soft);
+}
+.tile__icon {
+  display: block;
+  max-width: 120px;
+  height: 64px;
+  object-fit: contain;
+  object-position: left;
+}
+.tile__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text);
 }
 
 /* The TV paints live video as a hardware rectangle that ignores CSS transforms. */
-.card.is-live {
+.source,
+.source.is-focused,
+.source.is-pressed {
+  padding: 8px;
+  border-radius: var(--radius-tile);
   transform: none;
   transition: none;
 }
-
-.card__screen {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
-  pointer-events: none;
+.source__video {
+  width: var(--hdmi-live-tile-width);
+  height: var(--hdmi-live-tile-height);
+  background: #000;
+}
+.source__strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 12px;
+  color: var(--color-accent);
+}
+.source__name {
+  display: block;
+  color: var(--color-text);
+}
+.source__state {
+  display: block;
+  font-size: 20px;
+  color: var(--color-text-soft);
+}
+.source.is-live .source__state::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 10px 2px 0;
+  border-radius: 5px;
+  background: var(--color-alert);
 }
 
-.card__title {
-  font-weight: 600;
+.entity {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 132px;
+  padding: 24px 28px;
+  color: var(--color-text-muted);
 }
-
-.card__caption {
+.entity.is-on {
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent);
+}
+.entity.is-focused {
+  border: var(--focus-ring);
+}
+.entity__text {
+  margin-left: 20px;
+  color: var(--color-text);
+}
+.entity__text span {
+  display: block;
+  margin-top: 6px;
   font-size: 20px;
   color: var(--color-text-muted);
 }
 
-.footer {
-  margin-top: auto;
+.pill {
+  height: 64px;
+  padding: 0 32px;
+  border-radius: var(--radius-pill);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 60px;
+}
+
+/* Clock, weather and status */
+.clock__greeting {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.clock__time {
+  margin: 4px 0 0 -4px;
+  font: var(--font-clock) var(--font-family);
+  letter-spacing: -4px;
+}
+.clock__date {
+  margin-top: 14px;
+  font-size: 26px;
+  color: var(--color-text-soft);
+}
+.weather {
+  display: flex;
+  align-items: baseline;
+}
+.weather__temperature {
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: -2px;
+}
+.weather__summary {
+  margin-left: 16px;
+  font-size: 22px;
+  color: var(--color-text-muted);
+}
+.chips {
+  display: flex;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  margin-left: 12px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: var(--color-surface);
   font-size: 20px;
   color: var(--color-text-soft);
 }
+.dot {
+  width: 14px;
+  height: 14px;
+  margin-right: 10px;
+  border-radius: 7px;
+}
+.dot--ok {
+  background: var(--color-ok);
+}
+.dot--accent {
+  background: var(--color-accent);
+}
 
+/* Key hints */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+  font-size: 20px;
+  color: var(--color-text-soft);
+}
+.footer__hint {
+  color: var(--color-text-muted);
+}
 .keys {
   display: flex;
 }
-
 .key {
-  min-width: 110px;
   margin-right: 40px;
 }
-
 .key::before {
   content: '';
   display: inline-block;
@@ -160,13 +271,6 @@ html.is-video-behind body {
   margin-right: 10px;
   border-radius: 7px;
 }
-
-.key--red::before {
-  background: var(--color-key-red);
-}
-.key--green::before {
-  background: var(--color-key-green);
-}
 .key--yellow::before {
   background: var(--color-key-yellow);
 }
@@ -174,10 +278,133 @@ html.is-video-behind body {
   background: var(--color-key-blue);
 }
 
+/* All apps and settings */
+.screen-header__path {
+  font-size: 22px;
+  color: var(--color-text-muted);
+}
+.screen-header__title {
+  margin-top: 8px;
+  font: var(--font-title) var(--font-family);
+  letter-spacing: -1px;
+}
+
+.apps {
+  position: relative;
+  height: 800px;
+  margin: 32px -24px 0;
+  padding: 0 24px;
+  overflow: hidden;
+}
+.apps__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 264px);
+  gap: 24px;
+  padding: 24px 0;
+  transition: transform var(--motion-screen-ms) var(--motion-easing);
+}
+.apps__empty {
+  color: var(--color-text-muted);
+}
+
+.settings {
+  display: flex;
+  margin-top: 40px;
+}
+.settings__menu {
+  flex: none;
+  width: 340px;
+  margin-right: 64px;
+}
+.settings__section {
+  padding: 18px 26px;
+  border-radius: 16px;
+  background: var(--color-surface);
+  font-weight: 500;
+}
+.settings__content {
+  flex: 1;
+}
+.settings__label {
+  margin-top: 40px;
+}
+/* Wide cards would leave the safe area at the usual focus scale. */
+.choice.is-focused,
+.toggle.is-focused {
+  transform: scale(1.02);
+}
+.choice.is-pressed,
+.toggle.is-pressed {
+  transform: scale(var(--focus-pressed-scale));
+}
+.choice {
+  flex: 1;
+  padding: 28px;
+}
+.choice__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+}
+.choice__title b {
+  font-size: 26px;
+  color: var(--color-text);
+}
+.choice.is-on .choice__title {
+  color: var(--color-accent);
+}
+.choice__text {
+  margin-top: 8px;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 14px 28px;
+}
+.toggle__title {
+  font-weight: 500;
+}
+.toggle__text {
+  display: block;
+  font-size: 20px;
+  color: var(--color-text-muted);
+}
+.switch {
+  box-sizing: border-box;
+  width: 64px;
+  height: 36px;
+  padding: 4px;
+  border-radius: 18px;
+  background: #2a2d33;
+}
+.switch::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--color-text-muted);
+  transition: transform var(--motion-focus-ms) var(--motion-easing);
+}
+.is-on .switch {
+  background: var(--color-accent);
+}
+.is-on .switch::before {
+  background: var(--color-bg);
+  transform: translateX(28px);
+}
+
 .debug {
   position: absolute;
-  bottom: 120px;
   right: 96px;
+  bottom: 120px;
   z-index: 5;
   width: 480px;
   padding: 24px;
@@ -186,13 +413,11 @@ html.is-video-behind body {
   background: #000;
   font-size: 20px;
 }
-
 .debug__row {
   display: flex;
   justify-content: space-between;
   line-height: 1.7;
 }
-
 .is-ok {
   color: var(--color-ok);
 }

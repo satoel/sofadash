@@ -1,65 +1,135 @@
-import { useEffect, useState } from 'preact/hooks';
-import { APP_SLUG } from './brand';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { AppContext, type AppContextValue, type Route } from './app-context';
 import { markAfterPaint, markBoot } from './debug/boot';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { listenRemoteKeys } from './input/remote-keys';
-import type { PlatformAdapter, RemoteKey } from './platform';
-import { PlatformContext } from './platform/context';
-import { TestScreen } from './screens/TestScreen';
+import type { PlatformAdapter } from './platform';
+import { AppsScreen } from './screens/AppsScreen';
+import { HomeScreen } from './screens/HomeScreen';
+import { OverlayScreen } from './screens/OverlayScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+import type { AppsService } from './services/apps';
+import type { AudioService } from './services/audio';
+import type { HdmiService } from './services/hdmi';
+import type { House } from './services/house';
+import type { SettingsService } from './services/settings';
+import { readJson, writeJson } from './services/storage';
+import { useStore } from './services/store';
+import { defaultTheme, type Theme } from './themes';
+import { ThemeBoundary } from './themes/ThemeBoundary';
 
-const DEBUG_STORAGE_KEY = `${APP_SLUG}:debug`;
-
-function isDebugOn(): boolean {
-  return /[?&]debug\b/.test(location.search) || localStorage.getItem(DEBUG_STORAGE_KEY) === '1';
+export interface Services {
+  apps: AppsService;
+  audio: AudioService;
+  hdmi: HdmiService;
+  house: House | null;
+  settings: SettingsService;
 }
 
-export function App({ platform }: { platform: PlatformAdapter }) {
-  const [debug, setDebug] = useState(isDebugOn);
-  const [seenKeys, setSeenKeys] = useState<RemoteKey[]>([]);
+const HOME: Route = { name: 'home' };
+
+interface AppProps {
+  platform: PlatformAdapter;
+  services: Services;
+  initialTheme: Theme;
+}
+
+export function App({ platform, services, initialTheme }: AppProps) {
+  const { apps, audio, hdmi, house, settings } = services;
+  const [route, setRoute] = useState(HOME);
+  const [theme, setTheme] = useState(initialTheme);
+  const [debug, setDebug] = useState(
+    () => /[?&]debug\b/.test(location.search) || readJson('debug', false),
+  );
   const [lastKey, setLastKey] = useState('');
-  const [appCount, setAppCount] = useState<number | null>(null);
+  const appCount = useStore(apps.store).length;
+  const currentRoute = useRef(route);
+  currentRoute.current = route;
+
+  const context = useMemo<AppContextValue>(
+    () => ({
+      apps,
+      hdmi,
+      settings,
+      house,
+      goTo: setRoute,
+      openApp(appId) {
+        hdmi.suspend();
+        apps.launch(appId).catch((error) => {
+          console.error('Could not open the app', error);
+          hdmi.resume();
+        });
+      },
+      openSource(sourceId) {
+        if (settings.get().hdmi.openMode === 'overlay') {
+          setRoute({ name: 'overlay', sourceId });
+        } else {
+          hdmi.openDirect(sourceId).catch((error) => console.error('Direct HDMI failed', error));
+        }
+      },
+    }),
+    [],
+  );
 
   useEffect(() => {
     markAfterPaint('firstRender');
+    markBoot('focusReady');
     platform.keys.register();
+    hdmi.start();
+    hdmi
+      .refresh()
+      .then(() => markBoot('sources'))
+      .catch((error) => console.error('Could not list inputs', error));
 
     // Listing apps takes seconds on the TV: start it once the first paint is out of the way.
     const timer = setTimeout(() => {
-      platform.apps
-        .list()
-        .then((apps) => {
-          setAppCount(apps.length);
-          markBoot('apps');
-        })
+      apps
+        .refresh()
+        .then(() => markBoot('apps'))
         .catch((error) => console.error('Could not list apps', error));
     }, 500);
 
-    const showKey = (event: KeyboardEvent) => setLastKey(String(event.keyCode));
-    window.addEventListener('keydown', showKey);
+    const restoreSound = () => audio.restore();
+    window.addEventListener('pagehide', restoreSound);
+    const onKeyDown = (event: KeyboardEvent) => {
+      setLastKey(String(event.keyCode));
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     const stopKeys = listenRemoteKeys(platform.keys.codes, (key, gesture) => {
-      if (key === 'back') {
-        if (gesture === 'press') {
-          const exit = () => platform.lifecycle.exit();
-          platform.video.hide().then(exit, exit);
-        }
-        return;
+      const { name } = currentRoute.current;
+      if (gesture === 'hold') {
+        if (key === 'red') setDebug((on) => !on);
+      } else if (key === 'back') {
+        if (name !== 'home') return setRoute(HOME);
+        hdmi.suspend();
+        platform.lifecycle.exit();
+      } else if (name === 'home') {
+        if (key === 'yellow') setRoute({ name: 'apps' });
+        if (key === 'blue') setRoute({ name: 'settings' });
       }
-      setSeenKeys((keys) => (keys.indexOf(key) >= 0 ? keys : keys.concat(key)));
-      if (key === 'blue' && gesture === 'hold') setDebug((on) => !on);
     });
     return () => {
       clearTimeout(timer);
-      window.removeEventListener('keydown', showKey);
+      window.removeEventListener('pagehide', restoreSound);
+      window.removeEventListener('keydown', onKeyDown);
       stopKeys();
     };
   }, []);
 
-  useEffect(() => localStorage.setItem(DEBUG_STORAGE_KEY, debug ? '1' : '0'), [debug]);
+  useEffect(() => writeJson('debug', debug), [debug]);
 
   return (
-    <PlatformContext.Provider value={platform}>
-      <TestScreen seenKeys={seenKeys} />
+    <AppContext.Provider value={context}>
+      {route.name === 'home' && (
+        <ThemeBoundary key={theme.manifest.id} onError={() => setTheme(defaultTheme)}>
+          <HomeScreen theme={theme} />
+        </ThemeBoundary>
+      )}
+      {route.name === 'apps' && <AppsScreen />}
+      {route.name === 'settings' && <SettingsScreen />}
+      {route.name === 'overlay' && <OverlayScreen sourceId={route.sourceId} />}
       {debug && <DebugOverlay lastKey={lastKey} appCount={appCount} />}
-    </PlatformContext.Provider>
+    </AppContext.Provider>
   );
 }

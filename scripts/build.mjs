@@ -8,6 +8,7 @@ const outdir = `${root}dist/app`;
 await rm(`${root}dist`, { recursive: true, force: true });
 await build(bundleOptions({ dev: false, outdir }));
 await cp(`${root}app/index.html`, `${outdir}/index.html`);
+await cp(`${root}node_modules/@fontsource/inter/LICENSE`, `${outdir}/Inter-LICENSE.txt`);
 
 const { problems, gzipBytes } = checkBundle(
   await readFile(`${outdir}/main.js`, 'utf8'),

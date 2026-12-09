@@ -1,0 +1,38 @@
+{
+  "name": "sofadash",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal launcher for Samsung Tizen TVs, with Home Assistant built in",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "wgt": "node scripts/wgt.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@noriginmedia/norigin-spatial-navigation": "^3.4.0",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "acorn": "^8.19.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "fflate": "^0.8.4",
+    "jsdom": "^31.0.1",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.2",
+    "typescript": "6.0",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

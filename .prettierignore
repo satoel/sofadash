@@ -1,0 +1,7 @@
+dist
+.dev
+design
+docs
+reference
+package-lock.json
+*.md

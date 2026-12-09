@@ -1,12 +1,21 @@
 {
   "name": "atrio-probe",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sonda de compatibilidad de Atrio: lista y abre apps nativas desde TizenBrew y mide el arranque",
   "packageType": "app",
   "appName": "Atrio Probe",
   "appPath": "app/index.html",
   "serviceFile": "service.js",
-  "keys": ["ColorF0Red", "ColorF2Yellow"],
-  "keywords": ["tizenbrew", "tizen", "samsung"],
+  "keys": [
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue"
+  ],
+  "keywords": [
+    "tizenbrew",
+    "tizen",
+    "samsung"
+  ],
   "license": "MIT"
 }

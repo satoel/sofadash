@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Atrio Probe</title>
+<meta name="viewport" content="width=1920">
+<script>window.__t0 = Date.now();</script>
+<style>
+  html, body { margin: 0; background: #0B0C0E; color: #F3F4F6; font-family: 'Samsung One UI Sans', sans-serif; }
+  body { width: 1920px; height: 1080px; box-sizing: border-box; padding: 54px 96px; overflow: hidden; }
+  h1 { margin: 0 0 8px; font-size: 48px; font-weight: 600; }
+  .sub { margin: 0 0 32px; font-size: 22px; color: #9AA0A8; }
+  .cols { display: -webkit-flex; display: flex; }
+  .col { -webkit-flex: 1; flex: 1; min-width: 0; margin-right: 48px; }
+  .col:last-child { margin-right: 0; }
+  h2 { margin: 0 0 16px; font-size: 20px; letter-spacing: 3px; text-transform: uppercase; color: #8B929B; }
+  .kv { font-size: 22px; line-height: 1.6; }
+  .kv b { color: #F3F4F6; font-weight: 600; }
+  .ok { color: #5CD18B; } .bad { color: #E5484D; } .warn { color: #F5B95B; }
+  #apps { list-style: none; margin: 0; padding: 0; height: 620px; overflow: hidden; }
+  #apps li { margin: 0 0 8px; padding: 14px 20px; border-radius: 14px; background: #15171B; border: 2px solid #1F2227; font-size: 22px; }
+  #apps li small { display: block; margin-top: 2px; font-size: 16px; color: #8B929B; }
+  #apps li.focus { border-color: #F3F4F6; background: #1F2227; }
+  #log { margin: 0; height: 300px; overflow: hidden; font: 18px/1.5 monospace; color: #C9CDD3; white-space: pre-wrap; }
+  #icon { width: 96px; height: 96px; border-radius: 16px; background: #15171B; }
+  .foot { position: absolute; left: 96px; right: 96px; bottom: 40px; font-size: 20px; color: #8B929B; }
+</style>
+</head>
+<body>
+<h1>Atrio Probe</h1>
+<p class="sub" id="ctx">Detectando entorno…</p>
+<div class="cols">
+  <div class="col">
+    <h2>Entorno y tiempos</h2>
+    <div class="kv" id="env"></div>
+    <h2 style="margin-top: 28px">Ícono de la primera app</h2>
+    <img id="icon" alt="">
+    <div class="kv" id="iconres">—</div>
+  </div>
+  <div class="col">
+    <h2>Apps instaladas (<span id="count">…</span>)</h2>
+    <ul id="apps"></ul>
+  </div>
+  <div class="col">
+    <h2>Registro</h2>
+    <pre id="log"></pre>
+  </div>
+</div>
+<div class="foot">▲ ▼ elegir · OK abrir la app · Amarillo: cambiar método · Rojo: reenviar reporte · Reporte en http://IP-DE-LA-TELE:8099/report</div>
+
+<script>
+(function () {
+  'use strict';
+  var SVC = 'http://127.0.0.1:8099';
+  var hasPageTizen = typeof tizen !== 'undefined' && !!tizen && !!tizen.application;
+  var report = {
+    probeVersion: '0.1.0',
+    context: hasPageTizen ? 'wgt (tizen disponible en la página)' : 'modulo TizenBrew (sin tizen en la página)',
+    userAgent: navigator.userAgent,
+    pageHasTizen: hasPageTizen,
+    timings: {},
+    service: null,
+    apps: null,
+    icon: null,
+    launches: []
+  };
+  var apps = [];
+  var focus = 0;
+  var modes = [];
+  var mode = 0;
+  var serviceUp = false;
+
+  function $(id) { return document.getElementById(id); }
+  function log(msg, cls) {
+    var line = new Date().toTimeString().slice(0, 8) + '  ' + msg + '\n';
+    var el = $('log');
+    el.textContent = (line + el.textContent).slice(0, 4000);
+    report.log = (report.log || []).concat([line.trim()]).slice(-40);
+  }
+  function kv(label, value, cls) {
+    return '<div>' + label + ': <b class="' + (cls || '') + '">' + value + '</b></div>';
+  }
+  function getJSON(path, cb) {
+    var x = new XMLHttpRequest();
+    var t0 = Date.now();
+    x.open('GET', SVC + path, true);
+    x.timeout = 6000;
+    x.onload = function () {
+      var j = null;
+      try { j = JSON.parse(x.responseText); } catch (e) {}
+      cb(j ? null : 'respuesta inválida', j, Date.now() - t0);
+    };
+    x.onerror = function () { cb('sin conexión con el servicio', null, Date.now() - t0); };
+    x.ontimeout = function () { cb('timeout', null, Date.now() - t0); };
+    x.send();
+  }
+  function sendReport() {
+    if (!serviceUp) return;
+    var x = new XMLHttpRequest();
+    x.open('POST', SVC + '/report', true);
+    x.setRequestHeader('Content-Type', 'text/plain');
+    x.send(JSON.stringify(report));
+  }
+
+  function renderEnv() {
+    var t = report.timings;
+    var s = report.service;
+    $('ctx').textContent = report.context;
+    $('env').innerHTML =
+      kv('tizen en la página', hasPageTizen ? 'sí' : 'no', hasPageTizen ? 'ok' : 'warn') +
+      kv('Servicio del módulo', s ? (s.ok ? 'activo · Node ' + s.node : s.error) : 'buscando…', s ? (s.ok ? 'ok' : 'bad') : '') +
+      kv('tizen en el servicio', s && s.ok ? (s.hasTizenApplication ? 'sí' : 'no') : '—', s && s.hasTizenApplication ? 'ok' : 'bad') +
+      kv('Navegación → primer pintado', t.firstPaint != null ? t.firstPaint + ' ms' : '—') +
+      kv('Navegación → DOM listo', t.domReady != null ? t.domReady + ' ms' : '—') +
+      kv('Navegación → load', t.load != null ? t.load + ' ms' : '—') +
+      kv('Servicio arrancó vs. página', t.serviceVsPage != null ? t.serviceVsPage + ' ms' : '—') +
+      kv('Listar apps tardó', report.apps && report.apps.ms != null ? report.apps.ms + ' ms' : '—') +
+      kv('Método para abrir', modes.length ? modes[mode] : 'ninguno', modes.length ? 'ok' : 'bad');
+  }
+
+  function renderApps() {
+    var html = '';
+    var start = Math.max(0, Math.min(focus - 4, apps.length - 11));
+    for (var i = start; i < Math.min(apps.length, start + 11); i++) {
+      html += '<li class="' + (i === focus ? 'focus' : '') + '">' + apps[i].name + '<small>' + apps[i].id + '</small></li>';
+    }
+    $('apps').innerHTML = html || '<li>Sin datos todavía</li>';
+    $('count').textContent = apps.length;
+  }
+
+  function setApps(list, ms, source) {
+    var visible = [];
+    for (var i = 0; i < list.length; i++) if (list[i].show) visible.push(list[i]);
+    visible.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    apps = visible;
+    report.apps = { ok: true, source: source, ms: ms, total: list.length, visible: visible.length,
+      sample: visible.slice(0, 40).map(function (a) { return a.name + ' · ' + a.id; }) };
+    log('Apps: ' + list.length + ' en total, ' + visible.length + ' visibles (' + ms + ' ms, vía ' + source + ')');
+    renderApps(); renderEnv(); testIcon(); sendReport();
+  }
+
+  function testIcon() {
+    var first = null;
+    for (var i = 0; i < apps.length; i++) if (apps[i].iconPath) { first = apps[i]; break; }
+    if (!first) return;
+    var img = $('icon');
+    var src = hasPageTizen ? first.iconPath : SVC + '/icon?path=' + encodeURIComponent(first.iconPath);
+    img.onload = function () { $('iconres').innerHTML = '<span class="ok">Se ve (' + first.name + ')</span>'; report.icon = { ok: true, via: hasPageTizen ? 'ruta directa' : 'servicio' }; sendReport(); };
+    img.onerror = function () { $('iconres').innerHTML = '<span class="bad">No se pudo leer ' + first.iconPath + '</span>'; report.icon = { ok: false, path: first.iconPath }; sendReport(); };
+    img.src = src;
+  }
+
+  function loadAppsDirect() {
+    var t0 = Date.now();
+    try {
+      tizen.application.getAppsInfo(function (list) {
+        var out = [];
+        for (var i = 0; i < list.length; i++) out.push({ id: list[i].id, name: list[i].name, show: list[i].show, iconPath: list[i].iconPath });
+        setApps(out, Date.now() - t0, 'tizen en la página');
+      }, function (e) { report.apps = { ok: false, error: e.name + ': ' + e.message }; log('getAppsInfo falló: ' + e.message); renderEnv(); });
+    } catch (e) { report.apps = { ok: false, error: String(e) }; log('getAppsInfo excepción: ' + e); renderEnv(); }
+  }
+
+  function pingService(attempt) {
+    getJSON('/ping', function (err, j, ms) {
+      if (err) {
+        if (attempt < 12) return setTimeout(function () { pingService(attempt + 1); }, 500);
+        report.service = { ok: false, error: err };
+        log('Servicio: ' + err);
+        if (!hasPageTizen) modes = ['REST 8001'];
+        renderEnv();
+        return;
+      }
+      serviceUp = true;
+      report.service = j;
+      report.timings.serviceVsPage = j.serviceStartedAt - performance.timing.navigationStart;
+      log('Servicio OK en el intento ' + (attempt + 1) + ' (' + ms + ' ms)');
+      if (!hasPageTizen) modes = j.hasTizenApplication ? ['servicio (tizen)', 'REST 8001'] : ['REST 8001'];
+      renderEnv();
+      if (!hasPageTizen) {
+        getJSON('/apps', function (err2, r, ms2) {
+          if (err2 || !r.ok) { report.apps = { ok: false, error: err2 || r.error }; log('Listar apps falló: ' + (err2 || r.error)); renderEnv(); sendReport(); return; }
+          setApps(r.data.apps, r.data.ms, 'servicio');
+        });
+      }
+      sendReport();
+    });
+  }
+
+  function launch() {
+    var app = apps[focus];
+    if (!app || !modes.length) return;
+    var m = modes[mode];
+    var entry = { app: app.id, method: m, at: Date.now() };
+    report.launches.push(entry);
+    log('Abriendo ' + app.name + ' con ' + m + '…');
+    if (m === 'tizen en la página') {
+      try {
+        tizen.application.launch(app.id, function () { entry.ok = true; log('OK'); sendReport(); },
+          function (e) { entry.ok = false; entry.error = e.message; log('Error: ' + e.message); sendReport(); });
+      } catch (e) { entry.ok = false; entry.error = String(e); log('Excepción: ' + e); }
+    } else if (m === 'servicio (tizen)') {
+      getJSON('/launch?id=' + encodeURIComponent(app.id), function (err, r) {
+        entry.ok = !err && r && r.ok; entry.error = err || (r && r.error); log(entry.ok ? 'OK' : 'Error: ' + entry.error); sendReport();
+      });
+    } else {
+      if (serviceUp) {
+        getJSON('/launch-rest?id=' + encodeURIComponent(app.id), function (err, r) {
+          entry.ok = !err && r && r.ok && r.data.status < 400; entry.detail = r && r.data; entry.error = err || (r && r.error);
+          log(entry.ok ? 'OK (HTTP ' + r.data.status + ')' : 'Error: ' + (entry.error || JSON.stringify(entry.detail))); sendReport();
+        });
+      } else {
+        fetch('http://127.0.0.1:8001/api/v2/applications/' + encodeURIComponent(app.id), { method: 'POST', mode: 'no-cors' })
+          .then(function () { entry.ok = 'enviado (sin respuesta legible por CORS)'; log('Pedido enviado por REST'); })
+          .catch(function (e) { entry.ok = false; entry.error = String(e); log('Error REST: ' + e); });
+      }
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    switch (e.keyCode) {
+      case 38: focus = Math.max(0, focus - 1); renderApps(); break;
+      case 40: focus = Math.min(apps.length - 1, focus + 1); renderApps(); break;
+      case 13: launch(); break;
+      case 405: if (modes.length) { mode = (mode + 1) % modes.length; renderEnv(); log('Método: ' + modes[mode]); } break;
+      case 403: sendReport(); log('Reporte enviado'); break;
+    }
+  });
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var t = performance.timing;
+      report.timings.domReady = t.domContentLoadedEventEnd - t.navigationStart;
+      report.timings.load = t.loadEventEnd - t.navigationStart;
+      report.timings.scriptStart = window.__t0 - t.navigationStart;
+      var paints = performance.getEntriesByType ? performance.getEntriesByType('paint') : [];
+      for (var i = 0; i < paints.length; i++) if (paints[i].name === 'first-paint') report.timings.firstPaint = Math.round(paints[i].startTime);
+      renderEnv();
+    }, 0);
+  });
+
+  if (hasPageTizen) {
+    try { tizen.tvinputdevice.registerKey('ColorF0Red'); tizen.tvinputdevice.registerKey('ColorF2Yellow'); } catch (e) {}
+    modes = ['tizen en la página', 'REST 8001'];
+    loadAppsDirect();
+  }
+  renderEnv();
+  renderApps();
+  log('Contexto: ' + report.context);
+  pingService(0);
+})();
+</script>
+</body>
+</html>

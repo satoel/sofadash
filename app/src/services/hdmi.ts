@@ -1,0 +1,190 @@
+import type { PlatformAdapter, Rect, VideoSource } from '../platform';
+import type { AudioService } from './audio';
+import type { SettingsService } from './settings';
+import { readJson, writeJson } from './storage';
+import { createStore, type Store } from './store';
+
+const SOUND_DELAY_MS = 300;
+const POLL_MS = 30000;
+
+export interface HdmiState {
+  sources: VideoSource[];
+  /** False while the list is the one saved by the previous run. */
+  fresh: boolean;
+  /** The one input that should be playing on its card. */
+  liveId: string | null;
+  soundOn: boolean;
+}
+
+export interface HdmiService {
+  store: Store<HdmiState>;
+  start(): void;
+  refresh(): Promise<void>;
+  /** The focus is on this input's card, or on none. */
+  setFocus(sourceId: string | null): void;
+  /** Plays an input on its card. Call again whenever the card moves. */
+  attach(sourceId: string, rect: Rect): void;
+  detach(sourceId: string): void;
+  /** Stops the preview and gives the sound back, before leaving the app. */
+  suspend(): void;
+  resume(): void;
+  openOverlay(sourceId: string): Promise<void>;
+  closeOverlay(): void;
+  openDirect(sourceId: string): Promise<void>;
+}
+
+const logError = (error: unknown) => console.error('HDMI', error);
+
+export function createHdmi(
+  platform: Pick<PlatformAdapter, 'video' | 'lifecycle'>,
+  audio: AudioService,
+  settings: SettingsService,
+): HdmiService {
+  const { video, lifecycle } = platform;
+  const store = createStore<HdmiState>({
+    sources: readJson<VideoSource[]>('sources', []),
+    fresh: false,
+    liveId: null,
+    soundOn: false,
+  });
+  let mainId = readJson<string | null>('main-source', null);
+  let focusedId: string | null = null;
+  let attached: { id: string; rect: Rect } | null = null;
+  let overlayId: string | null = null;
+  let playing = false;
+  let suspended = false;
+  let soundTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const patch = (change: Partial<HdmiState>) => store.set({ ...store.get(), ...change });
+
+  function find(id: string): VideoSource {
+    const source = store.get().sources.filter((s) => s.id === id)[0];
+    if (!source) throw new Error(`Unknown video source ${id}`);
+    return source;
+  }
+
+  function updateLive(): void {
+    const candidates = settings.get().hdmi.livePreview
+      ? store.get().sources.filter((s) => s.hasSignal)
+      : [];
+    const live =
+      candidates.filter((s) => s.id === focusedId)[0] ||
+      candidates.filter((s) => s.id === mainId)[0] ||
+      candidates[0];
+    const liveId = live ? live.id : null;
+    if (liveId !== store.get().liveId) patch({ liveId });
+  }
+
+  function updateSound(): void {
+    clearTimeout(soundTimer);
+    if (store.get().soundOn) patch({ soundOn: false });
+    if (!playing || !attached) return;
+    audio.previewMuted(true);
+    if (attached.id !== focusedId || !settings.get().hdmi.soundOnFocus) return;
+    soundTimer = setTimeout(() => {
+      audio.previewMuted(false);
+      patch({ soundOn: true });
+    }, SOUND_DELAY_MS);
+  }
+
+  function play(): void {
+    if (!attached || suspended || !store.get().fresh) return;
+    const current = attached;
+    playing = true;
+    updateSound(); // Muted before the picture shows up, so the input is never heard by surprise.
+    video.showPreview(find(current.id), current.rect).catch((error) => {
+      logError(error);
+      if (attached === current) stop();
+    });
+  }
+
+  function stop(): void {
+    if (!playing) return;
+    playing = false;
+    updateSound();
+    audio.restore();
+    video.hide().catch(logError);
+  }
+
+  async function showOverlay(id: string): Promise<void> {
+    audio.restore();
+    await video.showBehind(find(id));
+  }
+
+  function suspend(): void {
+    suspended = true;
+    stop();
+    if (overlayId) video.hide().catch(logError);
+  }
+
+  function resume(): void {
+    suspended = false;
+    play();
+    if (overlayId) showOverlay(overlayId).catch(logError);
+  }
+
+  function rememberMain(id: string): void {
+    mainId = id;
+    writeJson('main-source', id);
+  }
+
+  async function refresh(): Promise<void> {
+    const sources = await video.listSources();
+    writeJson('sources', sources);
+    patch({ sources, fresh: true });
+    updateLive();
+  }
+
+  updateLive();
+
+  return {
+    store,
+    refresh,
+    start() {
+      setInterval(() => {
+        if (lifecycle.isVisible()) refresh().catch(logError);
+      }, POLL_MS);
+      lifecycle.onVisibilityChange((visible) => {
+        if (!visible) return suspend();
+        resume();
+        refresh().catch(logError);
+      });
+      settings.subscribe(updateLive);
+    },
+    setFocus(id) {
+      focusedId = id;
+      updateLive();
+      updateSound();
+    },
+    attach(id, rect) {
+      attached = { id, rect };
+      play();
+    },
+    detach(id) {
+      if (!attached || attached.id !== id) return;
+      stop();
+      attached = null;
+    },
+    suspend,
+    resume,
+    async openOverlay(id) {
+      rememberMain(id);
+      overlayId = id;
+      await showOverlay(id);
+    },
+    closeOverlay() {
+      overlayId = null;
+      video.hide().catch(logError);
+    },
+    async openDirect(id) {
+      rememberMain(id);
+      suspend();
+      try {
+        await video.openDirect(find(id));
+      } catch (error) {
+        resume();
+        throw error;
+      }
+    },
+  };
+}

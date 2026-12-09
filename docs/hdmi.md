@@ -18,6 +18,7 @@ Reglas:
 - Hay **una sola ventana de TV** (`MAIN`). Si hay varias entradas con señal, solo una está en vivo: la que tiene el foco o, si ninguna lo tiene, la **entrada principal** (Ajustes; por defecto, la última que se abrió).
 - Cambiar de entrada en la ventana tarda unos 75 ms después de la primera vez (673 ms la primera): se puede hacer al mover el foco entre tarjetas.
 - La imagen en vivo es un **rectángulo de hardware**: no tiene esquinas redondeadas y no se escala con el foco. La tarjeta en vivo marca el foco con borde blanco y sombra, sin `scale`. El marco redondeado de la tarjeta rodea al video con un margen interno.
+- Por lo mismo, **nada se dibuja sobre el video**: el nombre de la entrada, "En vivo" y el ícono de sonido van en una franja debajo. Difiere de `design/screens/01-inicio.png`, que los muestra encima.
 - Los avisos del Inicio no se dibujan sobre el rectángulo del video (en la vista previa el video va delante de la página).
 - Si el layout del tema mueve la tarjeta (scroll, cambio de tema, animación), se vuelve a pedir `show()` con el rectángulo nuevo al terminar el movimiento.
 - Ajustes › Entradas HDMI › "Imagen en vivo en la tarjeta" y "Sonido al enfocar la tarjeta" permiten apagar cada cosa.

@@ -16,13 +16,35 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
-## Fase 0 (0.1)
+## 0.2 · Inicio usable
 
-Abrir Sofadash: aparece una pantalla de prueba con una fila y una grilla.
+La pantalla de prueba de la 0.1 ya no existe: este bloque incluye lo que faltaba verificar de la fase 0.
 
-- [ ] La .wgt se instala y abre.
-- [ ] El foco se mueve con las flechas por la fila y la grilla, y Back sale de la app. El cierre usa `getCurrentApplication().exit()`, que la sonda no probó.
-- [ ] Las cuatro teclas de colores llegan: abajo aparece un ✓ al lado de cada una.
-- [ ] DOM listo en menos de 600 ms: se ve arriba a la derecha. Anotar el número con la app recién instalada y en otras dos aperturas.
-- [ ] Mantener azul 1 segundo muestra los tiempos de arranque (y los vuelve a ocultar). Sacarle una foto.
-- [ ] OK sobre la tarjeta HDMI 2 muestra la imagen en vivo adentro de la tarjeta, sin tapar el borde; OK otra vez la saca. **Se escucha** el sonido de la entrada: el mute llega en la fase 1.
+**Arranque**
+
+- [ ] La .wgt se instala y abre en el Inicio.
+- [ ] Mantener rojo 1 segundo muestra los tiempos. Foto en la primera apertura y en la segunda (la segunda arranca con lo guardado). Metas: DOM 600 ms, primer pintado 1.500 ms.
+- [ ] La letra es Inter: el "1" del reloj tiene bandera y no lleva base. Si se ve distinta, no cargó desde la .wgt.
+
+**Control**
+
+- [ ] Flechas por el Inicio, amarillo a Todas las apps, azul a Ajustes, Back al Inicio y Back otra vez para salir. El cierre usa `getCurrentApplication().exit()`, que la sonda no probó.
+- [ ] Al volver de una pantalla o de una app, el foco queda donde estaba.
+
+**Apps**
+
+- [ ] Todas las apps muestra las tuyas, con ícono, y ninguna de sistema. Anotar las que falten o sobren.
+- [ ] Moonlight y Jellyfin abren desde el Inicio.
+
+**Entrada HDMI**
+
+- [ ] La imagen queda justo adentro de la tarjeta, con la franja abajo a la vista.
+- [ ] Se escucha solo con el foco encima y se calla al salir. ¿Aparece el ícono de mute de la tele?
+- [ ] OK abre la entrada a pantalla completa, con sonido, y Back vuelve.
+- [ ] En Ajustes › HDMI directo: OK abre el visor de la tele. ¿Con qué tecla se vuelve?
+
+**Mute (RNF-15)**
+
+- [ ] Con la tele sonando: al salir, abrir una app o abrir la entrada, la tele sigue sonando.
+- [ ] Con la tele muteada antes de abrir: nunca suena.
+- [ ] Apretar mute del control mientras se escucha la entrada: sigue muda al mover el foco y al salir.

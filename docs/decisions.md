@@ -79,3 +79,13 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
 - **Contexto:** la .wgt tiene `<access origin="*">`, así que puede abrir el WebSocket a Home Assistant en la red local.
 - **Decisión:** `home-assistant-js-websocket` con token de larga duración y `subscribe_entities`. El servicio Node de la .wgt se usa solo para la vinculación por QR (servidor HTTP temporal) y, más adelante, para traer Sofadash al frente.
 - **Consecuencias:** sin servicio para lo básico. Un servicio en Node v16.5.0 para la fase 2, con la API de servicios web de Tizen a verificar en la TU7100.
+
+## ADR-010 · Clima desde Open-Meteo, sin depender de Home Assistant
+
+- **Fecha:** 2026-12-09. **Estado:** aceptada.
+- **Contexto:** Se pidió ver la temperatura de su ciudad en el Inicio. El clima estaba previsto solo desde una entidad `weather` de Home Assistant (fase 2), y Home Assistant es opcional.
+- **Decisión:** el clima sale de [Open-Meteo](https://open-meteo.com) (gratis para uso no comercial, sin cuenta ni clave, CC BY 4.0). El usuario elige la ciudad en Ajustes › Reloj y clima.
+- **Consecuencias:**
+  - Cambia RNF-11: con una ciudad elegida, la tele le manda a Open-Meteo sus coordenadas redondeadas a 1 km, cada 15 minutos y solo con Sofadash en pantalla. Sin ciudad o con el clima apagado no sale nada.
+  - La licencia pide mencionar la fuente: se ve en Ajustes.
+  - El widget `weather` se muestra si hay un dato de menos de 3 horas, haya o no Home Assistant. En la fase 2 hay que decidir si la entidad de Home Assistant, cuando existe, reemplaza a la ciudad.

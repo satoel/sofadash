@@ -22,6 +22,10 @@ Tele: Samsung TU7100 (2020), Tizen 5.5, Chromium M69. Pruebas del 8 y 9 de dicie
 | Lag percibido jugando (directo vs. dentro de la app) | **Sin diferencia percibida** (prueba subjetiva) | — |
 | Node en el servicio | — | v16.5.0 |
 
+## Sofadash 0.2.0
+
+Se instaló en la TU7100 el 9 de diciembre de 2026 y se confirmó que funciona todo como se esperaba. Confirma que Preact 10, la navegación espacial y el bundle `chrome69` andan en la tele. No se anotaron los tiempos de arranque ni las preguntas puntuales de `docs/tv-checklist.md`.
+
 ## Restricciones del motor web (Chromium M69)
 
 Fuente: [especificaciones del motor web de Samsung](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html).

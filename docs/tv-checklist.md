@@ -16,7 +16,17 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.2.1 · Reloj y clima
+
+- [ ] Azul › Reloj y clima: cambiar entre 24 y 12 horas se ve en el Inicio.
+- [ ] Ciudad: escribir las primeras letras muestra resultados. Si dice "No se pudo buscar", la tele no acepta el certificado de Open-Meteo o no tiene internet: anotarlo.
+- [ ] La temperatura aparece en el Inicio a los pocos segundos, y al instante en la siguiente apertura.
+- [ ] Celsius y Fahrenheit cambian el valor.
+- [ ] Al instalar encima de la 0.2.0 se conservan los ajustes.
+
 ## 0.2 · Inicio usable
+
+Se confirmó el 9 de diciembre de 2026 que funciona todo como se esperaba. Quedan sin anotar los tiempos de arranque y las preguntas.
 
 La pantalla de prueba de la 0.1 ya no existe: este bloque incluye lo que faltaba verificar de la fase 0.
 

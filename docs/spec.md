@@ -68,6 +68,8 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-28 | Ajustes de avisos: tamaño, posición (8 lugares, nunca el centro), transparencia del fondo, duración, vista previa en vivo y "Probar aviso" | Debe | 0.5 |
 | RF-29 | Ajustes de Home Assistant: interruptor general, prender o apagar cada función (Casa en el Inicio, escenas, pantalla Casa, avisos, clima, ahora suena, casa en modo ambiente) y elegir y ordenar ambientes, entidades, escenas, fuentes de avisos, clima y reproductor | Debe | 0.4 |
 | RF-30 | Avisos desde cualquier automatización de Home Assistant con el evento `<slug>_notify` (título, texto, imagen, prioridad, duración, tag) | Debe | 0.5 |
+| RF-31 | Temperatura actual, estado, máxima y mínima de la ciudad elegida en el Inicio, en Celsius o Fahrenheit, sin Home Assistant | Debe | 0.2.1 |
+| RF-32 | Reloj de 12 o 24 horas | Debe | 0.2.1 |
 
 ## Requerimientos no funcionales
 
@@ -85,7 +87,7 @@ Misma numeración que el documento técnico. RNF-15 y RNF-16 se sumaron con las 
 | RNF-08 | Legibilidad a 3 m | Texto de 20 px o más a 1080p, contraste de 4,5:1 o más, zona segura de 96 px a los lados y 54 px arriba y abajo | Validador de temas y capturas |
 | RNF-09 | Navegación | Todo alcanzable con el D-pad; el foco nunca queda atrapado; Back siempre sube un nivel | Tests de navegación espacial |
 | RNF-10 | Seguridad | Token solo en el almacenamiento de Sofadash, nunca en logs; temas sin JS; servidor de vinculación solo al vincular, con código de 4 dígitos y vencimiento a 5 min | Revisión de código y prueba manual |
-| RNF-11 | Privacidad | Sin telemetría. Nada sale de la casa salvo la descarga de temas que pide el usuario | Captura de tráfico |
+| RNF-11 | Privacidad | Sin telemetría. Nada sale de la casa salvo lo que pide el usuario: la descarga de temas y, si eligió una ciudad, la consulta del clima (ADR-010) | Captura de tráfico |
 | RNF-12 | Mantenibilidad | TypeScript estricto, lint, tests de navegación, temas y servicios; CI arma la `.wgt` y la publica en GitHub Releases | Pipeline en verde |
 | RNF-13 | Idiomas | Español rioplatense e inglés desde la 1.0 | Archivos de traducción completos |
 | RNF-14 | Licencia | MIT | `LICENSE` |

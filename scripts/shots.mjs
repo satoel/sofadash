@@ -24,7 +24,7 @@ const SHOTS = [
     url: page,
     keys: ['4', ...Array(4).fill('ArrowDown'), 'ArrowRight', 'Enter'],
   },
-  ...['midnight', 'forest', 'ember', 'plum', 'contrast'].map((name) => ({
+  ...['midnight', 'forest', 'ember', 'plum', 'waves', 'field', 'contrast'].map((name) => ({
     name: `theme-${name}`,
     url: `${page}?no-house`,
     theme: `sofadash.${name}`,

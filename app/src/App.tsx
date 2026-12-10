@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AppContext, type AppContextValue } from './app-context';
+import { Backdrop } from './components/Backdrop';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { debugPanel } from './debug/panel';
 import { DEBUG_COMBO, listenCombo, RESET_LOOKS_COMBO } from './input/combos';
@@ -110,6 +111,7 @@ export function App({ platform, services }: AppProps) {
 
   return (
     <AppContext.Provider value={context}>
+      <Backdrop />
       {renderScreen()}
       {showDebug && <DebugOverlay />}
     </AppContext.Provider>

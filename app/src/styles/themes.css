@@ -1,6 +1,6 @@
 .themes {
   display: grid;
-  grid-template-columns: repeat(3, 424px);
+  grid-template-columns: repeat(4, 313px);
   grid-gap: 24px;
 }
 .theme-card {
@@ -21,7 +21,7 @@
 }
 .theme-sample__clock {
   font: var(--font-clock) var(--font-family);
-  font-size: 48px;
+  font-size: 40px;
   color: var(--color-text);
 }
 .theme-sample__tiles {
@@ -29,11 +29,11 @@
 }
 .theme-sample__tiles > * {
   box-sizing: border-box;
-  width: 64px;
-  height: 52px;
-  margin-left: 12px;
+  width: 36px;
+  height: 36px;
+  margin-left: 8px;
   border: 2px solid var(--color-border);
-  border-radius: calc(var(--radius-tile) / 2);
+  border-radius: calc(var(--radius-tile) / 3);
   background: var(--color-surface);
 }
 .theme-sample__tiles > .theme-sample__focus {
@@ -109,4 +109,23 @@
   height: 56px;
   border-radius: 12px;
   color: #0b0c0e;
+}
+
+.layouts {
+  display: grid;
+  grid-template-columns: repeat(3, 424px);
+  grid-gap: 24px;
+}
+.theme-settings {
+  display: flex;
+}
+.theme-settings > * + * {
+  margin-left: 56px;
+}
+.background-mode.is-on {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.background-mode.is-focused {
+  border: var(--focus-ring);
 }

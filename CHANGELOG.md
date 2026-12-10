@@ -2,6 +2,11 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.3.6 · 2026-12-10
+
+- Dos temas con fondo animado: Ondas y Campo.
+- El fondo puede quedar animado, quieto o liso, en Ajustes › Apariencia y temas.
+
 ## 0.3.5 · 2026-12-10
 
 - Cinco temas nuevos: Medianoche, Bosque, Brasa, Ciruela y Contraste.

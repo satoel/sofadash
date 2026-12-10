@@ -52,7 +52,7 @@
 }
 /* Filled, to cover the sun or the moon behind it. */
 .sky__cloud {
-  fill: var(--color-bg);
+  fill: var(--color-surface);
   animation: sky-drift 6s ease-in-out infinite alternate;
 }
 .sky__rays {

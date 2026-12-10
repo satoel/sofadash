@@ -10,6 +10,11 @@ export function settingValue(theme: Theme, setting: ColorSetting, choices: Theme
   return chosen && setting.options.indexOf(chosen) >= 0 ? chosen : setting.default;
 }
 
+/** The accent in use, which the theme's pictures can be drawn with. */
+export function accentOf(theme: Theme, choices: ThemeChoices): string {
+  return themeVariables(theme, choices)['--color-accent']!;
+}
+
 /** 'color.accent' becomes { color: { accent: value } }. */
 function tokenAt(path: string, value: string): TokenTree {
   return path

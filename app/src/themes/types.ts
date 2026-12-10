@@ -9,6 +9,7 @@ export interface ThemeManifest {
   description: string;
   sofadashApi: string;
   settings?: ColorSetting[];
+  background?: { layers: BackgroundLayer[] };
 }
 
 /** A color the user picks in Settings, and the token it replaces. */
@@ -27,4 +28,18 @@ export interface Theme {
   tokens: TokenTree;
   /** theme.css, as its author wrote it. */
   css?: string;
+  /** Text of its SVG files, by path. */
+  assets: Record<string, string>;
+}
+
+/** A picture of the theme, in stage pixels, and how it moves. The app does the moving. */
+export interface BackgroundLayer {
+  /** An SVG. `$accent` in it stands for the accent color. */
+  src: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  motion: 'none' | 'scroll' | 'scroll-back' | 'drift' | 'sway' | 'twinkle';
+  seconds?: number;
 }

@@ -39,6 +39,18 @@ export function validateTheme(theme: Theme): string[] {
   }
 
   for (const name of TEXTS) check(name, colors[name]!);
+  for (const { src } of theme.manifest.background ? theme.manifest.background.layers : []) {
+    const svg = theme.assets[src];
+    if (svg === undefined) problems.push(`Missing ${src}`);
+    // The text goes straight over the picture.
+    for (const color of new Set((svg || '').match(/#[0-9a-f]{6}\b/gi) || [])) {
+      for (const name of ['text', 'textSoft', 'textMuted']) {
+        if (contrast(colors[name]!, color) < MIN_CONTRAST) {
+          problems.push(`${name} is hard to read on the ${color} of ${src}`);
+        }
+      }
+    }
+  }
   for (const { token, options } of theme.manifest.settings || []) {
     if (token === 'color.accent') options.forEach((color) => check('accent', color));
   }

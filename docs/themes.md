@@ -60,6 +60,22 @@ Mismos nombres que `design/tokens.json`. Sofadash los convierte en variables CSS
 
 Contraste: `text`, `textSoft`, `textMuted` y cada color de acento tienen que dar 4,5:1 o más sobre `bg`, `surface` y `surfaceFocus`. El validador lo mide. `radius.tile` de 32 px o menos: con más, la esquina de la tarjeta corta la imagen en vivo.
 
+### Fondo (`background`)
+
+Una lista de capas SVG en `theme.json`, de atrás para adelante. El tema dice qué dibujo va, dónde y con qué movimiento; Sofadash lo mueve.
+
+```json
+"background": { "layers": [
+  { "src": "assets/pasto.svg", "left": -140, "top": 820, "width": 2200, "height": 260, "motion": "sway", "seconds": 6 }
+] }
+```
+
+- Movimientos: `none`, `scroll` y `scroll-back` (se desliza 1920 px sin fin: el dibujo mide 3840 px y se repite cada 1920), `drift` (va y viene), `sway` (se mece desde abajo), `twinkle` (aparece y desaparece).
+- `$accent` dentro del SVG toma el color de acento elegido.
+- El SVG se muestra como imagen: no puede ejecutar código ni bajar nada.
+- Los textos van directo sobre el dibujo: el validador exige 4,5:1 contra cada color `#RRGGBB` del SVG. No mide `$accent`: usarlo con opacidad baja.
+- El usuario puede dejarlo animado, quieto o liso. Con una entrada a pantalla completa no se dibuja.
+
 ## Layouts
 
 Están en `layouts/`, con `id`, `name` y `home`. Hoy hay dos: **Filas** y **Grilla**. El `home` es un árbol de contenedores y widgets:
@@ -141,6 +157,8 @@ Todos siguen el sistema visual (`design/screens/05-sistema-visual.png`): fondo o
 | Bosque (`sofadash.forest`) | `themes/bosque` | Verde oscuro, acento lima, bordes muy redondeados |
 | Brasa (`sofadash.ember`) | `themes/brasa` | Marrón cálido, acento naranja, bordes más rectos |
 | Ciruela (`sofadash.plum`) | `themes/ciruela` | Violeta, acento rosa |
+| Ondas (`sofadash.waves`) | `themes/ondas` | Azul noche, con ondas que se deslizan en el color de acento |
+| Campo (`sofadash.field`) | `themes/campo` | Un campo de noche, con pasto y espigas que se mecen |
 | Contraste (`sofadash.contrast`) | `themes/contraste` | Negro pleno, letra más gruesa, foco más marcado |
 
 Las tarjetas "Cine" y "Ambient" del diseño de Ajustes son ejemplos de temas de la comunidad. No se construyen en la fase 1.

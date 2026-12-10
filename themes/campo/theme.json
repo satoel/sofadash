@@ -1,0 +1,94 @@
+{
+  "id": "sofadash.field",
+  "name": "Campo",
+  "version": "1.0.0",
+  "author": "satoel",
+  "description": "Un campo de noche, con brisa",
+  "sofadashApi": "^1.0",
+  "tokens": "tokens.json",
+  "settings": [
+    {
+      "id": "accent",
+      "label": "Acento",
+      "type": "color",
+      "default": "#E3C567",
+      "options": ["#E3C567", "#A9D98B", "#F2A97E", "#8FC7E8"],
+      "token": "color.accent"
+    }
+  ],
+  "background": {
+    "layers": [
+      {
+        "src": "assets/sky.svg",
+        "left": 0,
+        "top": 0,
+        "width": 1920,
+        "height": 1080,
+        "motion": "none"
+      },
+      {
+        "src": "assets/clouds.svg",
+        "left": 0,
+        "top": 250,
+        "width": 1920,
+        "height": 220,
+        "motion": "drift",
+        "seconds": 40
+      },
+      {
+        "src": "assets/grass-back.svg",
+        "left": -140,
+        "top": 820,
+        "width": 2200,
+        "height": 260,
+        "motion": "sway",
+        "seconds": 6
+      },
+      {
+        "src": "assets/fireflies-1.svg",
+        "left": 0,
+        "top": 640,
+        "width": 1920,
+        "height": 360,
+        "motion": "twinkle",
+        "seconds": 5
+      },
+      {
+        "src": "assets/fireflies-2.svg",
+        "left": 0,
+        "top": 660,
+        "width": 1920,
+        "height": 360,
+        "motion": "twinkle",
+        "seconds": 7
+      },
+      {
+        "src": "assets/plants-left.svg",
+        "left": -60,
+        "top": 700,
+        "width": 620,
+        "height": 380,
+        "motion": "sway",
+        "seconds": 5
+      },
+      {
+        "src": "assets/plants-right.svg",
+        "left": 1380,
+        "top": 660,
+        "width": 620,
+        "height": 420,
+        "motion": "sway",
+        "seconds": 7
+      },
+      {
+        "src": "assets/grass-front.svg",
+        "left": -140,
+        "top": 880,
+        "width": 2200,
+        "height": 200,
+        "motion": "sway",
+        "seconds": 4
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "sofadash.waves",
+  "name": "Ondas",
+  "version": "1.0.0",
+  "author": "satoel",
+  "description": "Ondas de color que se deslizan despacio",
+  "sofadashApi": "^1.0",
+  "tokens": "tokens.json",
+  "settings": [
+    {
+      "id": "accent",
+      "label": "Acento",
+      "type": "color",
+      "default": "#6FB7FF",
+      "options": ["#6FB7FF", "#C4A7FF", "#7FDCA4", "#FF9A76"],
+      "token": "color.accent"
+    }
+  ],
+  "background": {
+    "layers": [
+      {
+        "src": "assets/glow.svg",
+        "left": 0,
+        "top": 0,
+        "width": 1920,
+        "height": 1080,
+        "motion": "none"
+      },
+      {
+        "src": "assets/wave-3.svg",
+        "left": 0,
+        "top": 330,
+        "width": 3840,
+        "height": 520,
+        "motion": "scroll",
+        "seconds": 70
+      },
+      {
+        "src": "assets/wave-2.svg",
+        "left": 0,
+        "top": 420,
+        "width": 3840,
+        "height": 520,
+        "motion": "scroll-back",
+        "seconds": 52
+      },
+      {
+        "src": "assets/wave-1.svg",
+        "left": 0,
+        "top": 480,
+        "width": 3840,
+        "height": 520,
+        "motion": "scroll",
+        "seconds": 38
+      }
+    ]
+  }
+}

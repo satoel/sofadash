@@ -16,6 +16,14 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.3.6 · Fondos animados
+
+- [ ] Temas Ondas y Campo: ¿el movimiento es fluido? ¿El foco se siente más lento que con el tema Sofadash, en Filas y en Grilla?
+- [ ] Con el HDMI en vivo, la imagen sigue fluida y sin parpadeos.
+- [ ] Al abrir una entrada con avisos (overlay), el fondo no tapa la imagen.
+- [ ] Fondo quieto y liso, en Ajustes › Apariencia y temas. Si animado va lento, ¿quieto lo arregla?
+- [ ] Dejarlo una hora: ¿sigue fluido?
+
 ## 0.3.5 · Temas, módulos y teclas
 
 - [ ] Ajustes › Apariencia y temas: probar los seis temas a 3 m. ¿Alguno se lee mal o tiene colores que la tele deforma?

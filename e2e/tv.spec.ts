@@ -197,3 +197,16 @@ test('a module opens through TizenBrew, with the sound back on', async ({ remote
     );
   expect(await isMuted(page)).toBe(false);
 });
+
+test('the moving picture gets out of the way of a full-screen input', async ({ remote, page }) => {
+  await page.evaluate(() =>
+    localStorage.setItem('sofadash:settings', JSON.stringify({ theme: { id: 'sofadash.waves' } })),
+  );
+  await page.reload();
+  await expect(page.locator('.backdrop')).toBeVisible();
+  await remote.moveTo('HDMI 2', 'ArrowUp');
+  await remote.press('Enter');
+  await expect(page.locator('.backdrop')).toBeHidden();
+  await pressBack(page);
+  await expect(page.locator('.backdrop')).toBeVisible();
+});

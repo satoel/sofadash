@@ -1,0 +1,72 @@
+/* The theme's picture. Each layer is drawn once, and the GPU moves it from then on. */
+#app {
+  z-index: 0;
+}
+.backdrop {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+html.is-video-behind .backdrop {
+  display: none;
+}
+.backdrop__layer {
+  position: absolute;
+  display: block;
+}
+.backdrop--animated .backdrop__layer:not(.backdrop__layer--none) {
+  will-change: transform, opacity;
+}
+.backdrop--animated .backdrop__layer--scroll {
+  animation: backdrop-scroll 40s linear infinite;
+}
+.backdrop--animated .backdrop__layer--scroll-back {
+  animation: backdrop-scroll 40s linear infinite reverse;
+}
+.backdrop--animated .backdrop__layer--drift {
+  animation: backdrop-drift 40s ease-in-out infinite alternate;
+}
+.backdrop--animated .backdrop__layer--sway {
+  transform-origin: 50% 100%;
+  animation: backdrop-sway 6s ease-in-out infinite alternate;
+}
+.backdrop--animated .backdrop__layer--twinkle {
+  animation: backdrop-twinkle 5s ease-in-out infinite alternate;
+}
+
+/* By one period of the waves, which are drawn two periods wide. */
+@keyframes backdrop-scroll {
+  to {
+    transform: translateX(-1920px);
+  }
+}
+@keyframes backdrop-drift {
+  from {
+    transform: translateX(-120px);
+  }
+  to {
+    transform: translateX(120px);
+  }
+}
+@keyframes backdrop-sway {
+  from {
+    transform: skewX(2deg);
+  }
+  to {
+    transform: skewX(-6deg);
+  }
+}
+@keyframes backdrop-twinkle {
+  from {
+    transform: translateY(12px);
+    opacity: 0.1;
+  }
+  to {
+    transform: translateY(-12px);
+    opacity: 1;
+  }
+}

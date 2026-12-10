@@ -9,6 +9,12 @@ import { findTheme, type Theme, themes } from '../../themes';
 import { settingValue, themeVariables } from '../../themes/apply';
 import { LayoutPreview } from './LayoutPreview';
 
+const BACKGROUNDS = [
+  { mode: 'animated', title: 'Animado' },
+  { mode: 'still', title: 'Quieto' },
+  { mode: 'plain', title: 'Liso' },
+] as const;
+
 export function AppearanceSection() {
   const { settings } = useApp();
   const { theme: choices, layout } = useStore(settings);
@@ -31,9 +37,12 @@ export function AppearanceSection() {
           </PickCard>
         ))}
       </div>
-      <ThemeSettings key={currentTheme.manifest.id} theme={currentTheme} />
+      <div class="theme-settings" key={currentTheme.manifest.id}>
+        <ThemeSettings theme={currentTheme} />
+        {currentTheme.manifest.background && <BackgroundSetting />}
+      </div>
       <h2 class="label settings__label">Layout del Inicio</h2>
-      <div class="themes">
+      <div class="layouts">
         {layouts.map((one) => (
           <PickCard
             key={one.id}
@@ -117,5 +126,25 @@ function ThemeSettings({ theme }: { theme: Theme }) {
         </div>
       ))}
     </>
+  );
+}
+
+function BackgroundSetting() {
+  const { settings } = useApp();
+  const { mode: current } = useStore(settings).background;
+  return (
+    <div class="swatches">
+      <span>Fondo</span>
+      {BACKGROUNDS.map(({ mode, title }) => (
+        <Card
+          key={mode}
+          id={`background:${mode}`}
+          className={`pill background-mode${mode === current ? ' is-on' : ''}`}
+          onPress={() => settings.update('background', { mode })}
+        >
+          {title}
+        </Card>
+      ))}
+    </div>
   );
 }

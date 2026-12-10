@@ -242,7 +242,7 @@ test('changes theme on the spot, for good, and without touching the layout', asy
 }) => {
   await openSettings(remote);
   await remote.press('ArrowRight');
-  await remote.moveTo('Brasa', 'ArrowDown');
+  await remote.press('ArrowDown');
   await remote.moveTo('Contraste', 'ArrowRight');
   await remote.press('Enter');
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
@@ -356,4 +356,30 @@ test('a color key does what the user picked', async ({ remote, page }) => {
   await remote.expectFocus(app);
   await remote.press('Backspace', '1');
   await expect.poll(() => logs.join()).toContain('[mock] launch mock.app');
+});
+
+test('a theme with a moving picture can be stopped, or left plain', async ({ remote, page }) => {
+  await openSettings(remote);
+  await expect(page.locator('.backdrop')).toHaveCount(0);
+  await remote.press('ArrowRight', 'ArrowDown');
+  await remote.moveTo('Campo', 'ArrowRight');
+  await remote.press('Enter');
+  const layers = page.locator('.backdrop__layer');
+  await expect(layers).toHaveCount(8);
+  const broken = await layers.evaluateAll(
+    (all) => all.filter((img) => !(img as HTMLImageElement).naturalWidth).length,
+  );
+  expect(broken).toBe(0);
+  const animations = () =>
+    layers.evaluateAll(
+      (all) => all.filter((l) => getComputedStyle(l).animationName !== 'none').length,
+    );
+  expect(await animations()).toBe(7);
+  await remote.press('ArrowDown');
+  await remote.moveTo('Quieto', 'ArrowLeft');
+  await remote.press('Enter');
+  expect(await animations()).toBe(0);
+  await remote.moveTo('Liso', 'ArrowRight');
+  await remote.press('Enter');
+  await expect(layers).toHaveCount(0);
 });

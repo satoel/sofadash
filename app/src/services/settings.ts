@@ -37,6 +37,8 @@ export interface Settings {
   };
   theme: ThemeChoices;
   layout: { id: string };
+  /** For themes with a moving picture behind. */
+  background: { mode: 'animated' | 'still' | 'plain' };
   /** What each color key does on the home. */
   keys: Record<ColorKey, Shortcut>;
 }
@@ -58,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   weather: { enabled: true, unit: 'celsius', city: null },
   theme: { id: defaultTheme.manifest.id, options: {} },
   layout: { id: defaultLayout.id },
+  background: { mode: 'animated' },
   keys: DEFAULT_SHORTCUTS,
 };
 
@@ -95,6 +98,7 @@ export function createSettings(): SettingsService {
     clock: { ...DEFAULT_SETTINGS.clock, ...stored.clock },
     weather: { ...DEFAULT_SETTINGS.weather, ...stored.weather },
     ...readLooks(stored),
+    background: { ...DEFAULT_SETTINGS.background, ...stored.background },
     keys: { ...DEFAULT_SETTINGS.keys, ...stored.keys },
   });
   store.subscribe(() => writeJson('settings', store.get()));

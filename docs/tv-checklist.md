@@ -16,6 +16,16 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.5.0 · Notificaciones
+
+- [ ] Ajustes › Idioma y sistema › Panel de diagnóstico, y Notificaciones de prueba cada 10 s. ¿Se leen todas a 3 m? ¿Alguna se corta?
+- [ ] Con las de prueba prendidas, abrir una entrada HDMI: ¿se ven encima? ¿El fondo transparente se mezcla con la imagen, o se ve negro?
+- [ ] **Sonido:** ¿se escucha el ping en el Inicio? ¿Y sobre el HDMI, con su sonido? ¿Se corta la imagen o el audio del HDMI? Probar también "El de la tele" (`tvaudiocontrol.playSound('WARNING')`, sin verificar).
+- [ ] En el Inicio con la imagen en vivo: la imagen se va un instante para dejar oír el ping. ¿Molesta? ¿Aparece un ícono de mute?
+- [ ] Desde Home Assistant, disparar el evento `sofadash_notify`. Si no llega, ¿el usuario vinculado es administrador?
+- [ ] Timbre: elegirlo en Ajustes › Notificaciones, tocarlo, y OK para ver la cámara. Back vuelve a donde estaba.
+- [ ] Restablecer de fábrica: vuelve a la configuración inicial.
+
 ## 0.4.5 · Protector de pantalla
 
 Probado el 10 de diciembre de 2026: anda todo. Lo que sigue sin marcar es el detalle que no se midió.

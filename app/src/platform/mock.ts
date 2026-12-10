@@ -111,6 +111,7 @@ export function createMockPlatform(): PlatformAdapter {
         muted = value;
         console.info('[mock] mute', value);
       },
+      beep: () => console.info('[mock] beep'),
     },
     keys: {
       // Backspace, then 1 to 4.

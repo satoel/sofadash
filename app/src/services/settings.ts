@@ -3,6 +3,7 @@ import { defaultLayout } from '../layouts';
 import { defaultTheme } from '../themes';
 import type { Tile } from './home-assistant/tiles';
 import type { Dock } from './dock';
+import type { Look, NotificationSound } from './notifications';
 import { type ColorKey, DEFAULT_SHORTCUTS, type Shortcut } from './shortcuts';
 import { readJson, writeJson } from './storage';
 import { createStore, type Store } from './store';
@@ -13,6 +14,12 @@ export interface ThemeChoices {
   id: string;
   /** Values picked for the settings of each theme, by theme id and setting id. */
   options: Record<string, Record<string, string>>;
+}
+
+/** Something of the house. */
+export interface Named {
+  id: string;
+  name: string;
 }
 
 export interface Settings {
@@ -51,6 +58,17 @@ export interface Settings {
     /** 'theme', or the id of an input. */
     background: string;
     showNotices: boolean;
+  };
+  notifications: Look & {
+    enabled: boolean;
+    /** How long they stay. Null until somebody closes them. */
+    seconds: number | null;
+    sound: NotificationSound;
+    /** Those behind Home Assistant's bell, too. */
+    showBell: boolean;
+    /** What tells that somebody rang, and the camera to show then. */
+    doorbell: Named | null;
+    doorbellCamera: Named | null;
   };
   /** What each color key does on the home. */
   keys: Record<ColorKey, Shortcut>;
@@ -91,6 +109,17 @@ export const DEFAULT_SETTINGS: Settings = {
   layout: { id: defaultLayout.id },
   background: { mode: 'animated' },
   screensaver: { enabled: true, minutes: 5, background: 'theme', showNotices: true },
+  notifications: {
+    enabled: true,
+    size: 'm',
+    position: 'bottom-right',
+    transparency: 30,
+    seconds: 10,
+    sound: 'ping',
+    showBell: true,
+    doorbell: null,
+    doorbellCamera: null,
+  },
   keys: DEFAULT_SHORTCUTS,
   homeAssistant: {
     enabled: true,
@@ -146,6 +175,7 @@ export function createSettings(): SettingsService {
     ...readLooks(stored),
     background: { ...DEFAULT_SETTINGS.background, ...stored.background },
     screensaver: { ...DEFAULT_SETTINGS.screensaver, ...stored.screensaver },
+    notifications: { ...DEFAULT_SETTINGS.notifications, ...stored.notifications },
     keys: { ...DEFAULT_SETTINGS.keys, ...stored.keys },
     homeAssistant: { ...DEFAULT_SETTINGS.homeAssistant, ...stored.homeAssistant },
   });

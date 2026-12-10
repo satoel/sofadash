@@ -13,6 +13,7 @@ import { HdmiSection } from './settings/HdmiSection';
 import { HouseSection } from './settings/HouseSection';
 import { KeysSection } from './settings/KeysSection';
 import { ModulesSection } from './settings/ModulesSection';
+import { NotificationsSection } from './settings/NotificationsSection';
 import { ScreensaverSection } from './settings/ScreensaverSection';
 import { SystemSection } from './settings/SystemSection';
 
@@ -20,6 +21,7 @@ const SECTIONS = {
   appearance: { title: 'Apariencia y temas', component: AppearanceSection },
   hdmi: { title: 'Entradas HDMI', component: HdmiSection },
   house: { title: 'Home Assistant', component: HouseSection },
+  notifications: { title: 'Notificaciones', component: NotificationsSection },
   modules: { title: 'Módulos de TizenBrew', component: ModulesSection },
   clock: { title: 'Reloj y clima', component: ClockSection },
   screensaver: { title: 'Protector de pantalla', component: ScreensaverSection },
@@ -31,6 +33,7 @@ const IDS: SettingsSection[] = [
   'appearance',
   'hdmi',
   'house',
+  'notifications',
   'modules',
   'clock',
   'screensaver',
@@ -44,7 +47,7 @@ export function SettingsScreen({ section }: { section: SettingsSection }) {
   const shown = IDS.filter((id) => id !== 'modules' || hasTizenBrew);
   const { title, component: Section } = SECTIONS[section];
   return (
-    <Screen name="settings">
+    <Screen name="settings" fallback={`section:${section}`}>
       <ScreenHeader path={trail('Inicio', 'Ajustes')} title={tName(title)} />
       <div class="settings">
         <FocusGroup focusKey="settings:menu" className="settings__menu">

@@ -77,6 +77,7 @@ export async function installFakeTv(page: Page): Promise<void> {
           setMute: (muted: boolean) => {
             tv.muted = muted;
           },
+          playSound: record('playSound'),
         },
       },
     });

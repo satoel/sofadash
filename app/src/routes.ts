@@ -1,7 +1,15 @@
 import type { ColorKey } from './services/shortcuts';
 
 export type SettingsSection =
-  'appearance' | 'hdmi' | 'house' | 'modules' | 'clock' | 'screensaver' | 'keys' | 'system';
+  | 'appearance'
+  | 'hdmi'
+  | 'house'
+  | 'notifications'
+  | 'modules'
+  | 'clock'
+  | 'screensaver'
+  | 'keys'
+  | 'system';
 
 /** Where an app's menu was opened from. */
 export type AppMenuOrigin = 'home' | 'apps';
@@ -31,6 +39,10 @@ export type Route =
   | { name: 'sign-in'; from: 'settings' | 'setup' }
   | { name: 'house-tile'; tileId: string }
   | { name: 'camera'; entityId: string; tileId: string; from: 'home' | 'house-tile' }
+  /** A camera that a notification was about. */
+  | { name: 'doorbell-camera'; entityId: string; back: Route }
+  | { name: 'doorbell'; pick: 'doorbell' | 'doorbellCamera' }
+  | { name: 'reset' }
   | { name: 'house-editor' }
   | { name: 'house-edit-tile'; tileId: string }
   | { name: 'house-tile-name'; tileId: string }
@@ -63,6 +75,12 @@ export function parentOf(route: Route): Route | null {
         : { name: 'settings', section: 'house' };
     case 'camera':
       return route.from === 'home' ? HOME : { name: 'house-tile', tileId: route.tileId };
+    case 'doorbell-camera':
+      return route.back;
+    case 'doorbell':
+      return { name: 'settings', section: 'notifications' };
+    case 'reset':
+      return { name: 'settings', section: 'system' };
     case 'house-editor':
     case 'house-scenes':
       return { name: 'settings', section: 'house' };

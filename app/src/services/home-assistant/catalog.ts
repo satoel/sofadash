@@ -71,14 +71,18 @@ function categoryOf(id: string, deviceClass: unknown): Category {
 }
 
 /** Everything that can be shown, by area and name. */
-export function catalogFrom(states: States, registry: Registry): CatalogEntry[] {
+export function catalogFrom(
+  states: States,
+  registry: Registry,
+  isListed: (id: string) => boolean = isSupported,
+): CatalogEntry[] {
   const areaNames = new Map(registry.areas.map(({ area_id, name }) => [area_id, name]));
   const deviceAreas = new Map(registry.devices.map(({ id, area_id }) => [id, area_id]));
   const registered = new Map(registry.entities.map((entity) => [entity.ei, entity]));
 
   const entries: CatalogEntry[] = [];
   for (const id of Object.keys(states)) {
-    if (!isSupported(id)) continue;
+    if (!isListed(id)) continue;
     const entity = registered.get(id);
     if (entity && (entity.hb || entity.ec !== undefined)) continue;
     const areaId = entity && (entity.ai || (entity.di && deviceAreas.get(entity.di)));

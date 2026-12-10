@@ -215,3 +215,9 @@
   margin-bottom: 4px;
   padding: 9px 24px;
 }
+
+.reset__text {
+  margin-bottom: 32px;
+  line-height: 1.5;
+  color: var(--color-text-soft);
+}

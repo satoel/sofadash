@@ -84,7 +84,7 @@ La dirección de la imagen la da Home Assistant en `entity_picture`, con una cla
 
 ## Notificaciones del protector de pantalla
 
-Son las de la campanita de Home Assistant (`persistent_notification/subscribe`), hasta 3 y las más nuevas primero. Una automatización las crea con la acción `persistent_notification.create`. Los avisos emergentes sobre la imagen llegan en la 0.5.
+Son las de la campanita de Home Assistant (`persistent_notification/subscribe`), hasta 3 y las más nuevas primero. Una automatización las crea con la acción `persistent_notification.create`. También aparecen como avisos emergentes.
 
 ## Fuentes de avisos
 
@@ -104,8 +104,10 @@ Son las de la campanita de Home Assistant (`persistent_notification/subscribe`),
 
    El nombre del evento sale de `APP_SLUG` (`<slug>_notify`). Si el proyecto cambia de nombre, cambia el evento: documentarlo en el README.
 
-2. **Timbre:** una entidad `binary_sensor` o `event` del timbre más una cámara. Muestra el aviso con la cámara en vivo y las acciones "Ver en grande" y "Descartar".
-3. **Alarma:** un `alarm_control_panel` que pasa a `triggered`. Prioridad alta.
+   Home Assistant solo les deja escuchar este evento a los usuarios administradores. Con uno que no lo es, sirve `persistent_notification.create`, que también aparece como aviso (Ajustes › Notificaciones). `duration: 0` lo deja hasta cerrarlo. `priority` todavía no hace nada: es para el modo HDMI directo (0.6).
+
+2. **Timbre:** una entidad `binary_sensor` o `event` del timbre más una cámara. Se eligen en Ajustes › Notificaciones. Con OK la cámara se ve a pantalla completa, y Back cierra el aviso.
+3. **Alarma:** un `alarm_control_panel` que pasa a `triggered`. Pendiente.
 
 Cada fuente se prende y se apaga por separado, y tiene su prioridad. La apariencia (tamaño, posición, transparencia, duración) se elige en Ajustes › Avisos (`docs/hdmi.md`).
 

@@ -60,7 +60,7 @@ test('the first steps can be skipped, and gone through again', async ({ page }) 
   await remote.press('Enter');
   await remote.moveTo('Idioma y sistema', 'ArrowDown');
   await remote.press('ArrowRight');
-  await remote.moveTo('Volver a hacerla', 'ArrowDown');
+  await remote.moveTo('Repetir la configuración', 'ArrowDown');
   await remote.press('Enter');
   await remote.expectTitle('Elegí el idioma');
 });
@@ -109,7 +109,7 @@ for (const locale of ['ru-RU', 'ja-JP', 'zh-CN', 'de-DE', 'en-US']) {
       await expect(page.locator('.launcher__strip .card').nth(2)).toBeVisible();
       await remote.press('4');
       const items = page.locator('.settings__section');
-      await expect(items).toHaveCount(8);
+      await expect(items).toHaveCount(9);
       for (const item of await items.all()) {
         // One line each.
         expect((await item.boundingBox())!.height).toBeLessThan(80);

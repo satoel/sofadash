@@ -114,10 +114,10 @@ export const connectToSample: Connect = async (_url, _token, events) => {
   return {
     states,
     watch: async (ids) => tell(ids),
-    async catalog() {
+    async catalog(isListed) {
       const areas = Object.keys(AREAS).map((id) => ({ area_id: id, name: AREAS[id]! }));
       const entities = Object.keys(states).map((id) => ({ ei: id, ai: id.split('.')[1]! }));
-      return catalogFrom(states, { areas, devices: [], entities });
+      return catalogFrom(states, { areas, devices: [], entities }, isListed);
     },
     async call(service, entities, data = {}) {
       console.info('[sample home]', service, entities.join(), JSON.stringify(data));

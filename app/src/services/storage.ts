@@ -13,6 +13,13 @@ export function readJson<T>(name: string, fallback: T): T {
   }
 }
 
+/** As if it had just been installed. The page has to start over after this. */
+export function eraseAll(): void {
+  Object.keys(localStorage)
+    .filter((key) => key.indexOf(keyFor('')) === 0)
+    .forEach((key) => localStorage.removeItem(key));
+}
+
 export function writeJson(name: string, value: unknown): void {
   try {
     localStorage.setItem(keyFor(name), JSON.stringify(value));

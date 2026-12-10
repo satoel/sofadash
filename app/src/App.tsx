@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AppContext, type AppContextValue } from './app-context';
 import { Backdrop } from './components/Backdrop';
+import { NotificationLayer } from './components/NotificationLayer';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { debugPanel } from './debug/panel';
 import { DEBUG_COMBO, listenCombo, RESET_LOOKS_COMBO } from './input/combos';
 import { createScreensaver } from './input/screensaver';
 import { setLanguage } from './i18n';
+import { listenNotificationKeys, type NotificationKey } from './input/notification-keys';
 import { listenRemoteKeys } from './input/remote-keys';
 import type { PlatformAdapter } from './platform';
 import { HOME, parentOf, type Route, type SettingsSection } from './routes';
@@ -15,6 +17,7 @@ import { AppsScreen } from './screens/AppsScreen';
 import { CameraScreen } from './screens/CameraScreen';
 import { CityScreen } from './screens/CityScreen';
 import { ColorKeyScreen } from './screens/ColorKeyScreen';
+import { DoorbellScreen } from './screens/DoorbellScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { HouseEditorScreen } from './screens/HouseEditorScreen';
 import { HouseEditTileScreen } from './screens/HouseEditTileScreen';
@@ -24,6 +27,7 @@ import { HouseTileNameScreen } from './screens/HouseTileNameScreen';
 import { HouseTileScreen } from './screens/HouseTileScreen';
 import { LinkScreen } from './screens/LinkScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
+import { ResetScreen } from './screens/ResetScreen';
 import { ScreensaverScreen } from './screens/ScreensaverScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SetupScreen } from './screens/SetupScreen';
@@ -48,6 +52,11 @@ const RESTFUL: Array<Route['name']> = [
   'house-editor',
   'house-scenes',
 ];
+
+/** Where OK and Back are for what is being written. */
+const TYPING: Array<Route['name']> = ['city', 'sign-in', 'source-name', 'house-tile-name', 'reset'];
+/** A notification does not take the keys of somebody who was about to press something else. */
+const SURPRISE_MS = 800;
 
 interface AppProps {
   platform: PlatformAdapter;
@@ -107,6 +116,8 @@ export function App({ platform, services }: AppProps) {
 
   useEffect(() => {
     startUp(platform, services);
+    // Before the screensaver, which takes every key.
+    listenNotificationKeys(platform.keys.codes, notificationAction);
     saver.start();
     listenCombo(DEBUG_COMBO, () => debugPanel.set(!debugPanel.get()));
     // The way out of a theme or a layout that cannot be used.
@@ -123,6 +134,29 @@ export function App({ platform, services }: AppProps) {
       }
     });
   }, []);
+
+  /** OK shows the camera it is about, and Back closes the one that would stay. */
+  function notificationAction(key: NotificationKey): (() => void) | null {
+    const route = currentRoute.current;
+    if (TYPING.indexOf(route.name) >= 0) return null;
+    const { store, dismiss } = services.notifications;
+    const [notification] = store
+      .get()
+      .filter(({ cameraId, seconds }) => cameraId || (key === 'back' && seconds === null))
+      .slice(-1);
+    if (!notification || Date.now() - notification.shownAt < SURPRISE_MS) return null;
+    return () => {
+      dismiss(notification.tag);
+      if (key === 'back') return;
+      services.home.watchCamera(notification.cameraId);
+      saver.store.set(false);
+      setRoute({
+        name: 'doorbell-camera',
+        entityId: notification.cameraId,
+        back: route.name === 'doorbell-camera' ? route.back : route,
+      });
+    };
+  }
 
   function runShortcut(shortcut: Shortcut) {
     const appId = appIdOf(shortcut);
@@ -147,6 +181,12 @@ export function App({ platform, services }: AppProps) {
         return <CityScreen />;
       case 'camera':
         return <CameraScreen entityId={route.entityId} />;
+      case 'doorbell-camera':
+        return <CameraScreen key={route.entityId} entityId={route.entityId} />;
+      case 'doorbell':
+        return <DoorbellScreen key={route.pick} pick={route.pick} />;
+      case 'reset':
+        return <ResetScreen />;
       case 'house-tile':
         return <HouseTileScreen tileId={route.tileId} />;
       case 'house-editor':
@@ -182,6 +222,7 @@ export function App({ platform, services }: AppProps) {
     <AppContext.Provider value={context}>
       <Backdrop />
       {isResting ? <ScreensaverScreen /> : renderScreen()}
+      <NotificationLayer />
       {showDebug && <DebugOverlay />}
     </AppContext.Provider>
   );

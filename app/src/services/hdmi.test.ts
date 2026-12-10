@@ -215,3 +215,20 @@ test('an input hidden from the home is never live', async () => {
   settings.update('hdmi', { hidden: ['HDMI2'] });
   expect(hdmi.store.get().liveId).toBe(null);
 });
+
+test('steps aside for another sound, and comes back muted', async () => {
+  const { hdmi, tv, video } = await setup();
+  expect(hdmi.giveWay(1000)).toBe(false);
+  hdmi.attach('HDMI2', rect);
+  expect(tv.muted).toBe(true);
+  expect(hdmi.giveWay(1000)).toBe(true);
+  expect(tv.muted).toBe(false);
+  expect(video.hide).toHaveBeenCalled();
+  vi.advanceTimersByTime(1100);
+  expect(tv.muted).toBe(true);
+  // Unless somebody opened an app in the meantime.
+  hdmi.giveWay(1000);
+  hdmi.suspend();
+  vi.advanceTimersByTime(5000);
+  expect(tv.muted).toBe(false);
+});

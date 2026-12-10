@@ -2,6 +2,14 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.5.0 · 2026-12-10
+
+- Notificaciones emergentes sobre cualquier pantalla y sobre el HDMI con avisos: las que mandan las automatizaciones (evento `sofadash_notify`), las de la campanita de Home Assistant y el timbre, con su cámara.
+- Ajustes › Notificaciones: posición, tamaño, transparencia, duración y sonido (un ping, el de la tele o ninguno).
+- Notificaciones de prueba cada tantos segundos, con todos los formatos, en Ajustes › Idioma y sistema, con el panel de diagnóstico prendido.
+- Restablecer de fábrica, en Ajustes › Idioma y sistema.
+- Arreglado: al terminar de vincular desde la tele, Ajustes podía saltar a Apariencia y temas.
+
 ## 0.4.5 · 2026-12-10
 
 - Protector de pantalla con la hora, la temperatura y las notificaciones de Home Assistant. En Ajustes › Protector de pantalla se apaga, se elige cuándo aparece y su fondo: el del tema o una entrada HDMI.

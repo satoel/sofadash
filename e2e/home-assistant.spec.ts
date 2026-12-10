@@ -10,6 +10,7 @@ const STATES = {
     s: 'idle',
     a: { friendly_name: 'Portero', entity_picture: '/api/camera_proxy/camera.door?token=key' },
   },
+  'binary_sensor.bell': { s: 'off', a: { friendly_name: 'Portón' } },
   'sensor.noise': { s: '1', a: {} },
 };
 
@@ -18,11 +19,14 @@ interface FakeHouse {
   subscribed: string[];
   tokens: string[];
   drop(): void;
+  /** Tells whoever subscribed to something. */
+  tell(type: string, event: object): void;
 }
 
 /** A Home Assistant that has two things in it, and a phone that links it right away. */
 async function installFakeHouse(page: Page): Promise<FakeHouse> {
-  const house: FakeHouse = { calls: [], subscribed: [], tokens: [], drop() {} };
+  const house: FakeHouse = { calls: [], subscribed: [], tokens: [], drop() {}, tell() {} };
+  const subscriptions: Record<string, number> = {};
   const cors = { 'access-control-allow-origin': '*' };
 
   let polls = 0;
@@ -57,11 +61,13 @@ async function installFakeHouse(page: Page): Promise<FakeHouse> {
   await page.routeWebSocket('ws://ha.test:8123/api/websocket', (socket: WebSocketRoute) => {
     const send = (message: object) => socket.send(JSON.stringify(message));
     house.drop = () => void socket.close();
+    house.tell = (type, event) => send({ id: subscriptions[type], type: 'event', event });
     send({ type: 'auth_required' });
     socket.onMessage((data) => {
       const parsed = JSON.parse(String(data));
       for (const message of Array.isArray(parsed) ? parsed : [parsed]) {
         const { type, id } = message;
+        subscriptions[type] = id;
         const reply = (result: unknown) => send({ id, type: 'result', success: true, result });
         if (type === 'auth') {
           house.tokens.push(message.access_token);
@@ -75,7 +81,9 @@ async function installFakeHouse(page: Page): Promise<FakeHouse> {
               attributes: a,
             })),
           );
-        } else if (type === 'subscribe_entities') {
+        } else if (/area_registry|device_registry/.test(type)) reply([]);
+        else if (/entity_registry/.test(type)) reply({ entities: [] });
+        else if (type === 'subscribe_entities') {
           house.subscribed = message.entity_ids;
           subscription = id;
           reply(null);
@@ -281,4 +289,92 @@ test('a camera that fails is tried again, and its picture renewed', async ({ rem
   const before = asked.length;
   await expect.poll(() => asked.length).toBeGreaterThan(before + 2);
   await expect(page.locator('.camera-screen .camera__image')).toHaveCount(1);
+});
+
+const NOTIFY = 'subscribe_events';
+const notice = (page: Page) => page.locator('.notice');
+
+test('an automation shows a notification, over everything and with a sound', async ({
+  remote,
+  house,
+  page,
+}) => {
+  await link(remote);
+  await home(remote);
+  // The preview keeps the TV muted.
+  await expect.poll(() => page.evaluate(() => window.tv.muted)).toBe(true);
+  house.tell(NOTIFY, { data: { title: 'Lavarropas', message: 'Listo <b>ya</b>', duration: 3 } });
+  await expect(notice(page)).toContainText('Listo <b>ya</b>');
+  await expect.poll(() => page.evaluate(() => window.tv.muted)).toBe(false);
+  await expect.poll(() => page.evaluate(() => window.tv.muted)).toBe(true);
+  await expect(notice(page)).toHaveCount(0, { timeout: 5000 });
+});
+
+test('the bell of Home Assistant shows up, and leaves when it is read', async ({
+  remote,
+  house,
+  page,
+}) => {
+  await link(remote);
+  const bell = (type: string) => ({
+    type,
+    notifications: { a: { notification_id: 'a', title: 'Hola', message: 'M', created_at: '1' } },
+  });
+  house.tell('persistent_notification/subscribe', bell('current'));
+  await page.waitForTimeout(200);
+  await expect(notice(page)).toHaveCount(0);
+  house.tell('persistent_notification/subscribe', bell('updated'));
+  await expect(notice(page)).toContainText('Hola');
+  house.tell('persistent_notification/subscribe', bell('removed'));
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('the doorbell shows its camera, full screen with OK', async ({ remote, house, page }) => {
+  await page.route('http://ha.test:8123/api/camera_proxy/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"/>',
+    }),
+  );
+  await link(remote);
+  await remote.goTo('Notificaciones');
+  await remote.press('ArrowRight');
+  await remote.goTo('Timbre');
+  await remote.press('Enter');
+  await remote.expectTitle('Timbre');
+  await remote.goTo('Portón');
+  await remote.press('Enter');
+  await remote.goTo('Cámara del timbre');
+  await remote.press('Enter');
+  await remote.goTo('Portero');
+  await remote.press('Enter');
+  await expect.poll(() => house.subscribed).toContain('binary_sensor.bell');
+  await home(remote);
+
+  const ring = () => {
+    for (const s of ['off', 'on']) {
+      house.tell('subscribe_entities', { c: { 'binary_sensor.bell': { '+': { s } } } });
+    }
+  };
+  ring();
+  await expect(notice(page)).toContainText('Tocaron el timbre');
+  await expect(notice(page).locator('.camera__image')).toBeVisible();
+  await page.waitForTimeout(900);
+  await remote.press('Enter');
+  await expect(page.locator('.camera-screen .camera__image')).toBeVisible();
+  await expect(notice(page)).toHaveCount(0);
+  await remote.page.evaluate(() =>
+    window.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 10009 })),
+  );
+  await remote.expectFocus('Ajustes');
+
+  // Back closes it, and goes nowhere.
+  ring();
+  await expect(notice(page)).toHaveCount(1);
+  await page.waitForTimeout(900);
+  await remote.page.evaluate(() =>
+    window.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 10009 })),
+  );
+  await expect(notice(page)).toHaveCount(0);
+  await remote.expectFocus('Ajustes');
 });

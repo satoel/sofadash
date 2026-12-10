@@ -30,6 +30,11 @@ export interface HdmiService {
   /** Stops the preview and gives the sound back, before leaving the app. */
   suspend(): void;
   resume(): void;
+  /**
+   * Leaves the sound of the TV to something else for a moment, if the preview had it muted: without
+   * the picture, so that the input is not heard. False if there was no need.
+   */
+  giveWay(ms: number): boolean;
   openOverlay(sourceId: string): Promise<void>;
   /** The same, only to look at: without sound, unless inputs are always heard. */
   openBackground(sourceId: string): Promise<void>;
@@ -60,6 +65,7 @@ export function createHdmi(
   let suspended = false;
   let soundTimer: ReturnType<typeof setTimeout> | undefined;
   let leaving: ReturnType<typeof setTimeout> | undefined;
+  let comingBack: ReturnType<typeof setTimeout> | undefined;
 
   const patch = (change: Partial<HdmiState>) => store.set({ ...store.get(), ...change });
 
@@ -130,12 +136,14 @@ export function createHdmi(
   }
 
   function suspend(): void {
+    clearTimeout(comingBack);
     suspended = true;
     stop();
     if (overlay) hideOverlay();
   }
 
   function resume(): void {
+    clearTimeout(comingBack);
     suspended = false;
     play();
     if (overlay) showOverlay(overlay).catch(logError);
@@ -197,6 +205,12 @@ export function createHdmi(
     },
     suspend,
     resume,
+    giveWay(ms) {
+      if (!audio.isSilencing()) return false;
+      suspend();
+      comingBack = setTimeout(resume, ms);
+      return true;
+    },
     async openOverlay(id) {
       rememberMain(id);
       overlay = { id, isSilent: false };

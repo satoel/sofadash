@@ -40,6 +40,10 @@ export interface TizenApi {
     show(ok: Ok, fail: Fail, rect: string[], window: 'MAIN', zPosition?: 'BEHIND'): void;
     hide(ok: Ok, fail: Fail, window: 'MAIN'): void;
   };
-  tvaudiocontrol?: { isMute(): boolean; setMute(mute: boolean): void };
+  tvaudiocontrol?: {
+    isMute(): boolean;
+    setMute(mute: boolean): void;
+    playSound(type: 'WARNING'): void;
+  };
   tvinputdevice?: { registerKey(key: string): void };
 }

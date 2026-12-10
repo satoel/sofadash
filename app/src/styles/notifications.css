@@ -1,0 +1,175 @@
+.notices {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+}
+.notices--top-left,
+.notices--middle-left,
+.notices--bottom-left {
+  left: var(--space-safe-x);
+  align-items: flex-start;
+}
+.notices--top-right,
+.notices--middle-right,
+.notices--bottom-right {
+  right: var(--space-safe-x);
+  align-items: flex-end;
+}
+.notices--top-center,
+.notices--bottom-center {
+  left: 50%;
+  align-items: center;
+  transform: translateX(-50%);
+}
+.notices--top-left,
+.notices--top-center,
+.notices--top-right {
+  top: var(--space-safe-y);
+}
+.notices--middle-left,
+.notices--middle-right {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.notices--bottom-left,
+.notices--bottom-center,
+.notices--bottom-right {
+  bottom: var(--space-safe-y);
+}
+
+.notice {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--notification-border);
+  border-radius: var(--notification-radius);
+  box-shadow: var(--notification-shadow);
+  color: var(--color-text);
+  animation: notice-in 250ms var(--motion-easing);
+}
+.notice + .notice {
+  margin-top: 16px;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Only the background lets see through: the words and the picture do not. */
+.notice__back {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--notification-bg);
+}
+.notice__picture {
+  position: relative;
+  width: 100%;
+}
+.notice__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.notice__words {
+  position: relative;
+  padding: 24px 28px;
+}
+.is-clear .notice__words {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+.notice__title,
+.notice__text {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+}
+.notice__title {
+  -webkit-line-clamp: 2;
+}
+.notice__text {
+  -webkit-line-clamp: 4;
+}
+.notice__title + .notice__text {
+  margin-top: 6px;
+}
+.notice--old .notice__title {
+  -webkit-line-clamp: 1;
+}
+.notice--old .notice__text {
+  -webkit-line-clamp: 2;
+}
+.notice__hint {
+  margin-top: 12px;
+  font-size: 20px;
+  color: var(--color-text-soft);
+}
+
+.notice--s {
+  width: var(--notification-sizes-s-width);
+}
+.notice--s .notice__title {
+  font: var(--notification-sizes-s-title) var(--font-family);
+}
+.notice--s .notice__text {
+  font: var(--notification-sizes-s-body) var(--font-family);
+}
+.notice--s .notice__picture {
+  height: 248px;
+}
+.notice--m {
+  width: var(--notification-sizes-m-width);
+}
+.notice--m .notice__title {
+  font: var(--notification-sizes-m-title) var(--font-family);
+}
+.notice--m .notice__text {
+  font: var(--notification-sizes-m-body) var(--font-family);
+}
+.notice--m .notice__picture {
+  height: 315px;
+}
+.notice--l {
+  width: var(--notification-sizes-l-width);
+}
+.notice--l .notice__title {
+  font: var(--notification-sizes-l-title) var(--font-family);
+}
+.notice--l .notice__text {
+  font: var(--notification-sizes-l-body) var(--font-family);
+}
+.notice--l .notice__picture {
+  height: 380px;
+}
+
+/* Where they show up, in the settings: a small screen. */
+.positions {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.positions__screen {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 120px);
+  grid-template-rows: repeat(3, 58px);
+  grid-gap: 10px;
+  margin-right: 32px;
+  padding: 12px;
+  border: 2px solid var(--color-border);
+  border-radius: 18px;
+}
+.position {
+  border-radius: 10px;
+}
+.position.is-on {
+  background: var(--color-accent);
+}
+.positions__screen .position:nth-child(5) {
+  grid-column: 3;
+}

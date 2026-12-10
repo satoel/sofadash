@@ -1,9 +1,9 @@
 import { useApp } from '../../app-context';
-import { Card } from '../../components/Card';
 import { t } from '../../i18n';
 import { sourceName } from '../../services/source-names';
 import { useStore } from '../../services/store';
 import { Action, Choice, Toggle } from './controls';
+import { Pills } from './Pills';
 
 const MINUTES = [1, 2, 5, 10, 15, 30];
 
@@ -26,18 +26,12 @@ export function ScreensaverSection() {
       {enabled && (
         <>
           <h2 class="label settings__label">{t('Aparece sin tocar el control por')}</h2>
-          <div class="pills">
-            {MINUTES.map((value) => (
-              <Card
-                key={value}
-                id={`minutes:${value}`}
-                className={`pill background-mode${value === minutes ? ' is-on' : ''}`}
-                onPress={() => settings.update('screensaver', { minutes: value })}
-              >
-                {t('{n} min', { n: value })}
-              </Card>
-            ))}
-          </div>
+          <Pills
+            name="minutes"
+            options={MINUTES.map((n) => ({ value: n, title: t('{n} min', { n }) }))}
+            value={minutes}
+            onChange={(value) => settings.update('screensaver', { minutes: value })}
+          />
           <h2 class="label">{t('Fondo')}</h2>
           <div class="names">
             <Choice

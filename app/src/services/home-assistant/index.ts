@@ -1,4 +1,7 @@
+import { t } from '../../i18n';
 import type { LinkResult } from '../../platform';
+import type { NewNotification } from '../notifications';
+import { notificationFrom } from '../notifications/event';
 import type { SettingsService } from '../settings';
 import { readJson, writeJson } from '../storage';
 import { createStore, type Store } from '../store';
@@ -6,15 +9,18 @@ import type { CatalogEntry } from './catalog';
 import { type Client, type Connect, connect as connectForReal, RejectedError } from './client';
 import { type House, houseFrom, idsToWatch } from './house';
 import { tokenFrom } from './link';
-import { applyNotices, type Notice } from './notices';
+import { applyNotices, type Notice, type NoticesEvent } from './notices';
 import { signIn } from './sign-in';
-import { applyEvent, type States } from './states';
+import { didRing } from './doorbell';
+import { domainOf, type Entity, entityFrom } from './entities';
+import { applyEvent, type EntitiesEvent, type States } from './states';
 import { callsFor, type Tile, tileOf, type TileView } from './tiles';
 
 const MIN_RETRY_MS = 1000;
 const MAX_RETRY_MS = 30000;
 /** A burst of changes is drawn once. */
 const REDRAW_MS = 200;
+const MAX_EXTRA_CAMERAS = 3;
 
 /** Off: not linked, or the user turned it off. Rejected: it has to be linked again. */
 export type HomeStatus = 'off' | 'connecting' | 'connected' | 'offline' | 'rejected';
@@ -26,7 +32,14 @@ export interface HomeState {
   isLinked: boolean;
   /** Newest first. */
   notices: Notice[];
+  /** The ones being watched that may not be on the home. */
+  cameras: Entity[];
 }
+
+/** Something to show right now, or to take away. */
+export type HomeMoment =
+  | { type: 'event' | 'bell' | 'doorbell'; notification: NewNotification }
+  | { type: 'over'; tag: string };
 
 export interface HomeAssistantService {
   store: Store<HomeState>;
@@ -42,7 +55,11 @@ export interface HomeAssistantService {
   call(service: string, entities: string[], data?: object): void;
   runScene(sceneId: string): void;
   /** Everything that can be put on the home. */
-  catalog(): Promise<CatalogEntry[]>;
+  catalog(isListed?: (id: string) => boolean): Promise<CatalogEntry[]>;
+  /** Hears about what is worth showing at once. */
+  onMoment(listener: (moment: HomeMoment) => void): void;
+  /** Starts hearing about a camera that may not be on the home. */
+  watchCamera(id: string): void;
   /** Changes what is on the home. Until then, it is chosen automatically. */
   editTiles(change: (tiles: Tile[]) => Tile[]): void;
 }
@@ -81,6 +98,8 @@ export function createHomeAssistant(
   let redrawTimer: ReturnType<typeof setTimeout> | null = null;
   /** Bumped to let go of whatever connection is going on. */
   let attempt = 0;
+  let tell: (moment: HomeMoment) => void = () => {};
+  let extraCameras: string[] = [];
   /** What the current connection was made with. */
   let connectedWith = '';
 
@@ -92,6 +111,7 @@ export function createHomeAssistant(
     house: isWanted() ? readJson<House | null>(HOUSE_KEY, null) : null,
     isLinked: isLinked(),
     notices: [],
+    cameras: [],
   });
 
   function update(change: Partial<HomeState>): void {
@@ -106,10 +126,65 @@ export function createHomeAssistant(
       redrawTimer = null;
       if (current !== attempt) return;
       const house = houseFrom(states, settings.get().homeAssistant);
-      if (JSON.stringify(house) === JSON.stringify(store.get().house)) return;
-      update({ house });
+      const { house: old } = store.get();
+      update({
+        house,
+        cameras: camerasToWatch()
+          .filter((id) => states[id])
+          .map((id) => entityFrom(id, states[id])),
+      });
+      if (JSON.stringify(house) === JSON.stringify(old)) return;
       writeJson(HOUSE_KEY, withoutKeys(house));
     }, REDRAW_MS);
+  }
+
+  function camerasToWatch(): string[] {
+    const { doorbellCamera } = settings.get().notifications;
+    return extraCameras.concat(doorbellCamera ? doorbellCamera.id : []);
+  }
+
+  function watchCamera(id: string): void {
+    if (domainOf(id) !== 'camera' || extraCameras.indexOf(id) >= 0) return;
+    extraCameras = extraCameras.concat(id).slice(-MAX_EXTRA_CAMERAS);
+    watch();
+  }
+
+  function listenBell(event: NoticesEvent): void {
+    const notices = applyNotices(store.get().notices, event);
+    update({ notices });
+    if (event.type === 'current') return;
+    for (const id of Object.keys(event.notifications)) {
+      const tag = `bell:${id}`;
+      const notice = notices.filter((one) => one.id === id)[0];
+      if (event.type === 'removed') tell({ type: 'over', tag });
+      else if (notice) {
+        const { title, text } = notice;
+        tell({ type: 'bell', notification: { tag, title, text } });
+      }
+    }
+  }
+
+  function listenAutomation(data: unknown): void {
+    const notification = notificationFrom(data, settings.get().homeAssistant.url);
+    if (!notification) return console.warn('An automation sent nothing to show');
+    if (notification.cameraId) watchCamera(notification.cameraId);
+    tell({ type: 'event', notification });
+  }
+
+  function listenDoorbell(before: States, event: EntitiesEvent): void {
+    const { doorbell, doorbellCamera } = settings.get().notifications;
+    // What was already ringing when it connected is not news.
+    if (!doorbell || !event.c || !event.c[doorbell.id]) return;
+    if (!didRing(doorbell.id, before[doorbell.id], states[doorbell.id])) return;
+    tell({
+      type: 'doorbell',
+      notification: {
+        tag: 'doorbell',
+        title: t('Tocaron el timbre'),
+        text: doorbell.name,
+        cameraId: doorbellCamera ? doorbellCamera.id : '',
+      },
+    });
   }
 
   function disconnect(): void {
@@ -131,11 +206,13 @@ export function createHomeAssistant(
       const opened = await connect(url, token || '', {
         onEntities(event) {
           if (!isCurrent()) return;
+          const before = states;
           states = applyEvent(states, event);
+          listenDoorbell(before, event);
           drawSoon();
         },
-        onNotices: (event) =>
-          isCurrent() && update({ notices: applyNotices(store.get().notices, event) }),
+        onNotices: (event) => isCurrent() && listenBell(event),
+        onNotify: (data) => isCurrent() && listenAutomation(data),
         onUp: () => isCurrent() && update({ status: 'connected' }),
         onDown: () => isCurrent() && update({ status: 'offline' }),
         onRejected: () => isCurrent() && update({ status: 'rejected' }),
@@ -157,7 +234,10 @@ export function createHomeAssistant(
   /** Asks for what is on the home, and nothing else. */
   function watch(): void {
     if (!client) return;
-    const ids = idsToWatch(client.states, settings.get().homeAssistant);
+    const { doorbell } = settings.get().notifications;
+    const ids = idsToWatch(client.states, settings.get().homeAssistant)
+      .concat(camerasToWatch(), doorbell ? doorbell.id : [])
+      .filter((id, i, all) => all.indexOf(id) === i);
     drawSoon();
     if (ids.join() === watched) return;
     watched = ids.join();
@@ -175,8 +255,13 @@ export function createHomeAssistant(
     }
     connectedWith = wanted;
     disconnect();
-    if (!wanted) return update({ status: 'off', house: null, notices: [] });
-    update({ status: 'connecting', notices: [], house: readJson<House | null>(HOUSE_KEY, null) });
+    if (!wanted) return update({ status: 'off', house: null, notices: [], cameras: [] });
+    update({
+      status: 'connecting',
+      notices: [],
+      cameras: [],
+      house: readJson<House | null>(HOUSE_KEY, null),
+    });
     open(MIN_RETRY_MS);
   }
 
@@ -206,6 +291,7 @@ export function createHomeAssistant(
       writeJson(TOKEN_KEY, null);
       writeJson(HOUSE_KEY, null);
       settings.update('homeAssistant', { url: '', tiles: null, scenes: null });
+      settings.update('notifications', { doorbell: null, doorbellCamera: null });
       sync();
     },
     press(tile) {
@@ -215,8 +301,14 @@ export function createHomeAssistant(
     },
     call,
     runScene: (id) => call('scene.turn_on', [id]),
-    catalog: () =>
-      client ? client.catalog() : Promise.reject(new Error('Home Assistant is not connected')),
+    onMoment(listener) {
+      tell = listener;
+    },
+    watchCamera,
+    catalog: (isListed) =>
+      client
+        ? client.catalog(isListed)
+        : Promise.reject(new Error('Home Assistant is not connected')),
     editTiles(change) {
       const { tiles } = settings.get().homeAssistant;
       const { house } = store.get();

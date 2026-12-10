@@ -58,6 +58,8 @@ interface ScreenProps {
   name: string;
   /** For menus: always opens on its first card, never on a risky one picked last time. */
   startsOver?: boolean;
+  /** The card that takes the focus when the one that had it is gone. Otherwise, the first one. */
+  fallback?: string;
   children: ComponentChildren;
 }
 
@@ -65,7 +67,7 @@ interface ScreenProps {
  * Every focusable of a screen hangs from this single group, so moving around depends only on
  * where things are drawn, whatever the theme's layout.
  */
-export function Screen({ name, startsOver, children }: ScreenProps) {
+export function Screen({ name, startsOver, fallback, children }: ScreenProps) {
   const group = useFocusable<object, HTMLDivElement>({
     focusKey: `screen:${name}`,
     isFocusBoundary: true,
@@ -82,7 +84,9 @@ export function Screen({ name, startsOver, children }: ScreenProps) {
   useEffect(() => {
     const stopWanting = () => {
       state.wanted = undefined;
-      if (!state.claimed) setFocus(group.focusKey);
+      if (state.claimed) return;
+      const key = `${name}:${fallback}`;
+      setFocus(fallback && doesFocusableExist(key) ? key : group.focusKey);
     };
     if (!state.wanted) stopWanting();
     const timer = setTimeout(stopWanting, WAIT_FOR_WANTED_MS);

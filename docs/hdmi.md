@@ -68,7 +68,7 @@ Cada entrada puede tener su propio modo, que pisa el general. Por ejemplo: PS5 e
 
 ## Apariencia de los avisos
 
-Ajustes › Avisos (diseño: `design/screens/08-ajustes-avisos.png`). Lo que se elige ahí vale para todos los avisos: sobre el Inicio y sobre el HDMI en modo overlay. Se aplica al instante y queda guardado en la configuración.
+Ajustes › Notificaciones (diseño: `design/screens/08-ajustes-avisos.png`). Lo que se elige ahí vale para todos los avisos: sobre el Inicio y sobre el HDMI en modo overlay. Se aplica al instante y queda guardado en la configuración.
 
 | Ajuste | Opciones | Por defecto |
 |---|---|---|
@@ -76,8 +76,13 @@ Ajustes › Avisos (diseño: `design/screens/08-ajustes-avisos.png`). Lo que se 
 | Posición | 8 posiciones en una grilla de 3 × 3; el centro no se puede elegir | Abajo a la derecha |
 | Transparencia del fondo | 0 a 60 %, de a 10 % con ◀ ▶ | 30 % |
 | Duración | 5 s, 10 s, 20 s o hasta cerrarlo | 10 s |
+| Sonido | Ping, El de la tele, Sin sonido | Ping |
 
-Además hay una vista previa en vivo (el aviso de ejemplo sobre una imagen de video) y el botón **Probar aviso**, que muestra uno de verdad. Si hay una entrada HDMI en vivo, el aviso de prueba se ve encima de ella.
+Cada cambio muestra un aviso de ejemplo, y **Probar ahora** muestra uno con sonido.
+
+- **Sonido:** el ping se genera con Web Audio, no con un archivo, para no quitarle el reproductor al HDMI. Si la vista previa tenía la tele silenciada, se oculta algo más de un segundo para dejar oír el ping sin que se escuche la entrada.
+- **Teclas:** si el aviso muestra una cámara, OK la abre y Back lo cierra; si dura hasta cerrarlo, Back lo cierra. El primer 0,8 s no toma teclas, para no quedarse con una que era para otra cosa. Al escribir, nunca.
+- **Pruebas:** con el panel de diagnóstico prendido, Ajustes › Idioma y sistema › Notificaciones de prueba muestra todos los formatos, posiciones y tamaños, cada tantos segundos.
 
 Reglas:
 
@@ -85,15 +90,15 @@ Reglas:
 - **Posición dentro de la zona segura:** 96 px a los lados y 54 px arriba y abajo. El centro queda libre para lo que se esté viendo.
 - **Solo el fondo se transparenta:** el texto, los íconos y la imagen de la cámara quedan opacos. Desde un 30 % de transparencia el texto lleva una sombra suave para mantener el contraste. No hay blur detrás del panel (`backdrop-filter` no existe en M69).
 - **Sobre la tarjeta en vivo del Inicio:** el video de la vista previa va delante de la página, así que taparía el aviso. Si el aviso se superpone con la tarjeta en vivo, el video de la tarjeta se oculta mientras el aviso está en pantalla y vuelve al cerrarse.
-- **Varios avisos a la vez:** se apilan desde la posición elegida hacia el centro de la pantalla, con un máximo de 3 visibles.
+- **Varios avisos a la vez:** se apilan desde la posición elegida hacia el centro de la pantalla, con un máximo de 3 visibles (2 en grande). Solo el más nuevo muestra su imagen.
 - **Temas:** el tema define el estilo del aviso (colores, radios, sombra) con los tokens `notification.*`. Tamaño, posición, transparencia y duración son del usuario y pisan lo que diga el tema.
 - **Configuración guardada:**
 
 ```json
-"notifications": { "size": "m", "position": "bottom-right", "bgTransparency": 30, "durationSec": 10 }
+"notifications": { "enabled": true, "size": "m", "position": "bottom-right", "transparency": 30, "seconds": 10, "sound": "ping", "showBell": true, "doorbell": null, "doorbellCamera": null }
 ```
 
-`durationSec: null` significa "hasta cerrarlo". Valores de `position`: `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`.
+`seconds: null` significa "hasta cerrarlo". Valores de `position`: `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`.
 
 - **A verificar en la tele:** que el fondo semitransparente se mezcle con el video de la entrada (modo `'BEHIND'`) y no se vea negro ni con bordes raros.
 

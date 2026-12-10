@@ -139,6 +139,7 @@ export function createTizenPlatform(tizen: TizenApi): PlatformAdapter {
     audio: {
       isMuted: () => need(tizen.tvaudiocontrol, 'tvaudiocontrol').isMute(),
       setMuted: (muted) => need(tizen.tvaudiocontrol, 'tvaudiocontrol').setMute(muted),
+      beep: () => need(tizen.tvaudiocontrol, 'tvaudiocontrol').playSound('WARNING'),
     },
 
     keys: {

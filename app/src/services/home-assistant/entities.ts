@@ -67,6 +67,11 @@ export function isSupported(id: string): boolean {
   return (DOMAINS as ReadonlyArray<string>).indexOf(domainOf(id)) >= 0;
 }
 
+/** What may tell that somebody rang. */
+export function isDoorbell(id: string): boolean {
+  return ['event', 'binary_sensor'].indexOf(domainOf(id)) >= 0;
+}
+
 export const isSwitchable = ({ domain }: Entity) => SWITCHABLE.indexOf(domain) >= 0;
 export const isRunnable = ({ domain }: Entity) => RUNNABLE.indexOf(domain) >= 0;
 

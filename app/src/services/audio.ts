@@ -8,12 +8,16 @@ const SETTLE_MS = 500;
 export interface AudioService {
   /** Silences or un-silences the live preview, unless the user had the TV muted. */
   previewMuted(muted: boolean): void;
+  /** Whether the TV is muted, and not by the user. */
+  isSilencing(): boolean;
   /** Leaves the TV's mute as the user had it. */
   restore(): void;
 }
 
 /** The TV only has one global mute, so every change made here has to be undone (docs/hdmi.md). */
-export function createAudio(platform: PlatformAdapter['audio']): AudioService {
+export function createAudio(
+  platform: Pick<PlatformAdapter['audio'], 'isMuted' | 'setMuted'>,
+): AudioService {
   let userMuted = false;
   /** The mute state this service last left the TV in. */
   let expected = false;
@@ -51,6 +55,7 @@ export function createAudio(platform: PlatformAdapter['audio']): AudioService {
   });
 
   return {
+    isSilencing: () => available && expected && !userMuted,
     previewMuted: (muted) =>
       attempt(() => {
         notice();

@@ -45,6 +45,8 @@ b {
 .screen--city,
 .screen--color-key,
 .screen--link,
+.screen--reset,
+.screen--doorbell,
 .screen--app-icon,
 [class*='screen--house-'],
 .screen--sign-in,

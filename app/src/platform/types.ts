@@ -70,6 +70,8 @@ export interface PlatformAdapter {
   audio: {
     isMuted(): boolean;
     setMuted(muted: boolean): void;
+    /** One of the TV's own sounds. */
+    beep(): void;
   };
   keys: {
     readonly codes: Readonly<Record<number, RemoteKey>>;

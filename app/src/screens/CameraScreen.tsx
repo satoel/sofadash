@@ -5,10 +5,10 @@ import { useStore } from '../services/store';
 /** A camera, full screen. Back leaves. */
 export function CameraScreen({ entityId }: { entityId: string }) {
   const { home } = useApp();
-  const { house } = useStore(home.store);
+  const { house, cameras } = useStore(home.store);
   const all = (house ? house.tiles : []).reduce(
     (list, { entities }) => list.concat(entities),
-    [] as NonNullable<typeof house>['tiles'][0]['entities'],
+    cameras,
   );
   const camera = all.filter(({ id }) => id === entityId)[0];
   if (!camera) return null;

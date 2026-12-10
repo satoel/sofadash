@@ -7,7 +7,8 @@ import {
   getStates,
 } from 'home-assistant-js-websocket';
 import { catalogFrom, type CatalogEntry, EMPTY_REGISTRY, type Registry } from './catalog';
-import { isSupported } from './entities';
+import { isDoorbell, isSupported } from './entities';
+import { EVENT_TYPE } from '../notifications/event';
 import type { NoticesEvent } from './notices';
 import type { EntitiesEvent, States } from './states';
 
@@ -16,6 +17,8 @@ export interface ClientEvents {
   onEntities(event: EntitiesEvent): void;
   /** What is behind the bell. */
   onNotices(event: NoticesEvent): void;
+  /** What an automation wants to show. */
+  onNotify(data: unknown): void;
   onUp(): void;
   onDown(): void;
   /** The token stopped working: there is no point in going on. */
@@ -28,7 +31,7 @@ export interface Client {
   /** Hears about these entities, and about no other. */
   watch(ids: string[]): Promise<void>;
   /** What the user can choose from. */
-  catalog(): Promise<CatalogEntry[]>;
+  catalog(isListed?: (id: string) => boolean): Promise<CatalogEntry[]>;
   call(service: string, entities: string[], data?: object): Promise<void>;
   close(): void;
 }
@@ -54,7 +57,7 @@ async function open(url: string, token: string): Promise<Connection> {
 async function readStates(connection: Connection): Promise<States> {
   const states: Record<string, States[string]> = {};
   for (const { entity_id, state, attributes } of await getStates(connection)) {
-    if (isSupported(entity_id)) states[entity_id] = { state, attributes };
+    if (isSupported(entity_id) || isDoorbell(entity_id)) states[entity_id] = { state, attributes };
   }
   return states;
 }
@@ -91,6 +94,11 @@ export const connect: Connect = async (url, token, events) => {
     .subscribeMessage<NoticesEvent>(events.onNotices, { type: 'persistent_notification/subscribe' })
     .catch((error) => console.warn('Home Assistant does not tell about its notices', error));
 
+  connection
+    .subscribeEvents<{ data: unknown }>(({ data }) => events.onNotify(data), EVENT_TYPE)
+    // Home Assistant only tells the administrators about it.
+    .catch((error) => console.warn(`Home Assistant does not tell about ${EVENT_TYPE}`, error));
+
   let stopWatching: (() => Promise<void>) | null = null;
   return {
     states,
@@ -105,9 +113,9 @@ export const connect: Connect = async (url, token, events) => {
         entity_ids: ids,
       });
     },
-    async catalog() {
+    async catalog(isListed = isSupported) {
       const [now, registry] = await Promise.all([readStates(connection), readRegistry(connection)]);
-      return catalogFrom(now, registry);
+      return catalogFrom(now, registry, isListed);
     },
     async call(service, entities, data) {
       const [domain, name] = service.split('.') as [string, string];

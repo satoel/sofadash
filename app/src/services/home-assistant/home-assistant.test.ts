@@ -114,7 +114,13 @@ test('forgetting leaves nothing behind', async () => {
   await flush();
   home.forget();
   expect(client.close).toHaveBeenCalled();
-  expect(home.store.get()).toEqual({ status: 'off', house: null, isLinked: false, notices: [] });
+  expect(home.store.get()).toEqual({
+    status: 'off',
+    house: null,
+    isLinked: false,
+    notices: [],
+    cameras: [],
+  });
   expect(JSON.stringify(localStorage)).not.toContain(RESULT.token);
 });
 

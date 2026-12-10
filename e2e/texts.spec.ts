@@ -3,7 +3,7 @@ import { findOverflows } from './overflow';
 import { SETUP_STEPS } from '../app/src/routes';
 
 const LANGUAGES = ['es', 'en', 'de', 'ru', 'ja', 'zh'];
-const SECTIONS = 9;
+const SECTIONS = 10;
 
 const LONG = 'Luces empotradas del living comedor y la galería';
 const tile = (id: string, entities: string[], place = 'card', name = '') => ({

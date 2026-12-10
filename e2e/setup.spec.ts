@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { Remote } from './remote';
+import { Remote, reopen } from './remote';
 
 const START = '?fast&no-house';
 
@@ -43,7 +43,7 @@ test('the first start goes through every step, and only the first one', async ({
 
   await expect(page.locator('.screen--home')).toContainText('Alle Apps');
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(11, 16, 32)');
-  await page.reload();
+  await reopen(page);
   await expect(page.locator('.screen--home')).toContainText('Alle Apps');
 });
 
@@ -54,7 +54,7 @@ test('the first steps can be skipped, and gone through again', async ({ page }) 
   await remote.moveTo('Omitir todo', 'ArrowRight');
   await remote.press('Enter');
   await expect(page.locator('.screen--home')).toContainText('Todas las apps');
-  await page.reload();
+  await reopen(page);
   await expect(page.locator('.screen--home')).toContainText('Todas las apps');
   await remote.moveTo('Ajustes', 'ArrowDown');
   await remote.press('Enter');
@@ -104,7 +104,7 @@ for (const locale of ['ru-RU', 'ja-JP', 'zh-CN', 'de-DE', 'en-US']) {
         (id) => localStorage.setItem('sofadash:settings', JSON.stringify({ language: { id } })),
         locale.slice(0, 2),
       );
-      await page.reload();
+      await reopen(page);
       await expect(page.locator('.launcher__strip .card').nth(2)).toBeVisible();
       await remote.press('4');
       const items = page.locator('.settings__section');

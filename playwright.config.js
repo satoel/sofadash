@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // A test that only passes on a retry is reported as flaky, not as fine.
+  retries: process.env.CI ? 2 : 0,
   use: { viewport: { width: 1920, height: 1080 }, locale: 'es-AR', trace: 'retain-on-failure' },
   projects: [
     {

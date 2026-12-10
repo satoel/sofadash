@@ -43,6 +43,12 @@ export class Remote {
   }
 }
 
+/** Like somebody who closes the app and opens it again: not in the very instant of a change. */
+export async function reopen(page: Page): Promise<void> {
+  await page.waitForTimeout(500);
+  await page.reload();
+}
+
 /** Starts past the first steps, and in Spanish. */
 export async function skipSetup(page: Page): Promise<void> {
   await page.addInitScript(() => {

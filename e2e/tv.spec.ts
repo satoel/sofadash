@@ -1,6 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { installFakeTv } from './fake-tv';
-import { Remote, skipSetup } from './remote';
+import { Remote, reopen, skipSetup } from './remote';
 
 const BACK = 10009;
 
@@ -99,7 +99,7 @@ test('the floating picture can be turned off, and that is remembered', async ({ 
   await pressBack(page);
   await expect(page.locator('.source')).toContainText('En vivo');
   await expect.poll(async () => (await calls(page)).join()).toContain('"416px","234px"');
-  await page.reload();
+  await reopen(page);
   await expect(page.locator('.source')).toContainText('En vivo');
   await openHdmiSettings(remote);
   await expect(page.locator('.mini-preview')).toHaveCount(0);
@@ -171,7 +171,7 @@ test('the next start draws the saved apps and inputs before asking the TV', asyn
     tizen.application!.getAppsInfo = () => {};
     tizen.systeminfo!.getPropertyValue = () => {};
   });
-  await page.reload();
+  await reopen(page);
   await remote.expectFocus('Moonlight');
   await expect(page.locator('.screen--home')).toContainText('HDMI 2');
 });
@@ -180,7 +180,7 @@ test('the grid shows the picture at its own size', async ({ remote, page }) => {
   await page.evaluate(() =>
     localStorage.setItem('sofadash:settings', JSON.stringify({ layout: { id: 'grid' } })),
   );
-  await page.reload();
+  await reopen(page);
   await expect(page.locator('.launcher-grid .source')).toContainText('En vivo');
   await expect.poll(async () => (await calls(page)).join()).toContain('"624px","351px"');
   await remote.moveTo('HDMI 2', 'ArrowLeft');
@@ -203,7 +203,7 @@ test('the moving picture gets out of the way of a full-screen input', async ({ r
   await page.evaluate(() =>
     localStorage.setItem('sofadash:settings', JSON.stringify({ theme: { id: 'sofadash.waves' } })),
   );
-  await page.reload();
+  await reopen(page);
   await expect(page.locator('.backdrop')).toBeVisible();
   await remote.moveTo('HDMI 2', 'ArrowUp');
   await remote.press('Enter');

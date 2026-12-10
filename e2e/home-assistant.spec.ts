@@ -1,6 +1,6 @@
 import { test as base, expect, type Page, type WebSocketRoute } from '@playwright/test';
 import { installFakeTv } from './fake-tv';
-import { Remote, skipSetup } from './remote';
+import { Remote, reopen, skipSetup } from './remote';
 
 const HOUSE = 'http://ha.test:8123';
 const STATES = {
@@ -136,7 +136,7 @@ test('reconnects by itself, and stays linked', async ({ remote, house, page }) =
   await link(remote);
   await home(remote);
   await expect(page.locator('.chips')).toContainText('Home Assistant');
-  await page.reload();
+  await reopen(page);
   // Saved from the last time: before Home Assistant answers.
   await expect(page.locator('.entity').first()).toContainText('Luces del living');
   await expect.poll(() => house.calls.length).toBe(2);

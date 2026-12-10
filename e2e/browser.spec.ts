@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import { Remote, skipSetup } from './remote';
+import { Remote, reopen, skipSetup } from './remote';
 
 const test = base.extend<{ remote: Remote }>({
   remote: async ({ page }, use) => {
@@ -59,7 +59,7 @@ test('the focused card stays in view when the rest of the row shows up', async (
 
 test('reopens on the card that had the focus', async ({ remote, page }) => {
   await remote.moveTo('Jellyfin', 'ArrowLeft');
-  await page.reload();
+  await reopen(page);
   await remote.expectFocus('Jellyfin');
 });
 
@@ -125,7 +125,7 @@ test('pins and moves an app for good', async ({ remote, page }) => {
   await remote.moveTo('Mover a la derecha', 'ArrowDown');
   await remote.press('Enter', 'Backspace');
   await expect(tiles(page).nth(2)).toContainText('Moonlight');
-  await page.reload();
+  await reopen(page);
   await expect(tiles(page).nth(2)).toContainText('Moonlight');
 });
 
@@ -136,6 +136,8 @@ test('a hidden app can be brought back', async ({ remote, page }) => {
   await remote.moveTo('Ocultar', 'ArrowDown');
   await remote.press('Enter');
   await expect(page.locator('.apps')).toContainText('Mostrar ocultas (1)');
+  // For a moment, the focus waits for the card that had it: the hidden one.
+  await expect(remote.focused()).toHaveCount(1);
   await expect(page.locator('.apps').getByText(name, { exact: true })).toHaveCount(0);
   await remote.press(...Array(8).fill('ArrowDown'));
   await remote.moveTo('Mostrar ocultas', 'ArrowRight');
@@ -150,7 +152,7 @@ test('the row scrolls to the last card without moving the video', async ({ remot
       localStorage.setItem('sofadash:settings', JSON.stringify({ dock: { pinned, hidden: [] } })),
     ids,
   );
-  await page.reload();
+  await reopen(page);
   const video = page.locator('.mock-video');
   const before = await video.boundingBox();
   await remote.press(...Array(12).fill('ArrowRight'));
@@ -177,6 +179,22 @@ test('the apps screen scrolls to the last row', async ({ remote }) => {
   const viewport = (await remote.page.locator('.apps').boundingBox())!;
   expect(card.y).toBeGreaterThanOrEqual(viewport.y);
   expect(card.y + card.height).toBeLessThanOrEqual(viewport.y + viewport.height);
+});
+
+test('no key is lost, however fast they come', async ({ remote, page }) => {
+  await openApps(remote);
+  const cards = page.locator('.apps .card');
+  const position = () =>
+    cards.evaluateAll((all) => all.findIndex((card) => card.classList.contains('is-focused')));
+  expect(await position()).toBe(0);
+  for (const key of ['ArrowDown', 'ArrowUp']) {
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(25);
+    }
+    // Rows of six.
+    await expect.poll(position).toBe(key === 'ArrowDown' ? 30 : 0);
+  }
 });
 
 test('picking a city goes back to its setting and puts the weather on the home', async ({
@@ -252,7 +270,7 @@ test('changes theme on the spot, for good, and without touching the layout', asy
   await remote.press('Backspace');
   await expect(page.locator('.launcher__strip')).toBeVisible();
   await expect(page.locator('.clock__date')).toHaveCSS('font-weight', '600');
-  await page.reload();
+  await reopen(page);
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 });
 
@@ -263,7 +281,7 @@ test('changes layout without touching the theme', async ({ remote, page }) => {
   await remote.expectFocus('Ajustes');
   await expect(page.locator('.launcher-grid')).toBeVisible();
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(11, 12, 14)');
-  await page.reload();
+  await reopen(page);
   await expect(page.locator('.launcher-grid')).toBeVisible();
 });
 
@@ -277,7 +295,7 @@ test('every card of the grid is within reach and in full view', async ({ remote,
       ),
     ids,
   );
-  await page.reload();
+  await reopen(page);
   await expect(page.locator('.launcher-grid')).toBeVisible();
   await remote.expectFocus('Todas las apps');
   const video = page.locator('.mock-video');
@@ -307,7 +325,7 @@ test('the accent picked for a theme is remembered', async ({ remote, page }) => 
   await remote.press('Enter');
   const chosen = await accent();
   expect(chosen).not.toBe('#F5B95B');
-  await page.reload();
+  await reopen(page);
   expect(await accent()).toBe(chosen);
 });
 

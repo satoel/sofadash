@@ -1,0 +1,110 @@
+.camera {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #000;
+}
+.camera__image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.camera__status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #9aa0a8;
+}
+.camera__text {
+  margin-top: 8px;
+}
+
+/* On the home, up to the edge of its card. */
+.entity--camera {
+  overflow: hidden;
+  padding-left: 0;
+}
+.entity__picture {
+  width: 192px;
+  height: 108px;
+}
+.entities--compact .entity--camera {
+  padding-left: 0;
+}
+.entities--compact .entity__picture {
+  width: 107px;
+  height: 60px;
+}
+.entity__picture .camera__text {
+  display: none;
+}
+
+/* In the panel of its card. */
+.cameras {
+  margin-bottom: 16px;
+}
+.cameras--many {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 24px;
+}
+.cameras__one {
+  overflow: hidden;
+  width: 900px;
+}
+.cameras__one.is-focused {
+  transform: scale(1.02);
+}
+.cameras__one.is-pressed {
+  transform: scale(var(--focus-pressed-scale));
+}
+.cameras--many .cameras__one {
+  width: auto;
+}
+.cameras__picture {
+  width: 896px;
+  height: 504px;
+}
+.cameras--many .cameras__picture {
+  width: 534px;
+  height: 300px;
+}
+.cameras__name {
+  display: block;
+  overflow: hidden;
+  padding: 10px 24px 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.camera-screen {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  background: #000;
+}
+.camera-screen__picture {
+  width: 1920px;
+  height: 1080px;
+}
+.camera-screen__picture .camera__image {
+  object-fit: contain;
+}
+.camera-screen__name {
+  position: absolute;
+  left: var(--space-safe-x);
+  bottom: var(--space-safe-y);
+  max-width: 1200px;
+  overflow: hidden;
+  padding: 10px 24px;
+  border-radius: 24px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+}

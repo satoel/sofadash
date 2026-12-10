@@ -26,7 +26,7 @@ Un launcher minimalista para teles Samsung Tizen: tus apps, las entradas HDMI en
 | 📺 **HDMI en vivo** | Ves tu consola, PC o decodificador en vivo en el Inicio, y en chico mientras recorrés el resto de Sofadash. Elegís cuándo se escucha. |
 | 🚀 **Tus apps** | Fijá, ordená y ocultá apps. Sin publicidad ni recomendaciones. |
 | 🧩 **TizenBrew** | Sus módulos, como TizenTube, aparecen como una app más. *Experimental.* |
-| 🏠 **Home Assistant** | Luces, aire, cerraduras y escenas en el Inicio. Elegís, agrupás y ordenás lo que se ve. Se vincula con un QR y el celular. Es opcional. |
+| 🏠 **Home Assistant** | Luces, aire, cámaras, cerraduras y escenas en el Inicio. Elegís, agrupás y ordenás lo que se ve. Se vincula con un QR y el celular. Es opcional. |
 | 🎨 **Temas** | Ocho, dos de ellos con fondo en movimiento. También elegís el color de acento. |
 | 🧱 **Layouts** | Filas o grilla. Cualquier tema va con cualquier layout. |
 | 🌤️ **Reloj y clima** | Íconos del clima animados, Celsius o Fahrenheit, 12 o 24 horas. |
@@ -97,6 +97,7 @@ En la configuración de la tele, activá **Autoejecutar última app**. Si lo úl
 | Ponerle nombre a una entrada | Mantené **OK** sobre ella |
 | Prender o apagar una luz o el aire | **OK** sobre su tarjeta |
 | Cambiar color, brillo o temperatura, o abrir una cerradura | Mantené **OK** sobre su tarjeta |
+| Ver una cámara a pantalla completa | **OK** sobre su tarjeta |
 | Elegir qué se ve de tu casa | **Ajustes › Home Assistant › Qué se ve en el Inicio** |
 | Abrir Ajustes | **Ajustes**, abajo a la derecha del Inicio |
 | Volver | **Back** |

@@ -6,6 +6,10 @@ const HOUSE = 'http://ha.test:8123';
 const STATES = {
   'light.living': { s: 'off', a: { friendly_name: 'Luces del living' } },
   'lock.door': { s: 'locked', a: { friendly_name: 'Puerta' } },
+  'camera.door': {
+    s: 'idle',
+    a: { friendly_name: 'Portero', entity_picture: '/api/camera_proxy/camera.door?token=key' },
+  },
   'sensor.noise': { s: '1', a: {} },
 };
 
@@ -75,7 +79,8 @@ async function installFakeHouse(page: Page): Promise<FakeHouse> {
           house.subscribed = message.entity_ids;
           subscription = id;
           reply(null);
-          const a = { 'light.living': STATES['light.living'], 'lock.door': STATES['lock.door'] };
+          const { 'sensor.noise': noise, ...a } = STATES;
+          void noise;
           send({ id, type: 'event', event: { a } });
           house.calls.push('subscribed');
         } else if (type === 'call_service') {
@@ -135,7 +140,7 @@ const home = async (remote: Remote) => {
 test('links from the phone, and controls the house from the home', async ({ remote, house }) => {
   await link(remote);
   expect(house.tokens).toEqual(['short', 'lasting']);
-  await expect.poll(() => house.subscribed).toEqual(['light.living', 'lock.door']);
+  await expect.poll(() => house.subscribed).toEqual(['camera.door', 'light.living', 'lock.door']);
   await home(remote);
 
   await remote.moveTo('Puerta', 'ArrowUp');
@@ -251,4 +256,29 @@ test('when there is no QR, the TV offers the other way', async ({ remote, page }
   await remote.moveTo('Vincular desde la tele', 'ArrowLeft');
   await remote.press('Enter');
   await remote.expectTitle('Dirección de Home Assistant');
+});
+
+test('a camera that fails is tried again, and its picture renewed', async ({ remote, page }) => {
+  const asked: string[] = [];
+  await page.route('http://ha.test:8123/api/camera_proxy/**', (route) => {
+    asked.push(route.request().url());
+    return asked.length === 1
+      ? route.abort()
+      : route.fulfill({
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="red"/></svg>',
+        });
+  });
+  await link(remote);
+  await home(remote);
+  const card = page.locator('.entity--camera');
+  await expect(card).toContainText('No disponible');
+  await expect(card.locator('.camera__image')).toBeVisible({ timeout: 10000 });
+  expect(asked[1]).toMatch(/camera\.door\?token=key&width=320&height=180&time=\d+$/);
+  // Full screen, a picture after another.
+  await remote.goTo('Portero');
+  await remote.press('Enter');
+  const before = asked.length;
+  await expect.poll(() => asked.length).toBeGreaterThan(before + 2);
+  await expect(page.locator('.camera-screen .camera__image')).toHaveCount(1);
 });

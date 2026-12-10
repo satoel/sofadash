@@ -5,6 +5,10 @@ import type { EntitiesEvent, EntityState } from './states';
 
 type House = Record<string, EntityState>;
 
+const PICTURE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#8fb3cf"/><rect y="110" width="320" height="70" fill="#5c7a52"/><path d="M130 180l20-70h20l20 70z" fill="#b9b2a4"/><path d="M110 110V60l50-30 50 30v50z" fill="#d9cbb8"/><path d="M148 110V78h24v32z" fill="#6b4a35"/></svg>',
+)}`;
+
 function sampleStates(): House {
   const isSpanish = preferredLanguage() === 'es';
   const entity = (state: string, es: string, en: string, attributes = {}): EntityState => ({
@@ -34,7 +38,7 @@ function sampleStates(): House {
       current_position: 70,
     }),
     'lock.door': entity('locked', 'Puerta de entrada', 'Front door'),
-    'camera.door': entity('idle', 'Cámara de entrada', 'Door camera'),
+    'camera.door': entity('idle', 'Cámara de entrada', 'Door camera', { entity_picture: PICTURE }),
     'sensor.temperature': entity('23.44', 'Temperatura interior', 'Indoor temperature', {
       device_class: 'temperature',
       unit_of_measurement: '°C',

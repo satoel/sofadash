@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useApp } from '../app-context';
+import { CameraPicture } from '../components/CameraPicture';
 import { Card } from '../components/Card';
 import { iconOf } from '../components/EntityIcon';
 import { Icon } from '../components/Icon';
@@ -81,6 +82,7 @@ function TileControls({ tile, reveal }: { tile: TileView; reveal: Reveal }) {
   const isGroup = tile.entities.length > 1;
   return (
     <>
+      <Cameras entities={of('camera')} tileId={tile.id} reveal={reveal} />
       {switchable.length > 0 && (
         <Toggle
           id="power"
@@ -122,12 +124,38 @@ function TileControls({ tile, reveal }: { tile: TileView; reveal: Reveal }) {
   );
 }
 
+/** What the cameras see. OK shows one full screen. */
+function Cameras({ entities, tileId, reveal }: ControlsProps & { tileId: string }) {
+  const { goTo } = useApp();
+  if (!entities.length) return null;
+  return (
+    <div class={`cameras${entities.length > 1 ? ' cameras--many' : ''}`}>
+      {entities.map((camera) => (
+        <Card
+          key={camera.id}
+          id={`camera:${camera.id}`}
+          className="cameras__one"
+          onFocus={reveal}
+          onPress={() => goTo({ name: 'camera', entityId: camera.id, tileId, from: 'house-tile' })}
+        >
+          <CameraPicture camera={camera} className="cameras__picture" width={960} everyMs={2000} />
+          <span class="cameras__name">{camera.name}</span>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 /** What a group is made of, or the reading of a sensor. */
 function Members({ tile, reveal }: { tile: TileView; reveal: Reveal }) {
   const { home } = useApp();
   const isGroup = tile.entities.length > 1;
   const listed = tile.entities.filter(
-    (entity) => !isRunnable(entity) && (isGroup || !isSwitchable(entity)),
+    (entity) =>
+      !isRunnable(entity) &&
+      // Those that can be seen are above.
+      (entity.domain !== 'camera' || entity.isMissing) &&
+      (isGroup || !isSwitchable(entity)),
   );
   if (!listed.length) return null;
   return (

@@ -16,6 +16,13 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.4.4 · Cámaras
+
+- [ ] La tarjeta de una cámara muestra su miniatura. ¿Cuánto tarda en aparecer?
+- [ ] OK la muestra a pantalla completa. ¿Cada cuánto cambia la imagen? ¿Se ve bien o estirada?
+- [ ] Dejarla 10 minutos a pantalla completa: ¿sigue andando? (La clave de la cámara cambia cada 5 minutos.)
+- [ ] Con la imagen del HDMI en vivo, la miniatura no la interrumpe ni hace lento el foco.
+
 ## 0.4.3 · La casa a medida
 
 - [ ] Ajustes › Home Assistant › Qué se ve en el Inicio › Agregar: ¿cuánto tarda en aparecer la lista? ¿Faltan o sobran cosas?

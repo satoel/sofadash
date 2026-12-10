@@ -2,6 +2,10 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.4.4 · 2026-12-10
+
+- Cámaras: miniatura en la tarjeta del Inicio, en grande en su panel y a pantalla completa con OK.
+
 ## 0.4.3 · 2026-12-10
 
 - Qué se ve de la casa en el Inicio: elegir, agrupar, ordenar y nombrar, en Ajustes › Home Assistant.

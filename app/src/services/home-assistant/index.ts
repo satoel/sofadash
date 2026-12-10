@@ -49,6 +49,15 @@ const TOKEN_KEY = 'ha-token';
 /** Up to 0.4.2 it was 'house', and something else. */
 const HOUSE_KEY = 'house-tiles';
 
+/** The address of a camera carries a key that soon expires: there is no point in keeping it. */
+function withoutKeys(house: House): House {
+  const tiles = house.tiles.map((tile) => ({
+    ...tile,
+    entities: tile.entities.map((entity) => ({ ...entity, picture: '' })),
+  }));
+  return { ...house, tiles };
+}
+
 interface Options {
   connect?: Connect;
   exchange?: typeof tokenFrom;
@@ -95,7 +104,7 @@ export function createHomeAssistant(
       const house = houseFrom(states, settings.get().homeAssistant);
       if (JSON.stringify(house) === JSON.stringify(store.get().house)) return;
       update({ house });
-      writeJson(HOUSE_KEY, house);
+      writeJson(HOUSE_KEY, withoutKeys(house));
     }, REDRAW_MS);
   }
 

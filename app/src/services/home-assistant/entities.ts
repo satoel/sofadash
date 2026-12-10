@@ -51,6 +51,8 @@ export interface Entity {
   isOn: boolean;
   unit: string;
   deviceClass: string;
+  /** Where a camera's picture is, from the address of the house on. */
+  picture: string;
   /** Percent of brightness, speed or opening. Null if it has none, or is off. */
   level: number | null;
   light: LightControls | null;
@@ -131,6 +133,7 @@ export function entityFrom(id: string, known: EntityState | undefined): Entity {
     isOn,
     unit: String(attributes.unit_of_measurement || ''),
     deviceClass: String(attributes.device_class || ''),
+    picture: domain === 'camera' ? String(attributes.entity_picture || '') : '',
     level: levelOf(domain, entity),
     light: domain === 'light' ? lightControls(attributes) : null,
     climate: domain === 'climate' ? climateControls(attributes) : null,

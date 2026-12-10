@@ -11,6 +11,7 @@ import { HOME, parentOf, type Route, type SettingsSection } from './routes';
 import { AppMenuScreen } from './screens/AppMenuScreen';
 import { AppIconScreen } from './screens/AppIconScreen';
 import { AppsScreen } from './screens/AppsScreen';
+import { CameraScreen } from './screens/CameraScreen';
 import { CityScreen } from './screens/CityScreen';
 import { ColorKeyScreen } from './screens/ColorKeyScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -114,6 +115,8 @@ export function App({ platform, services }: AppProps) {
         return <OverlayScreen sourceId={route.sourceId} />;
       case 'city':
         return <CityScreen />;
+      case 'camera':
+        return <CameraScreen entityId={route.entityId} />;
       case 'house-tile':
         return <HouseTileScreen tileId={route.tileId} />;
       case 'house-editor':

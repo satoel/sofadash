@@ -127,7 +127,8 @@ La versión 0.4 (fase 2) también:
 | 0.4.1 | Seis idiomas, configuración inicial, diagnóstico de la vinculación | Hecha, a probar en la tele |
 | 0.4.2 | QR: servicio compatible con Node 4.4. Vincular desde la tele con usuario y contraseña | Hecha, probada en la tele |
 | 0.4.3 | Elegir, agrupar y ordenar qué se ve de la casa en el Inicio (RF-29), panel de luces, aire y persianas (parte de RF-15), íconos de apps, revisión de textos | Hecha, a probar en la tele |
-| 0.4.4 | Pantalla Casa con ambientes (RF-15) | Pendiente |
+| 0.4.4 | Vista previa de las cámaras | Hecha, a probar en la tele |
+| 0.4.5 | Pantalla Casa con ambientes (RF-15) | Pendiente |
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

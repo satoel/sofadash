@@ -70,6 +70,18 @@ Lo que se ve de la casa es una lista de tarjetas (`app/src/services/home-assista
 - OK hace lo obvio: prender, apagar, abrir o cerrar una persiana, ejecutar una escena. Lo que no se prende, o no conviene tocar por error (cerraduras), abre su panel. Mantener OK siempre abre el panel.
 - Para elegir no se muestran las entidades ocultas ni las de configuración o diagnóstico, según el registro de Home Assistant.
 
+## Cámaras
+
+Se ven de a una imagen fija por vez (`/api/camera_proxy`), no como video: la tele reproduce un solo video, y es el de la entrada HDMI.
+
+| Dónde | Cada cuánto | Tamaño pedido |
+|---|---|---|
+| Tarjeta del Inicio | 10 s | 320 px |
+| Panel de la tarjeta | 2 s | 960 px |
+| Pantalla completa | 0,5 s después de la anterior | 1920 px |
+
+La dirección de la imagen la da Home Assistant en `entity_picture`, con una clave propia de la cámara que cambia cada pocos minutos. Esa clave no se guarda. Con Sofadash en segundo plano no se piden imágenes.
+
 ## Fuentes de avisos
 
 1. **Evento de automatización** (la más flexible). Cualquier automatización de Home Assistant dispara el evento y Sofadash lo recibe con `subscribe_events`:

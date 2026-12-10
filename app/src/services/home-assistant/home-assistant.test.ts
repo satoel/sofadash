@@ -161,3 +161,17 @@ test('what the user chooses replaces what was there, and is what it hears about'
   home.forget();
   expect(settings.get().homeAssistant.tiles).toBe(null);
 });
+
+test('the keys of the cameras are not kept', async () => {
+  const { home, client, connections } = setup();
+  await home.link(RESULT);
+  await flush();
+  home.editTiles(() => [{ id: 'c', entities: ['camera.a'], name: '', place: 'card' }]);
+  connections[0]!.onEntities({
+    a: { 'camera.a': { s: 'idle', a: { entity_picture: '/x?token=camera-key' } } },
+  });
+  await flush();
+  expect(home.store.get().house!.tiles[0]!.entities[0]!.picture).toContain('camera-key');
+  expect(JSON.stringify(localStorage)).not.toContain('camera-key');
+  expect(client.watch).toHaveBeenLastCalledWith(['camera.a', 'light.a']);
+});

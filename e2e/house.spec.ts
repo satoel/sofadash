@@ -184,3 +184,23 @@ test('there is one YouTube, and its icon can be changed', async ({ remote, page 
   await remote.press('ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter', 'Backspace');
   await expect(tiles.locator('.app-icon rect').first()).toHaveAttribute('fill', '#3e63dd');
 });
+
+test('a camera shows on its card, in its panel and full screen', async ({ remote, page }) => {
+  const card = page.locator('.entity--camera');
+  await expect(card.locator('.camera__image')).toBeVisible();
+  await remote.goTo('Cámara de entrada');
+  await remote.press('Enter');
+  const full = page.locator('.camera-screen .camera__image');
+  await expect(full).toBeVisible();
+  expect(await full.boundingBox()).toEqual({ x: 0, y: 0, width: 1920, height: 1080 });
+  await remote.press('Backspace');
+  await remote.expectFocus('Cámara de entrada');
+  await remote.hold('Enter');
+  await remote.expectTitle('Cámara de entrada');
+  await expect(page.locator('.cameras .camera__image')).toBeVisible();
+  expect(await findOverflows(page)).toEqual([]);
+  await remote.press('Enter');
+  await expect(full).toBeVisible();
+  await remote.press('Backspace');
+  await remote.expectTitle('Cámara de entrada');
+});

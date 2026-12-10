@@ -30,6 +30,7 @@ export type Route =
   | { name: 'link'; from: 'settings' | 'setup' }
   | { name: 'sign-in'; from: 'settings' | 'setup' }
   | { name: 'house-tile'; tileId: string }
+  | { name: 'camera'; entityId: string; tileId: string; from: 'home' | 'house-tile' }
   | { name: 'house-editor' }
   | { name: 'house-edit-tile'; tileId: string }
   | { name: 'house-tile-name'; tileId: string }
@@ -60,6 +61,8 @@ export function parentOf(route: Route): Route | null {
       return route.from === 'setup'
         ? { name: 'setup', step: 'house' }
         : { name: 'settings', section: 'house' };
+    case 'camera':
+      return route.from === 'home' ? HOME : { name: 'house-tile', tileId: route.tileId };
     case 'house-editor':
     case 'house-scenes':
       return { name: 'settings', section: 'house' };

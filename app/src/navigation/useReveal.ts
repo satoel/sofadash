@@ -1,13 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
-/** Room for a focused card's scale and shadow. The viewports' padding in CSS matches it. */
-const MARGIN = 24;
-
 /**
  * Scrolls a strip of cards inside a clipped viewport so that the focused one is in full view.
  * With a transform: it is the only kind of movement the TV animates smoothly.
+ * The margin is the room for a focused card's scale, and matches the viewport's padding in CSS.
  */
-export function useReveal(axis: 'x' | 'y') {
+export function useReveal(axis: 'x' | 'y', margin: number) {
   const viewport = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(0);
 
@@ -18,8 +16,8 @@ export function useReveal(axis: 'x' | 'y') {
     if (!viewport.current || !viewport.current.contains(card)) return;
     const isX = axis === 'x';
     const size = isX ? viewport.current.offsetWidth : viewport.current.offsetHeight;
-    const start = (isX ? card.offsetLeft : card.offsetTop) - MARGIN;
-    const end = start + (isX ? card.offsetWidth : card.offsetHeight) + 2 * MARGIN;
+    const start = (isX ? card.offsetLeft : card.offsetTop) - margin;
+    const end = start + (isX ? card.offsetWidth : card.offsetHeight) + 2 * margin;
     setOffset((old) => Math.max(0, Math.min(start, Math.max(old, end - size))));
   }
 

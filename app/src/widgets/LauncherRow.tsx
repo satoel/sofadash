@@ -15,8 +15,7 @@ export function LauncherRow({ props }: WidgetProps) {
   const appList = useStore(apps.store);
   const { sources, seen } = useStore(hdmi.store);
   const { dock, hdmi: hdmiSettings } = useStore(settings);
-  // Only the apps scroll: the live picture must stay where it is.
-  const { viewport, reveal, style } = useReveal('x');
+  const { viewport, reveal, style } = useReveal('x', 16);
   const wanted = Array.isArray(props.sources) ? props.sources : DEFAULT_SOURCES;
   const has = (name: string) => wanted.indexOf(name) >= 0;
 
@@ -29,9 +28,13 @@ export function LauncherRow({ props }: WidgetProps) {
     <section>
       {typeof props.title === 'string' && <h2 class="label">{props.title}</h2>}
       <div class="launcher">
-        {inputs.map((source) => (
-          <SourceTile key={source.id} source={source} />
-        ))}
+        {inputs.length > 0 && (
+          <div class="launcher__inputs">
+            {inputs.map((source) => (
+              <SourceTile key={source.id} source={source} />
+            ))}
+          </div>
+        )}
         <div class="launcher__apps" ref={viewport}>
           <div class="launcher__strip" style={style}>
             {pinned.map((app) => (

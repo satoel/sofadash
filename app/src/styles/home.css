@@ -1,4 +1,4 @@
-/* Clock, weather and status */
+/* Clock and status */
 .clock__greeting {
   font-weight: 500;
   color: var(--color-text-muted);
@@ -17,28 +17,6 @@
   margin-left: 20px;
   font-size: 48px;
   letter-spacing: 0;
-  color: var(--color-text-muted);
-}
-.weather {
-  text-align: right;
-}
-.weather__now {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-}
-.weather__range {
-  font-size: 22px;
-  color: var(--color-text-muted);
-}
-.weather__temperature {
-  font-size: 64px;
-  font-weight: 300;
-  letter-spacing: -2px;
-}
-.weather__summary {
-  margin-left: 16px;
-  font-size: 22px;
   color: var(--color-text-muted);
 }
 .chips {
@@ -83,19 +61,25 @@
   border-radius: var(--radius-pill);
   color: var(--color-text);
 }
-.launcher {
+/* The inputs, and under them the apps across the whole screen. */
+.launcher__inputs {
   display: flex;
   align-items: flex-end;
+  margin-bottom: 24px;
 }
-.launcher > .card {
+.launcher__inputs > .card {
   flex: none;
-  margin-right: 24px;
 }
-/* Padded so that the focused card's scale and shadow are not clipped. */
+.launcher__inputs > * + * {
+  margin-left: 24px;
+}
+/*
+ * Exactly six cards, plus room for the focused one's scale: less than the gap between cards, so
+ * that no card ever shows up cut in half.
+ */
 .launcher__apps {
-  flex: 1;
-  min-width: 0;
-  margin: -24px;
+  width: 1736px;
+  margin: -24px -16px;
   padding: 24px 0;
   overflow: hidden;
 }
@@ -103,7 +87,7 @@
   position: relative;
   display: flex;
   width: max-content;
-  padding: 0 24px;
+  padding: 0 16px;
   transition: transform var(--motion-screen-ms) var(--motion-easing);
 }
 .launcher__strip > * + * {

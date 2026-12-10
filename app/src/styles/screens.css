@@ -1,4 +1,13 @@
 /* All apps and settings */
+/* Clear of everything that moves under it: the TV paints it over the page. */
+.mini-preview {
+  position: absolute;
+  right: var(--space-safe-x);
+  top: var(--space-safe-y);
+  width: 240px;
+  height: 135px;
+  background: #000;
+}
 .screen-header__path {
   font-size: 22px;
   color: var(--color-text-muted);

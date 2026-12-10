@@ -8,7 +8,8 @@ export interface Settings {
   hdmi: {
     openMode: 'overlay' | 'direct';
     livePreview: boolean;
-    soundOnFocus: boolean;
+    /** When the live preview is heard. */
+    sound: 'focus' | 'always' | 'never';
     /** By input id. */
     names: Record<string, string>;
     /** Ids of the inputs kept off the home row. */
@@ -28,7 +29,7 @@ type Section = Exclude<keyof Settings, 'configVersion'>;
 
 export const DEFAULT_SETTINGS: Settings = {
   configVersion: 1,
-  hdmi: { openMode: 'overlay', livePreview: true, soundOnFocus: true, names: {}, hidden: [] },
+  hdmi: { openMode: 'overlay', livePreview: true, sound: 'focus', names: {}, hidden: [] },
   dock: { pinned: null, hidden: [] },
   clock: { format: '24h' },
   weather: { enabled: true, unit: 'celsius', city: null },
@@ -38,11 +39,23 @@ export interface SettingsService extends Pick<Store<Settings>, 'get' | 'subscrib
   update<S extends Section>(section: S, change: Partial<Settings[S]>): void;
 }
 
+/** As written by any version. */
+interface StoredSettings extends Partial<Omit<Settings, 'hdmi'>> {
+  /** Up to 0.3.1 the sound was only on or off. */
+  hdmi?: Partial<Settings['hdmi']> & { soundOnFocus?: boolean };
+}
+
+function readHdmi(stored: StoredSettings['hdmi'] = {}): Settings['hdmi'] {
+  const { soundOnFocus, ...rest } = stored;
+  const sound = soundOnFocus === false ? 'never' : DEFAULT_SETTINGS.hdmi.sound;
+  return { ...DEFAULT_SETTINGS.hdmi, sound, ...rest };
+}
+
 export function createSettings(): SettingsService {
-  const stored = readJson<Partial<Settings> | null>('settings', null) || {};
+  const stored = readJson<StoredSettings | null>('settings', null) || {};
   const store = createStore<Settings>({
     configVersion: 1,
-    hdmi: { ...DEFAULT_SETTINGS.hdmi, ...stored.hdmi },
+    hdmi: readHdmi(stored.hdmi),
     dock: { ...DEFAULT_SETTINGS.dock, ...stored.dock },
     clock: { ...DEFAULT_SETTINGS.clock, ...stored.clock },
     weather: { ...DEFAULT_SETTINGS.weather, ...stored.weather },

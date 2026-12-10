@@ -87,9 +87,64 @@ test('it is heard only after 300 ms of focus, and goes silent at once', async ()
   expect(hdmi.store.get().soundOn).toBe(false);
 });
 
-test('sound on focus can be turned off', async () => {
+test('the sound can be always on, whatever has the focus', async () => {
+  const { hdmi, tv, settings, setVisible } = await setup();
+  hdmi.attach('HDMI2', rect);
+  expect(tv.muted).toBe(true);
+  settings.update('hdmi', { sound: 'always' });
+  expect(tv.muted).toBe(false);
+  hdmi.setFocus('HDMI2');
+  hdmi.setFocus(null);
+  expect(tv.muted).toBe(false);
+  expect(hdmi.store.get().soundOn).toBe(true);
+  setVisible(false);
+  expect(hdmi.store.get().soundOn).toBe(false);
+  setVisible(true);
+  expect(tv.muted).toBe(false);
+  settings.update('hdmi', { sound: 'focus' });
+  expect(tv.muted).toBe(true);
+});
+
+test('the sound always on still respects a TV muted by the user', async () => {
   const { hdmi, tv, settings } = await setup();
-  settings.update('hdmi', { soundOnFocus: false });
+  settings.update('hdmi', { sound: 'always' });
+  tv.muted = true;
+  vi.advanceTimersByTime(1000);
+  hdmi.attach('HDMI2', rect);
+  expect(tv.muted).toBe(true);
+});
+
+test('the next screen takes the picture over without a gap', async () => {
+  const { hdmi, tv, video } = await setup();
+  hdmi.attach('HDMI2', rect);
+  hdmi.detach('HDMI2');
+  expect(tv.muted).toBe(true);
+  hdmi.attach('HDMI2', { ...rect, left: 9 });
+  vi.advanceTimersByTime(1000);
+  expect(video.hide).not.toHaveBeenCalled();
+  expect(tv.muted).toBe(true);
+});
+
+test('an input opened full screen is not hidden by the card it leaves', async () => {
+  const { hdmi, video } = await setup();
+  hdmi.attach('HDMI2', rect);
+  hdmi.detach('HDMI2');
+  await hdmi.openOverlay('HDMI2');
+  const hidden = video.hide.mock.calls.length;
+  vi.advanceTimersByTime(1000);
+  expect(video.hide).toHaveBeenCalledTimes(hidden);
+});
+
+test('what older versions saved about the sound is kept', () => {
+  localStorage.setItem('sofadash:settings', JSON.stringify({ hdmi: { soundOnFocus: false } }));
+  expect(createSettings().get().hdmi.sound).toBe('never');
+  localStorage.setItem('sofadash:settings', JSON.stringify({ hdmi: { soundOnFocus: true } }));
+  expect(createSettings().get().hdmi.sound).toBe('focus');
+});
+
+test('the sound can be turned off', async () => {
+  const { hdmi, tv, settings } = await setup();
+  settings.update('hdmi', { sound: 'never' });
   hdmi.attach('HDMI2', rect);
   hdmi.setFocus('HDMI2');
   vi.advanceTimersByTime(1000);

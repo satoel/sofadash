@@ -4,6 +4,12 @@ import { portName } from '../../services/source-names';
 import { useStore } from '../../services/store';
 import { Action, Choice, Toggle } from './controls';
 
+const SOUNDS = [
+  { value: 'focus', title: 'Al enfocar la entrada' },
+  { value: 'always', title: 'Siempre' },
+  { value: 'never', title: 'Nunca' },
+] as const;
+
 export function HdmiSection() {
   const { hdmi: inputs, settings, goTo } = useApp();
   const { hdmi } = useStore(settings);
@@ -27,21 +33,26 @@ export function HdmiSection() {
           onPress={() => settings.update('hdmi', { openMode: 'direct' })}
         />
       </div>
-      <h2 class="label settings__label">Vista previa en Inicio</h2>
+      <h2 class="label settings__label">Vista previa</h2>
       <Toggle
         id="livePreview"
-        title="Imagen en vivo en la tarjeta"
+        title="Imagen en vivo"
         text="Muestra lo que pasa en la entrada aunque no la abras"
         on={hdmi.livePreview}
         onPress={() => settings.update('hdmi', { livePreview: !hdmi.livePreview })}
       />
-      <Toggle
-        id="soundOnFocus"
-        title="Sonido al enfocar la tarjeta"
-        text="Se escucha solo mientras el foco está sobre la entrada"
-        on={hdmi.soundOnFocus}
-        onPress={() => settings.update('hdmi', { soundOnFocus: !hdmi.soundOnFocus })}
-      />
+      <h2 class="label settings__label">Sonido de la vista previa</h2>
+      <div class="row">
+        {SOUNDS.map(({ value, title }) => (
+          <Choice
+            key={value}
+            id={`sound:${value}`}
+            title={title}
+            on={hdmi.sound === value}
+            onPress={() => settings.update('hdmi', { sound: value })}
+          />
+        ))}
+      </div>
       <h2 class="label settings__label">Entradas</h2>
       <div class="inputs">
         {sources

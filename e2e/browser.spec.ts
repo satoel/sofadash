@@ -146,6 +146,16 @@ test('the row scrolls to the last card without moving the video', async ({ remot
   await remote.expectFocus('Todas las apps');
   await expect(remote.focused()).toBeInViewport({ ratio: 1 });
   expect(await video.boundingBox()).toEqual(before);
+  // Every card in the row is either in full view or not at all.
+  await page.waitForTimeout(400);
+  const row = (await page.locator('.launcher__apps').boundingBox())!;
+  for (const card of await page.locator('.launcher__strip .card').all()) {
+    const { x, width } = (await card.boundingBox())!;
+    const isOut = x + width <= row.x || x >= row.x + row.width;
+    const isIn = x >= row.x && x + width <= row.x + row.width;
+    expect(isIn || isOut).toBe(true);
+    expect(isOut || x + width <= 1840).toBe(true);
+  }
 });
 
 test('the apps screen scrolls to the last row', async ({ remote }) => {
@@ -188,10 +198,11 @@ test('picking a city goes back to its setting and puts the weather on the home',
   await remote.expectFocus('Córdoba');
   await remote.press('Backspace');
   await expect(page.locator('.weather')).toContainText('24°C');
+  await expect(page.locator('.sky--clear .sky__sun')).toBeVisible();
 });
 
 test('names an input', async ({ remote, page }) => {
-  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  await remote.moveTo('HDMI 2', 'ArrowUp');
   await remote.hold('Enter');
   await remote.expectFocus('PlayStation');
   await remote.press('Enter', 'Backspace');

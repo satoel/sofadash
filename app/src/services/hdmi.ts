@@ -13,7 +13,7 @@ export interface HdmiState {
   seen: string[];
   /** False while the list is the one saved by the previous run. */
   fresh: boolean;
-  /** The one input that should be playing on its card. */
+  /** The one input that should be playing. */
   liveId: string | null;
   soundOn: boolean;
 }
@@ -24,7 +24,7 @@ export interface HdmiService {
   refresh(): Promise<void>;
   /** The focus is on this input's card, or on none. */
   setFocus(sourceId: string | null): void;
-  /** Plays an input on its card. Call again whenever the card moves. */
+  /** Plays an input on some part of the page. Call again whenever it moves. */
   attach(sourceId: string, rect: Rect): void;
   detach(sourceId: string): void;
   /** Stops the preview and gives the sound back, before leaving the app. */
@@ -57,6 +57,7 @@ export function createHdmi(
   let playing = false;
   let suspended = false;
   let soundTimer: ReturnType<typeof setTimeout> | undefined;
+  let leaving: ReturnType<typeof setTimeout> | undefined;
 
   const patch = (change: Partial<HdmiState>) => store.set({ ...store.get(), ...change });
 
@@ -81,10 +82,12 @@ export function createHdmi(
 
   function updateSound(): void {
     clearTimeout(soundTimer);
-    if (store.get().soundOn) patch({ soundOn: false });
+    const { sound } = settings.get().hdmi;
+    const isHeard = playing && !!attached && sound === 'always';
+    if (store.get().soundOn !== isHeard) patch({ soundOn: isHeard });
     if (!playing || !attached) return;
-    audio.previewMuted(true);
-    if (attached.id !== focusedId || !settings.get().hdmi.soundOnFocus) return;
+    audio.previewMuted(!isHeard);
+    if (sound !== 'focus' || attached.id !== focusedId) return;
     soundTimer = setTimeout(() => {
       audio.previewMuted(false);
       patch({ soundOn: true });
@@ -103,6 +106,7 @@ export function createHdmi(
   }
 
   function stop(): void {
+    clearTimeout(leaving);
     if (!playing) return;
     playing = false;
     updateSound();
@@ -111,6 +115,7 @@ export function createHdmi(
   }
 
   async function showOverlay(id: string): Promise<void> {
+    stop();
     audio.restore();
     await video.showBehind(find(id));
   }
@@ -156,7 +161,13 @@ export function createHdmi(
         resume();
         refresh().catch(logError);
       });
-      settings.subscribe(updateLive);
+      let { sound } = settings.get().hdmi;
+      settings.subscribe(() => {
+        updateLive();
+        if (sound === settings.get().hdmi.sound) return;
+        sound = settings.get().hdmi.sound;
+        updateSound();
+      });
     },
     setFocus(id) {
       focusedId = id;
@@ -164,13 +175,16 @@ export function createHdmi(
       updateSound();
     },
     attach(id, rect) {
+      clearTimeout(leaving);
       attached = { id, rect };
       play();
     },
     detach(id) {
       if (!attached || attached.id !== id) return;
-      stop();
       attached = null;
+      clearTimeout(soundTimer);
+      // The next screen may take the picture over: no need to go black, nor to let a bit of sound out.
+      leaving = setTimeout(stop);
     },
     suspend,
     resume,

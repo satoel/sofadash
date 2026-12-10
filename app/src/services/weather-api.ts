@@ -16,6 +16,8 @@ export interface WeatherReading {
   maxCelsius: number;
   /** WMO weather code. */
   code: number;
+  /** Missing in what versions up to 0.3.1 saved. */
+  isDay?: boolean;
 }
 
 export interface WeatherApi {
@@ -46,7 +48,7 @@ interface SearchResponse {
 }
 
 interface ForecastResponse {
-  current: { temperature_2m: number; weather_code: number };
+  current: { temperature_2m: number; weather_code: number; is_day: number };
   daily: { temperature_2m_max: number[]; temperature_2m_min: number[] };
 }
 
@@ -69,7 +71,7 @@ export const openMeteo: WeatherApi = {
   async fetchWeather({ latitude, longitude }) {
     const { current, daily } = await getJson<ForecastResponse>(
       `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
-        '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min' +
+        '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min' +
         '&timezone=auto&forecast_days=1',
     );
     const reading = {
@@ -81,6 +83,6 @@ export const openMeteo: WeatherApi = {
     if (!Object.values(reading).every((n) => typeof n === 'number')) {
       throw new Error('Open-Meteo sent an incomplete answer');
     }
-    return reading;
+    return { ...reading, isDay: current.is_day !== 0 };
   },
 };

@@ -16,7 +16,7 @@ export function AppsScreen() {
   const [showHidden, setShowHidden] = useState(false);
   const shown = showHidden ? list : visibleApps(list, dock);
   const hiddenCount = list.length - visibleApps(list, dock).length;
-  const { viewport, reveal, style } = useReveal('y');
+  const { viewport, reveal, style } = useReveal('y', 24);
 
   return (
     <Screen name="apps">

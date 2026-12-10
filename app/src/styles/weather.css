@@ -1,0 +1,161 @@
+/* The weather and its picture. Only transform and opacity move, one layer per moving part. */
+.weather {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
+}
+.weather__now {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+}
+.weather__range {
+  font-size: 22px;
+  color: var(--color-text-muted);
+}
+.weather__temperature {
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: -2px;
+}
+.weather__summary {
+  margin-left: 16px;
+  font-size: 22px;
+  color: var(--color-text-muted);
+}
+
+.sky {
+  position: relative;
+  flex: none;
+  width: 112px;
+  height: 112px;
+  margin-right: 24px;
+}
+.sky__layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-text-soft);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sky__sun,
+.sky__rays,
+.sky__moon,
+.sky__bolt {
+  stroke: var(--color-accent);
+}
+/* Filled, to cover the sun or the moon behind it. */
+.sky__cloud {
+  fill: var(--color-bg);
+  animation: sky-drift 6s ease-in-out infinite alternate;
+}
+.sky__rays {
+  animation: sky-turn 40s linear infinite;
+}
+.sky__moon {
+  animation: sky-rock 8s ease-in-out infinite alternate;
+}
+.sky__behind {
+  position: absolute;
+  left: 38%;
+  top: -8%;
+  width: 70%;
+  height: 70%;
+}
+.sky__rain,
+.sky__drizzle {
+  stroke: var(--color-rain);
+  animation: sky-fall 1.2s linear infinite;
+}
+.sky__drizzle {
+  animation-duration: 2s;
+}
+.sky__snow {
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+  animation: sky-fall 3s linear infinite;
+}
+.sky--sleet .sky__later {
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+.sky__hail {
+  stroke: var(--color-text);
+  stroke-width: 2;
+  animation: sky-fall 0.9s ease-in infinite;
+}
+.sky__rain.sky__later {
+  animation-delay: -0.6s;
+}
+.sky__drizzle.sky__later {
+  animation-delay: -1s;
+}
+.sky__snow.sky__later {
+  animation-delay: -1.5s;
+}
+.sky__hail.sky__later {
+  animation-delay: -0.45s;
+}
+.sky__bolt {
+  animation: sky-flash 4s linear infinite;
+}
+.sky__fog-1 {
+  animation: sky-drift 5s ease-in-out infinite alternate;
+}
+.sky__fog-2 {
+  animation: sky-drift 5s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes sky-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sky-rock {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes sky-drift {
+  from {
+    transform: translateX(-4px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+@keyframes sky-fall {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  30%,
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+@keyframes sky-flash {
+  0%,
+  44%,
+  52%,
+  100% {
+    opacity: 1;
+  }
+  48%,
+  56% {
+    opacity: 0.15;
+  }
+}

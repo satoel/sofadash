@@ -31,9 +31,9 @@ async function pressBack(page: Page) {
 test('the input is heard only while its card has the focus', async ({ remote, page }) => {
   await remote.moveTo('Moonlight', 'ArrowLeft');
   expect(await isMuted(page)).toBe(true);
-  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  await remote.moveTo('HDMI 2', 'ArrowUp');
   await expect.poll(() => isMuted(page)).toBe(false);
-  await remote.press('ArrowRight');
+  await remote.press('ArrowDown');
   expect(await isMuted(page)).toBe(true);
 });
 
@@ -54,13 +54,6 @@ test.describe('the sound comes back when', () => {
     expect(await isMuted(page)).toBe(false);
   });
 
-  test('another screen opens', async ({ remote, page }) => {
-    await remote.moveTo('Ajustes', 'ArrowDown');
-    await remote.press('Enter');
-    await remote.expectTitle('Entradas HDMI');
-    expect(await isMuted(page)).toBe(false);
-  });
-
   test('the app closes', async ({ page }) => {
     await pressBack(page);
     expect(await isMuted(page)).toBe(false);
@@ -68,11 +61,40 @@ test.describe('the sound comes back when', () => {
   });
 });
 
+test('the input goes on playing, in small and silent, on the other screens', async ({
+  remote,
+  page,
+}) => {
+  await remote.moveTo('Todas las apps', 'ArrowRight');
+  await page.evaluate(() => (window.tv.calls = []));
+  await remote.press('Enter');
+  await remote.expectTitle('Todas las apps');
+  const small = 'show ["1584px","54px","240px","135px"] "MAIN"';
+  await expect.poll(async () => (await calls(page)).join()).toContain(small);
+  expect((await calls(page)).join()).not.toContain('hide');
+  expect(await isMuted(page)).toBe(true);
+});
+
+test('the sound of the input can be left always on', async ({ remote, page }) => {
+  await remote.moveTo('Ajustes', 'ArrowDown');
+  await remote.press('Enter', 'ArrowRight');
+  await remote.moveTo('Al enfocar', 'ArrowDown');
+  await remote.moveTo('Siempre', 'ArrowRight');
+  expect(await isMuted(page)).toBe(true);
+  await remote.press('Enter');
+  expect(await isMuted(page)).toBe(false);
+  await pressBack(page);
+  await remote.expectFocus('Ajustes');
+  await remote.press('ArrowUp');
+  await remote.expectFocus('Todas las apps');
+  expect(await isMuted(page)).toBe(false);
+});
+
 test('an input opens full screen behind a see-through page, and Back returns', async ({
   remote,
   page,
 }) => {
-  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  await remote.moveTo('HDMI 2', 'ArrowUp');
   await remote.press('Enter');
   const fullScreen = 'show ["0px","0px","1920px","1080px"] "MAIN" "BEHIND"';
   await expect.poll(() => calls(page)).toContain(fullScreen);
@@ -87,7 +109,7 @@ test('an input opens full screen behind a see-through page, and Back returns', a
 });
 
 test('an input that loses its signal shrinks, and grows back', async ({ remote, page }) => {
-  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  await remote.moveTo('HDMI 2', 'ArrowUp');
   // Not its bounding box, which the focus scales.
   const width = () =>
     page

@@ -120,7 +120,7 @@ test('reads Open-Meteo answers', async () => {
   answer({});
   expect(await openMeteo.searchCities('xx')).toEqual([]);
   answer({
-    current: { temperature_2m: 11.8, weather_code: 3 },
+    current: { temperature_2m: 11.8, weather_code: 3, is_day: 0 },
     daily: { temperature_2m_max: [12.3], temperature_2m_min: [8.9] },
   });
   expect(await openMeteo.fetchWeather(madrid)).toEqual({
@@ -128,6 +128,7 @@ test('reads Open-Meteo answers', async () => {
     minCelsius: 8.9,
     maxCelsius: 12.3,
     code: 3,
+    isDay: false,
   });
   answer({
     current: { temperature_2m: null },

@@ -3,10 +3,9 @@
   "name": "Sofadash",
   "version": "1.0.0",
   "author": "satoel",
-  "description": "Reloj grande y apps en fila",
+  "description": "Gris oscuro con acento ámbar",
   "sofadashApi": "^1.0",
   "tokens": "tokens.json",
-  "layouts": { "home": "layouts/home.json" },
   "settings": [
     {
       "id": "accent",

@@ -6,36 +6,77 @@
 .theme-card {
   overflow: hidden;
 }
-.theme-card.is-focused {
+.theme-card.is-focused,
+.layout-card.is-focused {
   transform: scale(1.02);
 }
-/* A home drawn at full size, shrunk to the width of the card. */
-.theme-card__preview {
-  position: relative;
-  height: 236px;
-  overflow: hidden;
-  border-bottom: 1px solid var(--color-border);
+/* Wears the variables of its own theme. */
+.theme-sample {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 104px;
+  padding: 0 24px;
+  background: var(--color-bg);
 }
-.theme-card__home {
-  width: 1920px;
-  height: 1080px;
-  transform: scale(0.21875);
-  transform-origin: 0 0;
+.theme-sample__clock {
+  font: var(--font-clock) var(--font-family);
+  font-size: 48px;
+  color: var(--color-text);
+}
+.theme-sample__tiles {
+  display: flex;
+}
+.theme-sample__tiles > * {
+  box-sizing: border-box;
+  width: 64px;
+  height: 52px;
+  margin-left: 12px;
+  border: 2px solid var(--color-border);
+  border-radius: calc(var(--radius-tile) / 2);
+  background: var(--color-surface);
+}
+.theme-sample__tiles > .theme-sample__focus {
+  border: var(--focus-ring);
+  background: var(--color-surface-focus);
+}
+.theme-sample__tiles > .theme-sample__accent {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
 }
 .theme-card__text {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
+  height: 56px;
+  padding: 0 24px;
   color: var(--color-accent);
 }
-.theme-card__name {
-  display: block;
+.theme-card__text b {
   color: var(--color-text);
 }
-.theme-card__about {
-  font-size: 20px;
-  color: var(--color-text-muted);
+
+.layout-card {
+  display: flex;
+  overflow: hidden;
+}
+.layout-card .theme-card__text {
+  flex: 1;
+  height: auto;
+}
+/* A home drawn at full size, shrunk to fit its card. */
+.layout-card__preview {
+  flex: none;
+  width: 240px;
+  height: 135px;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.layout-card__home {
+  width: 1920px;
+  height: 1080px;
+  transform: scale(0.125);
+  transform-origin: 0 0;
 }
 .block {
   border-radius: 24px;
@@ -50,6 +91,7 @@
 }
 
 .swatches {
+  margin-top: 20px;
   display: flex;
   align-items: center;
 }

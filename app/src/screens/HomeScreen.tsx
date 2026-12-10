@@ -2,8 +2,10 @@ import { useMemo } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { Screen } from '../navigation/Screen';
 import { useStore } from '../services/store';
-import { defaultTheme, findTheme } from '../themes';
-import { Layout } from '../themes/Layout';
+import { resetLooks } from '../services/settings';
+import { findTheme } from '../themes';
+import { findLayout } from '../layouts';
+import { Layout } from '../layouts/Layout';
 import { ThemeBoundary } from '../themes/ThemeBoundary';
 import { createWidgets } from '../widgets';
 
@@ -11,15 +13,15 @@ export function HomeScreen() {
   const { house, settings, weather } = useApp();
   const hasWeather = useStore(weather.store) !== null;
   const widgets = useMemo(() => createWidgets(house, hasWeather), [house, hasWeather]);
-  const theme = findTheme(useStore(settings).theme.id);
-  const { id } = theme.manifest;
-  const goBackToDefault = () => settings.update('theme', { id: defaultTheme.manifest.id });
+  const looks = useStore(settings);
+  const { id } = findTheme(looks.theme.id).manifest;
+  const layout = findLayout(looks.layout.id);
   return (
-    <ThemeBoundary key={id} onError={goBackToDefault}>
+    <ThemeBoundary key={`${id} ${layout.id}`} onError={() => resetLooks(settings)}>
       <Screen name="home">
         {/* What a theme's CSS is scoped to. */}
         <div class="themed" data-theme={id}>
-          <Layout node={theme.layouts.home} catalog={widgets} fill />
+          <Layout node={layout.home} catalog={widgets} fill />
         </div>
       </Screen>
     </ThemeBoundary>

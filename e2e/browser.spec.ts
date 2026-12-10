@@ -27,11 +27,13 @@ async function openSettings(remote: Remote) {
   await remote.expectTitle('Apariencia y temas');
 }
 
-async function pickTheme(remote: Remote, name: string) {
+/** Themes and layouts are in the same section: first the former, under them the latter. */
+async function pickGrid(remote: Remote) {
   await openSettings(remote);
   await remote.press('ArrowRight');
-  await remote.moveTo(name, 'ArrowRight');
-  await remote.press('Enter', 'Backspace');
+  await remote.moveTo('Filas', 'ArrowDown');
+  await remote.moveTo('Grilla', 'ArrowRight');
+  await remote.press('Enter');
 }
 
 test('every screen takes the focus, and gives it back to the card that opened it', async ({
@@ -226,26 +228,41 @@ test('the arrow combo toggles the debug panel', async ({ remote, page }) => {
   await expect(page.locator('.debug')).toHaveCount(0);
 });
 
-test('changes theme on the spot, and for good', async ({ remote, page }) => {
+test('going into a section of Settings lands on its first card', async ({ remote }) => {
   await openSettings(remote);
   await remote.press('ArrowRight');
-  await remote.moveTo('Grilla', 'ArrowRight');
+  await remote.expectFocus('Sofadash');
+  await remote.press('ArrowLeft');
+  await remote.expectFocus('Apariencia y temas');
+});
+
+test('changes theme on the spot, for good, and without touching the layout', async ({
+  remote,
+  page,
+}) => {
+  await openSettings(remote);
+  await remote.press('ArrowRight');
+  await remote.moveTo('Brasa', 'ArrowDown');
+  await remote.moveTo('Contraste', 'ArrowRight');
   await remote.press('Enter');
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(13, 17, 23)');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await remote.expectFocus('Contraste');
+  await remote.press('Backspace');
+  await expect(page.locator('.launcher__strip')).toBeVisible();
+  await expect(page.locator('.clock__date')).toHaveCSS('font-weight', '600');
+  await page.reload();
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+});
+
+test('changes layout without touching the theme', async ({ remote, page }) => {
+  await pickGrid(remote);
   await remote.expectFocus('Grilla');
   await remote.press('Backspace');
   await remote.expectFocus('Ajustes');
   await expect(page.locator('.launcher-grid')).toBeVisible();
-  // Its theme.css applies to its home...
-  await expect(page.locator('.tile').first()).toHaveCSS('text-align', 'center');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(11, 12, 14)');
   await page.reload();
   await expect(page.locator('.launcher-grid')).toBeVisible();
-  await remote.press('ArrowUp', 'ArrowLeft');
-  await remote.moveTo('Todas las apps', 'ArrowDown', 1);
-  await remote.press('Enter');
-  await remote.expectTitle('Todas las apps');
-  // ...and nowhere else.
-  await expect(page.locator('.tile').first()).not.toHaveCSS('text-align', 'center');
 });
 
 test('every card of the grid is within reach and in full view', async ({ remote, page }) => {
@@ -254,7 +271,7 @@ test('every card of the grid is within reach and in full view', async ({ remote,
     (pinned) =>
       localStorage.setItem(
         'sofadash:settings',
-        JSON.stringify({ dock: { pinned, hidden: [] }, theme: { id: 'sofadash.grid' } }),
+        JSON.stringify({ dock: { pinned, hidden: [] }, layout: { id: 'grid' } }),
       ),
     ids,
   );
@@ -284,7 +301,7 @@ test('the accent picked for a theme is remembered', async ({ remote, page }) => 
     page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim(),
     );
-  await remote.press('ArrowRight', 'ArrowDown', 'ArrowRight');
+  await remote.press('ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowRight');
   await remote.press('Enter');
   const chosen = await accent();
   expect(chosen).not.toBe('#F5B95B');
@@ -292,12 +309,51 @@ test('the accent picked for a theme is remembered', async ({ remote, page }) => 
   expect(await accent()).toBe(chosen);
 });
 
-test('the other combo goes back to the default theme', async ({ remote, page }) => {
-  await pickTheme(remote, 'Grilla');
+test('the other combo goes back to the default looks', async ({ remote, page }) => {
+  await pickGrid(remote);
+  await remote.press('Backspace');
   await expect(page.locator('.launcher-grid')).toBeVisible();
   const combo = ['Down', 'Down', 'Up', 'Up', 'Right', 'Left', 'Right', 'Left'];
   await remote.press(...combo.map((arrow) => `Arrow${arrow}`));
   await expect(page.locator('.launcher-grid')).toHaveCount(0);
   await expect(page.locator('.launcher__strip')).toBeVisible();
   await expect(remote.focused()).toHaveCount(1);
+});
+
+test('a TizenBrew module opens and can be pinned like an app', async ({ remote, page }) => {
+  const logs: string[] = [];
+  page.on('console', (message) => logs.push(message.text()));
+  await openSettings(remote);
+  await remote.moveTo('Módulos de TizenBrew', 'ArrowDown');
+  await remote.press('ArrowRight');
+  await remote.expectFocus('TizenTube');
+  await remote.moveTo('Buscar módulos', 'ArrowDown');
+  await remote.press('Enter');
+  await expect(page.locator('.settings__content')).toContainText('Módulo de ejemplo');
+  await remote.press('Backspace');
+  await remote.press('ArrowUp');
+  await remote.moveTo('TizenTube', 'ArrowLeft');
+  await remote.press('Enter');
+  await expect.poll(() => logs.join()).toContain('[mock] launch module @foxreis/tizentube');
+});
+
+test('a color key does what the user picked', async ({ remote, page }) => {
+  const logs: string[] = [];
+  page.on('console', (message) => logs.push(message.text()));
+  await openSettings(remote);
+  await remote.moveTo('Teclas de colores', 'ArrowDown');
+  await remote.press('ArrowRight');
+  await remote.expectFocus('Roja');
+  await remote.press('Enter');
+  await remote.expectTitle('Tecla roja');
+  await remote.moveTo('Abrir la entrada', 'ArrowDown');
+  await remote.press('ArrowDown', 'ArrowDown', 'ArrowDown');
+  await page.waitForTimeout(300);
+  await expect(remote.focused()).toBeInViewport({ ratio: 0.99 });
+  const app = (await remote.focused().innerText()).trim();
+  await remote.press('Enter');
+  await remote.expectTitle('Teclas de colores');
+  await remote.expectFocus(app);
+  await remote.press('Backspace', '1');
+  await expect.poll(() => logs.join()).toContain('[mock] launch mock.app');
 });

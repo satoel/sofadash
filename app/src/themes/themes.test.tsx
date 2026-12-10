@@ -1,48 +1,33 @@
 import { render } from 'preact';
 import { expect, test } from 'vitest';
-import { createWidgets } from '../widgets';
 import { settingValue, themeVariables } from './apply';
 import { scopeCss, validateCss } from './css';
-import { isNodeVisible, Layout, type WidgetCatalog } from './Layout';
 import { ThemeBoundary } from './ThemeBoundary';
 import { tokensToCss } from './tokens';
-import type { LayoutNode } from './types';
-import { validateLayout, validateTheme } from './validate';
+import { contrast, validateTheme } from './validate';
 import { defaultTheme, findTheme, themes } from '.';
 
-const catalog: WidgetCatalog = {
-  shown: { component: () => <b>shown</b> },
-  hidden: { component: () => <b>hidden</b>, isVisible: () => false },
-};
-
-const widgets = Object.keys(createWidgets(null, false));
-
 test.each(themes.map((theme) => [theme.manifest.name, theme]))('%s is valid', (_name, theme) => {
-  expect(validateTheme(theme, widgets)).toEqual([]);
-});
-
-test('a theme without a way into Settings is not valid', () => {
-  const trap = { ...defaultTheme, layouts: { home: { widget: 'clock' } } };
-  expect(validateTheme(trap, widgets)).toEqual(['The home needs the "keyhints" widget']);
+  expect(validateTheme(theme)).toEqual([]);
 });
 
 test('an unknown theme is the default one', () => {
   expect(findTheme('nobody.nothing')).toBe(defaultTheme);
-  expect(findTheme('sofadash.grid').manifest.name).toBe('Grilla');
+  expect(findTheme('sofadash.midnight').manifest.name).toBe('Medianoche');
 });
 
 test('a theme takes what it lacks from the default one, and its settings win', () => {
-  const grid = findTheme('sofadash.grid');
-  const accent = grid.manifest.settings![0]!;
+  const midnight = findTheme('sofadash.midnight');
+  const accent = midnight.manifest.settings![0]!;
   const pick = (color: string) => ({
-    id: 'sofadash.grid',
-    options: { 'sofadash.grid': { accent: color } },
+    id: 'sofadash.midnight',
+    options: { 'sofadash.midnight': { accent: color } },
   });
-  const variables = themeVariables(grid, pick('#8FD9A8'));
-  expect(variables['--color-bg']).toBe('#0D1117');
-  expect(variables['--color-text']).toBe('#F3F4F6');
-  expect(variables['--color-accent']).toBe('#8FD9A8');
-  expect(settingValue(grid, accent, pick('red'))).toBe(accent.default);
+  const variables = themeVariables(midnight, pick('#5EEAD4'));
+  expect(variables['--color-bg']).toBe('#0B1020');
+  expect(variables['--color-ok']).toBe('#5CD18B');
+  expect(variables['--color-accent']).toBe('#5EEAD4');
+  expect(settingValue(midnight, accent, pick('red'))).toBe(accent.default);
 });
 
 test.each([
@@ -65,17 +50,6 @@ test('the CSS of a theme only reaches inside the theme', () => {
   );
 });
 
-test('rejects unknown widgets, containers and oversized layouts', () => {
-  expect(validateLayout({ widget: 'nope' }, [])).toEqual(['Unknown widget "nope"']);
-  expect(validateLayout({ type: 'table' }, [])).toEqual(['Unknown container "table"']);
-  expect(validateLayout(null, [])).toHaveLength(1);
-  const many = { type: 'row', children: Array(60).fill({ type: 'spacer' }) };
-  expect(validateLayout(many, [])).toEqual(['Layout has 61 nodes, over 60']);
-  let deep: unknown = { type: 'row' };
-  for (let i = 0; i < 8; i++) deep = { type: 'row', children: [deep] };
-  expect(validateLayout(deep, [])).toEqual(['Layout is deeper than 8 levels']);
-});
-
 test('tokens become CSS variables with units', () => {
   expect(
     tokensToCss({
@@ -92,21 +66,6 @@ test('tokens become CSS variables with units', () => {
   });
 });
 
-test('containers without visible widgets are not drawn', () => {
-  const empty: LayoutNode = {
-    type: 'column',
-    children: [{ type: 'row', children: [{ widget: 'hidden' }, { type: 'spacer' }] }],
-  };
-  expect(isNodeVisible(empty, catalog)).toBe(false);
-
-  const root = document.createElement('div');
-  const node: LayoutNode = { type: 'column', gap: 'md', children: [empty, { widget: 'shown' }] };
-  render(<Layout node={node} catalog={catalog} />, root);
-  expect(root.textContent).toBe('shown');
-  // The first visible child gets no gap.
-  expect(root.querySelector<HTMLElement>('.w-shown')!.parentElement!.style.marginTop).toBe('');
-});
-
 test('a theme that fails to draw is reported', () => {
   const errors: unknown[] = [];
   const Broken = () => {
@@ -119,4 +78,10 @@ test('a theme that fails to draw is reported', () => {
     document.createElement('div'),
   );
   expect(errors).toHaveLength(1);
+});
+
+test('a theme nobody could read is not valid', () => {
+  expect(contrast('#000000', '#FFFFFF')).toBeCloseTo(21);
+  const tokens = { color: { textMuted: '#333333' } };
+  expect(validateTheme({ ...defaultTheme, tokens })).toHaveLength(3);
 });

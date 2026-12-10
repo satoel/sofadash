@@ -1,0 +1,19 @@
+{
+  "id": "sofadash.midnight",
+  "name": "Medianoche",
+  "version": "1.0.0",
+  "author": "satoel",
+  "description": "Azul profundo con acento celeste",
+  "sofadashApi": "^1.0",
+  "tokens": "tokens.json",
+  "settings": [
+    {
+      "id": "accent",
+      "label": "Acento",
+      "type": "color",
+      "default": "#7CC4FF",
+      "options": ["#7CC4FF", "#A5B4FC", "#5EEAD4", "#F5B95B"],
+      "token": "color.accent"
+    }
+  ]
+}

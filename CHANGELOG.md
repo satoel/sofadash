@@ -2,6 +2,14 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.3.5 · 2026-12-10
+
+- Cinco temas nuevos: Medianoche, Bosque, Brasa, Ciruela y Contraste.
+- El tema y el layout del Inicio se eligen por separado: cualquier tema va con Filas o con Grilla.
+- Módulos de TizenBrew: aparecen como una app más. Ajustes › Módulos de TizenBrew busca los instalados.
+- Teclas de colores a elección, en Ajustes › Teclas de colores.
+- Al entrar a una sección de Ajustes, el foco va a su primera opción.
+
 ## 0.3.4 · 2026-12-10
 
 - Ajustes › Apariencia y temas: cambia de tema en el momento y elige el color de acento.

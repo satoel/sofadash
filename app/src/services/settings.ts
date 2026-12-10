@@ -1,5 +1,7 @@
+import { defaultLayout } from '../layouts';
 import { defaultTheme } from '../themes';
 import type { Dock } from './dock';
+import { type ColorKey, DEFAULT_SHORTCUTS, type Shortcut } from './shortcuts';
 import { readJson, writeJson } from './storage';
 import { createStore, type Store } from './store';
 import type { City } from './weather-api';
@@ -34,6 +36,9 @@ export interface Settings {
     city: City | null;
   };
   theme: ThemeChoices;
+  layout: { id: string };
+  /** What each color key does on the home. */
+  keys: Record<ColorKey, Shortcut>;
 }
 
 type Section = Exclude<keyof Settings, 'configVersion'>;
@@ -52,6 +57,8 @@ export const DEFAULT_SETTINGS: Settings = {
   clock: { format: '24h' },
   weather: { enabled: true, unit: 'celsius', city: null },
   theme: { id: defaultTheme.manifest.id, options: {} },
+  layout: { id: defaultLayout.id },
+  keys: DEFAULT_SHORTCUTS,
 };
 
 export interface SettingsService extends Pick<Store<Settings>, 'get' | 'subscribe' | 'set'> {
@@ -70,6 +77,15 @@ function readHdmi(stored: StoredSettings['hdmi'] = {}): Settings['hdmi'] {
   return { ...DEFAULT_SETTINGS.hdmi, sound, ...rest };
 }
 
+/** In 0.3.4 the grid was a theme, with the colors that are now Midnight's. */
+function readLooks({ theme, layout }: StoredSettings): Pick<Settings, 'theme' | 'layout'> {
+  const wasGrid = theme !== undefined && theme.id === 'sofadash.grid';
+  return {
+    theme: { ...DEFAULT_SETTINGS.theme, ...theme, ...(wasGrid && { id: 'sofadash.midnight' }) },
+    layout: { ...DEFAULT_SETTINGS.layout, ...(wasGrid && { id: 'grid' }), ...layout },
+  };
+}
+
 export function createSettings(): SettingsService {
   const stored = readJson<StoredSettings | null>('settings', null) || {};
   const store = createStore<Settings>({
@@ -78,7 +94,8 @@ export function createSettings(): SettingsService {
     dock: { ...DEFAULT_SETTINGS.dock, ...stored.dock },
     clock: { ...DEFAULT_SETTINGS.clock, ...stored.clock },
     weather: { ...DEFAULT_SETTINGS.weather, ...stored.weather },
-    theme: { ...DEFAULT_SETTINGS.theme, ...stored.theme },
+    ...readLooks(stored),
+    keys: { ...DEFAULT_SETTINGS.keys, ...stored.keys },
   });
   store.subscribe(() => writeJson('settings', store.get()));
   return {
@@ -88,4 +105,9 @@ export function createSettings(): SettingsService {
       store.set({ ...settings, [section]: { ...settings[section], ...change } });
     },
   };
+}
+
+export function resetLooks(settings: SettingsService): void {
+  settings.update('theme', { id: DEFAULT_SETTINGS.theme.id });
+  settings.update('layout', DEFAULT_SETTINGS.layout);
 }

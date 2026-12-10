@@ -1,20 +1,19 @@
 {
-  "id": "sofadash.grid",
-  "name": "Grilla",
+  "id": "sofadash.contrast",
+  "name": "Contraste",
   "version": "1.0.0",
   "author": "satoel",
-  "description": "Tarjetas grandes en grilla",
+  "description": "Negro pleno, letra más gruesa y foco bien marcado",
   "sofadashApi": "^1.0",
   "tokens": "tokens.json",
-  "layouts": { "home": "layouts/home.json" },
   "styles": ["theme.css"],
   "settings": [
     {
       "id": "accent",
       "label": "Acento",
       "type": "color",
-      "default": "#7CC4FF",
-      "options": ["#7CC4FF", "#F5B95B", "#8FD9A8", "#F28CB1"],
+      "default": "#FFD60A",
+      "options": ["#FFD60A", "#5CE1E6", "#FFFFFF", "#8CFF8C"],
       "token": "color.accent"
     }
   ]

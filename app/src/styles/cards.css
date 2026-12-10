@@ -66,8 +66,8 @@
   transition: none;
 }
 .source__video {
-  width: var(--hdmi-live-tile-width);
-  height: var(--hdmi-live-tile-height);
+  width: var(--live-width, 416px);
+  height: var(--live-height, 234px);
   background: #000;
 }
 .source__strip {

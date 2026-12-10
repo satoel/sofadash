@@ -1,4 +1,6 @@
-export type SettingsSection = 'appearance' | 'hdmi' | 'clock' | 'system';
+import type { ColorKey } from './services/shortcuts';
+
+export type SettingsSection = 'appearance' | 'hdmi' | 'modules' | 'clock' | 'keys' | 'system';
 
 /** Where an app's menu was opened from. */
 export type AppMenuOrigin = 'home' | 'apps';
@@ -12,6 +14,7 @@ export type Route =
   | { name: 'settings'; section: SettingsSection }
   | { name: 'overlay'; sourceId: string }
   | { name: 'city' }
+  | { name: 'color-key'; color: ColorKey }
   | { name: 'app-menu'; appId: string; from: AppMenuOrigin }
   | { name: 'source-menu'; sourceId: string; from: SourceMenuOrigin }
   | { name: 'source-name'; sourceId: string; from: SourceMenuOrigin };
@@ -25,6 +28,8 @@ export function parentOf(route: Route): Route | null {
       return null;
     case 'city':
       return { name: 'settings', section: 'clock' };
+    case 'color-key':
+      return { name: 'settings', section: 'keys' };
     case 'app-menu':
       return { name: route.from };
     case 'source-menu':

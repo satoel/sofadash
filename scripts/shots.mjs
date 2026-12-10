@@ -15,14 +15,24 @@ const SHOTS = [
   { name: 'apps', url: page, keys: ['3'] },
   { name: 'settings-themes', url: page, keys: ['4'] },
   { name: 'settings-hdmi', url: page, keys: ['4', 'ArrowDown'] },
-  { name: 'settings-clock', url: page, keys: ['4', 'ArrowDown', 'ArrowDown'] },
-  { name: 'grid', url: `${page}?no-house`, theme: 'sofadash.grid' },
-  { name: 'grid-no-signal', url: `${page}?no-house&no-signal`, theme: 'sofadash.grid' },
-  { name: 'grid-with-house', url: page, theme: 'sofadash.grid' },
+  { name: 'settings-clock', url: page, keys: ['4', 'ArrowDown', 'ArrowDown', 'ArrowDown'] },
+  { name: 'grid', url: `${page}?no-house`, layout: 'grid' },
+  { name: 'grid-no-signal', url: `${page}?no-house&no-signal`, layout: 'grid' },
+  { name: 'settings-modules', url: page, keys: ['4', 'ArrowDown', 'ArrowDown'] },
+  {
+    name: 'color-key',
+    url: page,
+    keys: ['4', ...Array(4).fill('ArrowDown'), 'ArrowRight', 'Enter'],
+  },
+  ...['midnight', 'forest', 'ember', 'plum', 'contrast'].map((name) => ({
+    name: `theme-${name}`,
+    url: `${page}?no-house`,
+    theme: `sofadash.${name}`,
+  })),
 ];
 
 /** Runs in the page: the theme, and fresh saved weather so that no shot depends on the internet. */
-function seed(themeId) {
+function seed({ theme, layout }) {
   const city = {
     name: 'Madrid',
     region: 'Madrid, España',
@@ -32,7 +42,7 @@ function seed(themeId) {
   const weather = { celsius: 24, minCelsius: 18, maxCelsius: 29, code: 0 };
   localStorage.setItem(
     'sofadash:settings',
-    JSON.stringify({ weather: { city }, theme: { id: themeId } }),
+    JSON.stringify({ weather: { city }, theme: { id: theme }, layout: { id: layout } }),
   );
   localStorage.setItem('sofadash:sources-seen', JSON.stringify(['HDMI2']));
   localStorage.setItem(
@@ -43,9 +53,9 @@ function seed(themeId) {
 
 const browser = await chromium.launch();
 await Promise.all(
-  SHOTS.map(async ({ name, url, keys = [], theme }) => {
+  SHOTS.map(async ({ name, url, keys = [], theme, layout }) => {
     const tab = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-    await tab.addInitScript(seed, theme);
+    await tab.addInitScript(seed, { theme, layout });
     await tab.goto(url);
     await tab.waitForTimeout(SETTLE_MS);
     for (const key of keys) {

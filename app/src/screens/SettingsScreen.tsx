@@ -3,30 +3,38 @@ import { Card } from '../components/Card';
 import { FocusGroup } from '../navigation/FocusGroup';
 import { Screen } from '../navigation/Screen';
 import type { SettingsSection } from '../routes';
+import { TIZENBREW_ID } from '../services/modules';
+import { useStore } from '../services/store';
 import { ScreenHeader } from './ScreenHeader';
 import { AppearanceSection } from './settings/AppearanceSection';
 import { ClockSection } from './settings/ClockSection';
 import { HdmiSection } from './settings/HdmiSection';
+import { KeysSection } from './settings/KeysSection';
+import { ModulesSection } from './settings/ModulesSection';
 import { SystemSection } from './settings/SystemSection';
 
 const SECTIONS = {
   appearance: { title: 'Apariencia y temas', component: AppearanceSection },
   hdmi: { title: 'Entradas HDMI', component: HdmiSection },
+  modules: { title: 'Módulos de TizenBrew', component: ModulesSection },
   clock: { title: 'Reloj y clima', component: ClockSection },
+  keys: { title: 'Teclas de colores', component: KeysSection },
   system: { title: 'Sistema', component: SystemSection },
 };
 
-const IDS: SettingsSection[] = ['appearance', 'hdmi', 'clock', 'system'];
+const IDS: SettingsSection[] = ['appearance', 'hdmi', 'modules', 'clock', 'keys', 'system'];
 
 export function SettingsScreen({ section }: { section: SettingsSection }) {
-  const { goTo } = useApp();
+  const { apps, goTo } = useApp();
+  const hasTizenBrew = useStore(apps.store).some(({ id }) => id === TIZENBREW_ID);
+  const shown = IDS.filter((id) => id !== 'modules' || hasTizenBrew);
   const { title, component: Section } = SECTIONS[section];
   return (
     <Screen name="settings">
       <ScreenHeader path="Inicio / Ajustes" title={title} />
       <div class="settings">
         <FocusGroup focusKey="settings:menu" className="settings__menu">
-          {IDS.map((id) => (
+          {shown.map((id) => (
             <Card
               key={id}
               id={`section:${id}`}
@@ -37,9 +45,9 @@ export function SettingsScreen({ section }: { section: SettingsSection }) {
             </Card>
           ))}
         </FocusGroup>
-        <div class="settings__content" key={section}>
+        <FocusGroup focusKey="settings:content" className="settings__content" key={section}>
           <Section />
-        </div>
+        </FocusGroup>
       </div>
     </Screen>
   );

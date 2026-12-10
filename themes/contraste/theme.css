@@ -1,0 +1,8 @@
+.label,
+.clock__greeting,
+.clock__date,
+.tile__state,
+.weather__summary,
+.weather__range {
+  font-weight: 600;
+}

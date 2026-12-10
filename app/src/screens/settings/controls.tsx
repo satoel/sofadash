@@ -6,12 +6,14 @@ interface ControlProps {
   title: string;
   text?: string;
   onPress: () => void;
+  onFocus?: (node: HTMLElement) => void;
 }
 
 /** One of several exclusive options. */
-export function Choice({ id, title, text, on, onPress }: ControlProps & { on: boolean }) {
+export function Choice(props: ControlProps & { on: boolean }) {
+  const { id, title, text, on, onPress, onFocus } = props;
   return (
-    <Card id={id} className={`choice${on ? ' is-on' : ''}`} onPress={onPress}>
+    <Card id={id} className={`choice${on ? ' is-on' : ''}`} onPress={onPress} onFocus={onFocus}>
       <div class="choice__title">
         <b>{title}</b>
         <Icon name={on ? 'check' : 'circle'} size={32} />

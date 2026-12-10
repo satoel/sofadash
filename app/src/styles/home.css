@@ -8,6 +8,9 @@
   font: var(--font-clock) var(--font-family);
   letter-spacing: -4px;
 }
+.v-compact .clock__time {
+  font-size: 88px;
+}
 .clock__date {
   margin-top: 14px;
   font-size: 26px;

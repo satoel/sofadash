@@ -3,10 +3,11 @@ import { AppTile } from '../components/AppTile';
 import { SourceTile } from '../components/SourceTile';
 import { useReveal } from '../navigation/useReveal';
 import { useStore } from '../services/store';
-import type { WidgetProps } from '../themes/Layout';
+import type { WidgetProps } from '../layouts/Layout';
 import { AllAppsTile, useLauncher } from './launcher';
 
 const DEFAULT_ROWS = 3;
+const DEFAULT_LIVE_WIDTH = 416;
 const ROW_HEIGHT = 196;
 const GAP = 24;
 
@@ -17,12 +18,17 @@ export function LauncherGrid({ props }: WidgetProps) {
   const { inputs, pinned, hasAllApps } = useLauncher(props);
   const { viewport, reveal, style } = useReveal('y', GAP);
   const rows = typeof props.rows === 'number' ? props.rows : DEFAULT_ROWS;
+  const liveWidth = typeof props.liveWidth === 'number' ? props.liveWidth : DEFAULT_LIVE_WIDTH;
+  const liveSize = {
+    '--live-width': `${liveWidth}px`,
+    '--live-height': `${(liveWidth * 9) / 16}px`,
+  };
   const isLive = inputs.some(({ id }) => id === liveId);
   // Whole rows, plus room above and below for the focused card's scale.
   const height = rows * ROW_HEIGHT + (rows + 1) * GAP;
 
   return (
-    <section class="launcher launcher-grid">
+    <section class="launcher launcher-grid" style={liveSize}>
       {inputs.length > 0 && (
         <div class={`launcher-grid__inputs${isLive ? ' is-live' : ''}`}>
           {inputs.map((source) => (

@@ -1,0 +1,19 @@
+{
+  "id": "sofadash.forest",
+  "name": "Bosque",
+  "version": "1.0.0",
+  "author": "satoel",
+  "description": "Verde oscuro y bordes muy redondeados",
+  "sofadashApi": "^1.0",
+  "tokens": "tokens.json",
+  "settings": [
+    {
+      "id": "accent",
+      "label": "Acento",
+      "type": "color",
+      "default": "#B7D36B",
+      "options": ["#B7D36B", "#8FD9A8", "#F5B95B", "#E8D5A8"],
+      "token": "color.accent"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-import { Layout, type WidgetCatalog } from '../../themes/Layout';
-import type { Theme } from '../../themes';
+import { Layout, type WidgetCatalog } from '../../layouts/Layout';
+import type { HomeLayout } from '../../layouts';
 
 function Block({ width, height, soft }: { width?: number; height: number; soft?: boolean }) {
   const style = { height: `${height}px`, width: width ? `${width}px` : undefined };
@@ -39,13 +39,12 @@ const BLOCKS: WidgetCatalog = {
   keyhints: { component: () => <Block height={50} soft /> },
 };
 
-/** A theme's home in miniature, drawn from its own layout. */
-export function ThemePreview({ theme }: { theme: Theme }) {
-  const { bg } = theme.tokens.color as Record<string, string>;
+/** A home in miniature, drawn from its own layout. */
+export function LayoutPreview({ layout }: { layout: HomeLayout }) {
   return (
-    <div class="theme-card__preview" style={{ background: bg }}>
-      <div class="theme-card__home">
-        <Layout node={theme.layouts.home} catalog={BLOCKS} fill />
+    <div class="layout-card__preview">
+      <div class="layout-card__home">
+        <Layout node={layout.home} catalog={BLOCKS} fill />
       </div>
     </div>
   );

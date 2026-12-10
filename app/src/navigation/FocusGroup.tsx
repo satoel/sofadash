@@ -2,8 +2,8 @@ import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-naviga
 import type { ComponentChildren } from 'preact';
 
 /**
- * A region that goes back to its last focused card whenever the focus enters it. For menus: plain
- * screen content should hang straight from its Screen.
+ * A region that takes the focus on its first card and, from then on, on the last one that had it.
+ * For a menu and the content next to it. It must never be empty.
  */
 export function FocusGroup({
   focusKey,

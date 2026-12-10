@@ -115,8 +115,8 @@ La versión 0.3 se reparte en entregas chicas:
 | 0.3.1 | Limpieza del código, tests de punta a punta y uso sin teclas de colores (RF-34) | Hecha, probada en la tele |
 | 0.3.2 | Vista previa en todas las pantallas (RF-35), sonido a elección (RF-05), íconos del clima (RF-36) | Hecha, a probar en la tele |
 | 0.3.3 | Imagen flotante configurable (RF-35) | Hecha, a probar en la tele |
-| 0.3.4 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Hecha, a probar en la tele |
-| 0.3.5 | Módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Pendiente |
+| 0.3.4 | Selector de temas en Ajustes, `theme.css` (RF-09) y layout Grilla | Hecha, a probar en la tele |
+| 0.3.5 | Cinco temas, layout aparte del tema (ADR-011), módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Hecha, a probar en la tele |
 
 Para la fase 2: con la imagen en su propia fila, el bloque Casa ya no entra encima (los datos de ejemplo de `npm run dev` se pasan del alto). Va en el espacio libre a la derecha de la imagen.
 

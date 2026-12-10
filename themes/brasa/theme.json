@@ -1,0 +1,19 @@
+{
+  "id": "sofadash.ember",
+  "name": "Brasa",
+  "version": "1.0.0",
+  "author": "satoel",
+  "description": "Marrón cálido con acento naranja",
+  "sofadashApi": "^1.0",
+  "tokens": "tokens.json",
+  "settings": [
+    {
+      "id": "accent",
+      "label": "Acento",
+      "type": "color",
+      "default": "#FF8A5B",
+      "options": ["#FF8A5B", "#F5B95B", "#FF9E9E", "#E8C9A0"],
+      "token": "color.accent"
+    }
+  ]
+}

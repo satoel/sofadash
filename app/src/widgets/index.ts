@@ -1,5 +1,5 @@
 import type { House } from '../services/house';
-import type { WidgetCatalog } from '../themes/Layout';
+import type { WidgetCatalog } from '../layouts/Layout';
 import { Clock } from './Clock';
 import { HouseStatus, HouseSummary, Scenes } from './house';
 import { KeyHints } from './KeyHints';

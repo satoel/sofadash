@@ -1,4 +1,5 @@
 import { documentVisibility, FULL_SCREEN, setPageTransparent, sortSources } from './shared';
+import { listTizenBrewModules } from './tizenbrew';
 import type { TizenApi, TizenVideoSource } from './tizen-api';
 import type { PlatformAdapter, Rect, VideoSource } from './types';
 
@@ -64,6 +65,21 @@ export function createTizenPlatform(tizen: TizenApi): PlatformAdapter {
       },
       launch: (appId) =>
         call((ok, fail) => need(tizen.application, 'application').launch(appId, ok, fail)),
+      listModules: listTizenBrewModules,
+      launchModule: ({ type, name }, tizenBrewId) =>
+        call((ok, fail) => {
+          const Data = need(tizen.ApplicationControlData, 'ApplicationControlData');
+          const Control = need(tizen.ApplicationControl, 'ApplicationControl');
+          const module = JSON.stringify({ moduleName: name, moduleType: type, args: '' });
+          const control = new Control(
+            'http://tizen.org/appcontrol/operation/view',
+            null,
+            null,
+            null,
+            [new Data('module', [module])],
+          );
+          need(tizen.application, 'application').launchAppControl(control, tizenBrewId, ok, fail);
+        }),
     },
 
     video: {

@@ -1,7 +1,7 @@
 import { AppTile } from '../components/AppTile';
 import { SourceTile } from '../components/SourceTile';
 import { useReveal } from '../navigation/useReveal';
-import type { WidgetProps } from '../themes/Layout';
+import type { WidgetProps } from '../layouts/Layout';
 import { AllAppsTile, useLauncher } from './launcher';
 
 export function LauncherRow({ props }: WidgetProps) {

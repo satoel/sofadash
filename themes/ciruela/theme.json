@@ -1,0 +1,19 @@
+{
+  "id": "sofadash.plum",
+  "name": "Ciruela",
+  "version": "1.0.0",
+  "author": "satoel",
+  "description": "Violeta con acento rosa",
+  "sofadashApi": "^1.0",
+  "tokens": "tokens.json",
+  "settings": [
+    {
+      "id": "accent",
+      "label": "Acento",
+      "type": "color",
+      "default": "#F28CB1",
+      "options": ["#F28CB1", "#C4A7FF", "#F5B95B", "#7CC4FF"],
+      "token": "color.accent"
+    }
+  ]
+}

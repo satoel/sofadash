@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { useStore } from '../services/store';
-import type { WidgetProps } from '../themes/Layout';
+import type { WidgetProps } from '../layouts/Layout';
 import { clockText } from './clock-text';
 
 const minuteOf = (date: Date) => Math.floor(date.getTime() / 60000);

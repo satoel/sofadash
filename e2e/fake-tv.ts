@@ -33,9 +33,25 @@ export async function installFakeTv(page: Page): Promise<void> {
 
     Object.assign(window, {
       tizen: {
+        ApplicationControl: class {
+          data: unknown;
+          constructor(...args: unknown[]) {
+            this.data = args[4];
+          }
+        },
+        ApplicationControlData: class {
+          constructor(
+            readonly key: string,
+            readonly value: string[],
+          ) {}
+        },
         application: {
           getAppsInfo: (ok: (apps: object[]) => void) =>
-            ok([{ id: 'MoonLightS.MoonlightWasm', name: 'Moonlight', show: true }]),
+            ok([
+              { id: 'MoonLightS.MoonlightWasm', name: 'Moonlight', show: true },
+              { id: 'xvvl3S1bvH.TizenBrewStandalone', name: 'TizenBrew', show: true },
+            ]),
+          launchAppControl: record('launchAppControl'),
           launch: record('launch'),
           getCurrentApplication: () => ({ exit: record('exit') }),
         },

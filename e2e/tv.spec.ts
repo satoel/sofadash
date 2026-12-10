@@ -177,11 +177,23 @@ test('the next start draws the saved apps and inputs before asking the TV', asyn
 
 test('the grid shows the picture at its own size', async ({ remote, page }) => {
   await page.evaluate(() =>
-    localStorage.setItem('sofadash:settings', JSON.stringify({ theme: { id: 'sofadash.grid' } })),
+    localStorage.setItem('sofadash:settings', JSON.stringify({ layout: { id: 'grid' } })),
   );
   await page.reload();
   await expect(page.locator('.launcher-grid .source')).toContainText('En vivo');
   await expect.poll(async () => (await calls(page)).join()).toContain('"624px","351px"');
   await remote.moveTo('HDMI 2', 'ArrowLeft');
   await expect.poll(() => isMuted(page)).toBe(false);
+});
+
+test('a module opens through TizenBrew, with the sound back on', async ({ remote, page }) => {
+  await remote.moveTo('TizenTube', 'ArrowLeft');
+  await remote.press('Enter');
+  const request = JSON.stringify({ moduleName: '@foxreis/tizentube', moduleType: 'npm', args: '' });
+  await expect
+    .poll(async () => (await calls(page)).join())
+    .toContain(
+      `launchAppControl ${JSON.stringify({ data: [{ key: 'module', value: [request] }] })}`,
+    );
+  expect(await isMuted(page)).toBe(false);
 });

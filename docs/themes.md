@@ -1,11 +1,11 @@
 # Sistema de temas
 
-Un tema cambia el aspecto **y el layout** de Sofadash. Los hace el usuario o la comunidad, se instalan desde GitHub, una URL o un QR, y se cambian en vivo desde Ajustes › Apariencia y temas. El tema por defecto, **Sofadash**, es el primer tema construido con este mismo sistema: ninguna pantalla tiene su layout escrito a mano en el código.
+Un **tema** es el aspecto de Sofadash: colores, tipografía, bordes y foco. Un **layout** es dónde va cada cosa en el Inicio. Se eligen por separado (ADR-011). Los temas vienen incluidos o los hace la comunidad, se instalan desde GitHub, una URL o un QR, y se cambian en vivo desde Ajustes › Apariencia y temas. El tema por defecto, **Sofadash**, es el primer tema construido con este mismo sistema: ninguna pantalla tiene su layout escrito a mano en el código.
 
 ## Principios
 
-- **Un tema son datos, no código.** JSON + CSS + imágenes y fuentes. Nunca se ejecuta JavaScript de un tema: Sofadash guarda el token de Home Assistant, y un tema con JS podría leerlo y mandarlo afuera.
-- **El layout es declarativo.** El tema arma cada pantalla combinando widgets del catálogo de Sofadash. Sofadash dibuja, maneja el foco y habla con la tele y con Home Assistant.
+- **Un tema son datos, no código.** JSON + CSS. Nunca se ejecuta JavaScript de un tema: Sofadash guarda el token de Home Assistant, y un tema con JS podría leerlo y mandarlo afuera.
+- **El layout es declarativo.** Un layout arma la pantalla combinando widgets del catálogo de Sofadash. Sofadash dibuja, maneja el foco y habla con la tele y con Home Assistant.
 - **El foco funciona con cualquier layout.** La navegación espacial calcula a dónde ir según la geometría real de los elementos enfocables, no según el orden en el layout.
 - **Seguro para la tele.** Un tema roto o pesado no puede dejar a nadie sin launcher: hay validación al instalar, límites de tamaño y vuelta automática al tema Sofadash si falla.
 
@@ -15,10 +15,6 @@ Un tema cambia el aspecto **y el layout** de Sofadash. Los hace el usuario o la 
 mi-tema/
   theme.json          manifiesto (obligatorio)
   tokens.json         colores, tipografía, espacios, radios, foco y movimiento
-  layouts/
-    home.json         Inicio (obligatorio)
-    house.json        Casa (opcional: si falta, se usa el de Sofadash)
-    ambient.json      Modo ambiente (opcional)
   theme.css           ajustes finos de estilo (opcional)
   assets/             imágenes y fuentes (opcional)
   preview.png         captura para el selector, 640×360
@@ -32,15 +28,13 @@ mi-tema/
   "name": "Cine",
   "version": "0.3.0",
   "author": "satoel",
-  "description": "Póster grande de lo último que viste y un dock abajo",
+  "description": "Negro de sala de cine con acento dorado",
   "sofadashApi": "^1.0",
   "tokens": "tokens.json",
-  "layouts": { "home": "layouts/home.json", "house": "layouts/house.json" },
   "styles": ["theme.css"],
   "preview": "preview.png",
   "settings": [
-    { "id": "accent", "label": "Acento", "type": "color", "default": "#F5B95B", "options": ["#F5B95B", "#7CC4FF", "#8FD9A8", "#F28CB1"], "token": "color.accent" },
-    { "id": "density", "label": "Densidad", "type": "enum", "default": "comoda", "options": ["comoda", "compacta"] }
+    { "id": "accent", "label": "Acento", "type": "color", "default": "#F5B95B", "options": ["#F5B95B", "#7CC4FF", "#8FD9A8", "#F28CB1"], "token": "color.accent" }
   ]
 }
 ```
@@ -64,9 +58,11 @@ Mismos nombres que `design/tokens.json`. Sofadash los convierte en variables CSS
 }
 ```
 
-### Layouts declarativos
+Contraste: `text`, `textSoft`, `textMuted` y cada color de acento tienen que dar 4,5:1 o más sobre `bg`, `surface` y `surfaceFocus`. El validador lo mide. `radius.tile` de 32 px o menos: con más, la esquina de la tarjeta corta la imagen en vivo.
 
-Un layout es un árbol de contenedores y widgets:
+## Layouts
+
+Están en `layouts/`, con `id`, `name` y `home`. Hoy hay dos: **Filas** y **Grilla**. El `home` es un árbol de contenedores y widgets:
 
 ```json
 {
@@ -103,17 +99,17 @@ Límites: profundidad máxima 8, hasta 60 nodos por layout. El Inicio tiene que 
 | `house.rooms` | Ambientes y sus entidades (pantalla Casa) | `rail-grid`, `tabs` |
 | `scenes` | Escenas y scripts de Home Assistant | `pills`, `cards` |
 | `launcher.row` | Las entradas HDMI en una fila y, debajo, las apps fijadas y "Todas las apps" | `tiles`, `icons` |
-| `launcher.grid` | Las entradas a la izquierda y las apps en grilla, con desplazamiento vertical. `rows`: filas a la vista (3) | `tiles` (`posters`, pendiente) |
+| `launcher.grid` | Las entradas a la izquierda y las apps en grilla, con desplazamiento vertical. `rows`: filas a la vista (3); `liveWidth`: ancho de la imagen en vivo | `tiles` (`posters`, pendiente) |
 | `hdmi.live` | Una entrada en vivo, suelta (para layouts que la quieren grande) | `tile`, `hero` |
-| `tizenbrew.modules` | Módulos de TizenBrew | `tiles`, `list` |
+| `tizenbrew.modules` | Módulos de TizenBrew. Pendiente: hoy se muestran como apps en `launcher.*` | `tiles`, `list` |
 | `nowplaying` | Lo que suena (Spotify u otro `media_player`) | `bar`, `card` |
 | `cameras` | Una o varias cámaras | `single`, `grid` |
 | `keyhints` | Ayuda de uso y acceso a Ajustes | `bar` |
 
 Reglas de los widgets:
 
-- Cada widget declara de qué función depende (`requires`). Si esa función está apagada (por ejemplo, Home Assistant o una de sus funciones, ver `docs/home-assistant.md`), el widget no se dibuja, y un contenedor que queda vacío tampoco. Ningún tema puede dejar huecos.
-- Cada widget define sus elementos enfocables y su acción con OK. El tema no puede cambiar comportamientos, solo cuáles widgets hay, dónde y cómo se ven.
+- Cada widget declara de qué función depende (`requires`). Si esa función está apagada (por ejemplo, Home Assistant o una de sus funciones, ver `docs/home-assistant.md`), el widget no se dibuja, y un contenedor que queda vacío tampoco. Ningún layout puede dejar huecos.
+- Cada widget define sus elementos enfocables y su acción con OK. Ni el tema ni el layout pueden cambiar comportamientos.
 - Las tarjetas HDMI dentro de `launcher.*` o `hdmi.live` siguen las reglas de `docs/hdmi.md`: la imagen en vivo es un rectángulo sin escala ni esquinas redondeadas.
 - Clases CSS estables para que `theme.css` pueda ajustar: `.w-<widget>`, `.v-<variante>`, `.is-focused`, `.is-on` (algo encendido), `.is-live`, y las de las tarjetas: `.tile`, `.tile__icon`, `.tile__name`, `.source`.
 - Los avisos no son un widget del layout: son una capa propia de Sofadash. El tema solo les da estilo con los tokens `notification.*` (fondo, borde, radio, sombra). Tamaño, posición, transparencia y duración los elige el usuario en Ajustes › Avisos.
@@ -128,16 +124,24 @@ Reglas de los widgets:
 ## Instalar, actualizar y cambiar
 
 - **Fuentes:** GitHub (`usuario/repo@tag`, servido por jsDelivr), una URL a un `.zip`, o un QR que abre la página de vinculación en el celular para pegar la URL.
-- **Validación al instalar:** esquema de `theme.json`, `sofadashApi` compatible, layouts dentro de los límites, widgets existentes, CSS permitido, tamaño total de 2 MB o menos.
+- **Validación al instalar:** esquema de `theme.json`, `sofadashApi` compatible, contraste, CSS permitido, tamaño total de 2 MB o menos.
 - **Guardado:** el tema queda guardado en la tele. Abre sin internet y no se vuelve a bajar en cada arranque.
-- **Cambio en vivo:** cambiar de tema no reinicia la app. Se reemplazan tokens, CSS y layouts, y el foco vuelve al primer elemento del Inicio.
-- **Seguro:** si un tema tira error al dibujar, Sofadash vuelve al tema Sofadash y avisa. La secuencia ↓ ↓ ↑ ↑ → ← → ← vuelve al tema Sofadash en cualquier momento. Reemplaza a mantener Back 5 segundos: en el Inicio, Back cierra Sofadash apenas se aprieta.
+- **Cambio en vivo:** cambiar de tema no reinicia la app. Se reemplazan los tokens y el CSS.
+- **Seguro:** si un tema tira error al dibujar, Sofadash vuelve al tema Sofadash y avisa. La secuencia ↓ ↓ ↑ ↑ → ← → ← vuelve al tema Sofadash y al layout Filas en cualquier momento. Reemplaza a mantener Back 5 segundos: en el Inicio, Back cierra Sofadash apenas se aprieta.
 - **Actualizaciones:** Ajustes muestra si hay versión nueva de un tema instalado desde GitHub. No se actualiza solo.
 
 ## Temas incluidos
 
-1. **Sofadash** (`sofadash.default`): el diseño de `design/screens/`. Filas: reloj y clima, Casa, escenas, "Entradas y apps".
-2. **Grilla** (`sofadash.grid`): grilla de tarjetas grandes. Existe para demostrar que el sistema cambia el layout de verdad.
+Todos siguen el sistema visual (`design/screens/05-sistema-visual.png`): fondo oscuro, un solo acento y un foco que se ve desde el sillón.
+
+| Tema | Carpeta | Aspecto |
+|---|---|---|
+| Sofadash (`sofadash.default`) | `themes/sofadash` | Gris oscuro, acento ámbar. El del diseño |
+| Medianoche (`sofadash.midnight`) | `themes/medianoche` | Azul profundo, acento celeste |
+| Bosque (`sofadash.forest`) | `themes/bosque` | Verde oscuro, acento lima, bordes muy redondeados |
+| Brasa (`sofadash.ember`) | `themes/brasa` | Marrón cálido, acento naranja, bordes más rectos |
+| Ciruela (`sofadash.plum`) | `themes/ciruela` | Violeta, acento rosa |
+| Contraste (`sofadash.contrast`) | `themes/contraste` | Negro pleno, letra más gruesa, foco más marcado |
 
 Las tarjetas "Cine" y "Ambient" del diseño de Ajustes son ejemplos de temas de la comunidad. No se construyen en la fase 1.
 

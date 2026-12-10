@@ -1,54 +1,46 @@
 import { validateCss } from './css';
 import type { Theme } from './types';
+import { defaultTheme } from '.';
 
-const MAX_DEPTH = 8;
-const MAX_NODES = 60;
-const CONTAINERS = ['column', 'row', 'grid', 'stack', 'spacer'];
+/** RNF-08: readable from 3 m away. */
+const MIN_CONTRAST = 4.5;
+const TEXTS = ['text', 'textSoft', 'textMuted', 'accent'];
+const BACKGROUNDS = ['bg', 'surface', 'surfaceFocus'];
 
-/** Why a layout cannot be used, or an empty list if it can (docs/themes.md). */
-export function validateLayout(layout: unknown, widgets: ReadonlyArray<string>): string[] {
-  const problems: string[] = [];
-  let nodes = 0;
-
-  function visit(node: unknown, depth: number): void {
-    nodes++;
-    if (depth > MAX_DEPTH) {
-      problems.push(`Layout is deeper than ${MAX_DEPTH} levels`);
-      return;
-    }
-    if (typeof node !== 'object' || node === null) {
-      problems.push('Layout node is not an object');
-      return;
-    }
-    const { widget, type, children } = node as {
-      widget?: unknown;
-      type?: unknown;
-      children?: unknown;
-    };
-    if (widget !== undefined) {
-      if (widgets.indexOf(widget as string) < 0) problems.push(`Unknown widget "${widget}"`);
-      return;
-    }
-    if (CONTAINERS.indexOf(type as string) < 0) problems.push(`Unknown container "${type}"`);
-    if (children === undefined) return;
-    if (Array.isArray(children)) children.forEach((child) => visit(child, depth + 1));
-    else problems.push('Layout children must be a list');
-  }
-
-  visit(layout, 1);
-  if (nodes > MAX_NODES) problems.push(`Layout has ${nodes} nodes, over ${MAX_NODES}`);
-  return problems;
+/** Relative luminance, as WCAG defines it. */
+function luminance(hex: string): number {
+  const [red, green, blue] = [1, 3, 5].map((at) => {
+    const value = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
 }
 
-/** The widget with the way into Settings. Without it nobody could pick another theme. */
-const REQUIRED_WIDGET = 'keyhints';
+export function contrast(one: string, other: string): number {
+  const [dark, light] = [luminance(one), luminance(other)].sort((a, b) => a - b);
+  return (light! + 0.05) / (dark! + 0.05);
+}
 
 /** Why a theme cannot be used, or an empty list if it can. */
-export function validateTheme(theme: Theme, widgets: ReadonlyArray<string>): string[] {
-  const { home } = theme.layouts;
-  const problems = validateLayout(home, widgets).concat(validateCss(theme.css || ''));
-  if (JSON.stringify(home).indexOf(`"widget":"${REQUIRED_WIDGET}"`) < 0) {
-    problems.push(`The home needs the "${REQUIRED_WIDGET}" widget`);
+export function validateTheme(theme: Theme): string[] {
+  const problems = validateCss(theme.css || '');
+  const colors = {
+    ...(defaultTheme.tokens.color as Record<string, string>),
+    ...(theme.tokens.color as Record<string, string> | undefined),
+  };
+
+  function check(name: string, color: string): void {
+    for (const background of BACKGROUNDS) {
+      // Written so that a color that is not #RRGGBB fails too.
+      if (!(contrast(color, colors[background]!) >= MIN_CONTRAST)) {
+        problems.push(`${name} ${color} is hard to read on ${background}`);
+      }
+    }
+  }
+
+  for (const name of TEXTS) check(name, colors[name]!);
+  for (const { token, options } of theme.manifest.settings || []) {
+    if (token === 'color.accent') options.forEach((color) => check('accent', color));
   }
   return problems;
 }

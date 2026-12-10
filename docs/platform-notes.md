@@ -107,7 +107,12 @@ tizen.application.launchAppControl(
   'xvvl3S1bvH.TizenBrewStandalone', onOk, onError);
 ```
 
-La lista de módulos instalados se puede pedir al servicio de TizenBrew por WebSocket en `ws://127.0.0.1:8081` (evento `GetModules`), o cargarse a mano en Ajustes. Sin probar.
+La lista de módulos se le pide al servicio de TizenBrew por WebSocket en `ws://127.0.0.1:8081`, mandando `{"type":4}`. Responde `{"type":4,"payload":[{"fullName":"npm/@foxreis/tizentube","appName":"TizenTube",…}]}`, o `payload: null` mientras los carga. Leído en el código de TizenBrew 2.0.5 el 10 de diciembre de 2026, sin probar en la tele. Dos cuidados:
+
+- El servicio solo corre si TizenBrew se abrió desde que se prendió la tele.
+- Le habla solo al último que se conectó: una conexión de Sofadash mientras TizenBrew abre un módulo puede cortarle la apertura. Por eso Sofadash pide la lista solo cuando el usuario toca "Buscar módulos", y se desconecta enseguida.
+
+TizenBrew viene con TizenTube (`npm/@foxreis/tizentube`) de fábrica.
 
 ## Entradas HDMI
 

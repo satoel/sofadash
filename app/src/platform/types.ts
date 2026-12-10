@@ -5,6 +5,14 @@ export interface AppInfo {
   iconPath: string | null;
 }
 
+export interface TizenBrewModule {
+  /** Where TizenBrew downloads it from: "npm" or "gh". */
+  type: string;
+  /** As TizenBrew knows it, e.g. "@foxreis/tizentube". */
+  name: string;
+  title: string;
+}
+
 export interface VideoSource {
   /** Stable key, e.g. "HDMI2". */
   id: string;
@@ -32,6 +40,9 @@ export interface PlatformAdapter {
     /** Slow on a real TV (2.6 to 3.7 s): never await it before painting. */
     list(): Promise<AppInfo[]>;
     launch(appId: string): Promise<void>;
+    /** Only when the user asks: it can get in the way of TizenBrew while it opens. */
+    listModules(): Promise<TizenBrewModule[]>;
+    launchModule(module: TizenBrewModule, tizenBrewId: string): Promise<void>;
   };
   /** The TV has a single video window, so each call replaces whatever was showing. */
   video: {

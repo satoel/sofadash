@@ -16,13 +16,21 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.3.5 · Temas, módulos y teclas
+
+- [ ] Ajustes › Apariencia y temas: probar los seis temas a 3 m. ¿Alguno se lee mal o tiene colores que la tele deforma?
+- [ ] El layout (Filas o Grilla) cambia sin cambiar el tema, y al revés.
+- [ ] **TizenTube desde el Inicio o Todas las apps:** ¿abre TizenTube directo, se queda en la lista de TizenBrew o no abre? ¿Cuánto tarda?
+- [ ] **Ajustes › Módulos de TizenBrew › Buscar módulos:** ¿aparecen los instalados o dice "TizenBrew no responde"? Probar recién prendida la tele y después de abrir TizenBrew una vez.
+- [ ] Asignar una app a una tecla de color y probarla en el Inicio.
+
 ## 0.3.4 · Temas
 
-- [ ] Ajustes › Apariencia y temas: al elegir Grilla cambian los colores en el momento, y al volver, el Inicio es la grilla.
+- [ ] Ajustes › Apariencia y temas › Layout del Inicio: con Grilla, el Inicio es la grilla.
 - [ ] En Grilla, la imagen de la entrada llena justo su tarjeta y se escucha con el foco encima.
 - [ ] Con más de nueve apps fijadas, la grilla se desplaza y la imagen no se mueve. ↓ desde la última llega a Ajustes.
 - [ ] El color de acento y el tema siguen igual al reabrir Sofadash.
-- [ ] ↓ ↓ ↑ ↑ → ← → ← vuelve al tema Sofadash.
+- [ ] ↓ ↓ ↑ ↑ → ← → ← vuelve al tema Sofadash y al layout Filas.
 - [ ] El foco se mueve igual de rápido que antes en todas las pantallas (cambió cómo mide las tarjetas).
 - [ ] Mantener Back 5 segundos en el Inicio: ¿qué hace la tele? (Para saber si alguna vez puede ser un atajo.)
 

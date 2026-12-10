@@ -21,6 +21,7 @@ const APPS = [
   ['AprZAARz4r.Jellyfin', 'Jellyfin'],
   ['MCmYXNxgcu.DisneyPlus', 'Disney+'],
   ['org.tizen.netflix-app', 'Netflix'],
+  ['xvvl3S1bvH.TizenBrewStandalone', 'TizenBrew'],
 ] as const;
 
 /** Browser stand-in for the TV, with the delays measured on the TU7100. */
@@ -68,6 +69,16 @@ export function createMockPlatform(): PlatformAdapter {
       },
       async launch(appId) {
         console.info('[mock] launch', appId);
+      },
+      async listModules() {
+        await wait(400);
+        return [
+          { type: 'npm', name: '@foxreis/tizentube', title: 'TizenTube' },
+          { type: 'gh', name: 'someone/example', title: 'Módulo de ejemplo' },
+        ];
+      },
+      async launchModule({ name }) {
+        console.info('[mock] launch module', name);
       },
     },
     video: {

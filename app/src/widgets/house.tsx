@@ -1,7 +1,7 @@
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
 import { Icon } from '../components/Icon';
-import type { WidgetProps } from '../themes/Layout';
+import type { WidgetProps } from '../layouts/Layout';
 
 const ICONS = { light: 'bulb', climate: 'snow', lock: 'lock', camera: 'camera' } as const;
 

@@ -3,7 +3,7 @@ const [LEFT, UP, RIGHT, DOWN] = [37, 38, 39, 40];
 // Only arrows, which every remote has. Harmless on the way: they just move the focus.
 export const DEBUG_COMBO = [UP, UP, DOWN, DOWN, LEFT, RIGHT, LEFT, RIGHT];
 /** The same one upside down. */
-export const RESET_THEME_COMBO = [DOWN, DOWN, UP, UP, RIGHT, LEFT, RIGHT, LEFT];
+export const RESET_LOOKS_COMBO = [DOWN, DOWN, UP, UP, RIGHT, LEFT, RIGHT, LEFT];
 
 const MAX_PAUSE_MS = 2000;
 

@@ -1,0 +1,70 @@
+{
+  "id": "rows",
+  "name": "Filas",
+  "home": {
+    "type": "column",
+    "padding": "safe",
+    "justify": "between",
+    "children": [
+      {
+        "type": "row",
+        "justify": "between",
+        "children": [
+          {
+            "widget": "clock",
+            "variant": "large",
+            "props": {
+              "greeting": true,
+              "date": true
+            }
+          },
+          {
+            "type": "column",
+            "align": "end",
+            "gap": 20,
+            "children": [
+              {
+                "widget": "weather",
+                "variant": "compact"
+              },
+              {
+                "widget": "ha.status",
+                "variant": "chips"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "column",
+        "gap": "lg",
+        "children": [
+          {
+            "widget": "house.summary",
+            "variant": "cards",
+            "props": {
+              "max": 4,
+              "title": "Casa"
+            }
+          },
+          {
+            "widget": "scenes",
+            "variant": "pills"
+          }
+        ]
+      },
+      {
+        "widget": "launcher.row",
+        "variant": "tiles",
+        "props": {
+          "title": "Entradas y apps",
+          "sources": ["hdmi", "pinned", "allApps"]
+        }
+      },
+      {
+        "widget": "keyhints",
+        "variant": "bar"
+      }
+    ]
+  }
+}

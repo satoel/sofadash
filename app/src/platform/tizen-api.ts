@@ -20,7 +20,14 @@ export interface TizenApi {
     /** Not verified on the TV yet: see docs/tv-checklist.md. */
     getCurrentApplication?(): { exit(): void };
   };
-  ApplicationControl?: new (operation: string) => unknown;
+  ApplicationControl?: new (
+    operation: string,
+    uri?: string | null,
+    mime?: string | null,
+    category?: string | null,
+    data?: unknown[] | null,
+  ) => unknown;
+  ApplicationControlData?: new (key: string, value: string[]) => unknown;
   systeminfo?: {
     getPropertyValue(
       property: 'VIDEOSOURCE',

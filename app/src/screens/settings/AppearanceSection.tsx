@@ -1,53 +1,95 @@
+import type { ComponentChildren } from 'preact';
 import { useApp } from '../../app-context';
 import { Card } from '../../components/Card';
 import { Icon } from '../../components/Icon';
+import { findLayout, layouts } from '../../layouts';
+import type { ThemeChoices } from '../../services/settings';
 import { useStore } from '../../services/store';
 import { findTheme, type Theme, themes } from '../../themes';
-import { settingValue } from '../../themes/apply';
-import { ThemePreview } from './ThemePreview';
+import { settingValue, themeVariables } from '../../themes/apply';
+import { LayoutPreview } from './LayoutPreview';
 
 export function AppearanceSection() {
   const { settings } = useApp();
-  const choices = useStore(settings).theme;
-  const current = findTheme(choices.id);
+  const { theme: choices, layout } = useStore(settings);
+  const currentTheme = findTheme(choices.id);
+  const currentLayout = findLayout(layout.id);
   return (
     <>
-      <h2 class="label">Temas instalados</h2>
+      <h2 class="label">Tema</h2>
       <div class="themes">
         {themes.map((theme) => (
-          <ThemeCard
+          <PickCard
             key={theme.manifest.id}
-            theme={theme}
-            on={theme === current}
+            id={`theme:${theme.manifest.id}`}
+            className="theme-card"
+            name={theme.manifest.name}
+            on={theme === currentTheme}
             onPress={() => settings.update('theme', { id: theme.manifest.id })}
-          />
+          >
+            <ThemeSample theme={theme} choices={choices} />
+          </PickCard>
         ))}
       </div>
-      <ThemeSettings key={current.manifest.id} theme={current} />
+      <ThemeSettings key={currentTheme.manifest.id} theme={currentTheme} />
+      <h2 class="label settings__label">Layout del Inicio</h2>
+      <div class="themes">
+        {layouts.map((one) => (
+          <PickCard
+            key={one.id}
+            id={`layout:${one.id}`}
+            className="layout-card"
+            name={one.name}
+            on={one === currentLayout}
+            onPress={() => settings.update('layout', { id: one.id })}
+          >
+            <LayoutPreview layout={one} />
+          </PickCard>
+        ))}
+      </div>
     </>
   );
 }
 
-function ThemeCard({ theme, on, onPress }: { theme: Theme; on: boolean; onPress: () => void }) {
-  const { id, name, description } = theme.manifest;
+interface PickCardProps {
+  id: string;
+  className: string;
+  name: string;
+  on: boolean;
+  onPress: () => void;
+  children: ComponentChildren;
+}
+
+function PickCard({ id, className, name, on, onPress, children }: PickCardProps) {
   return (
-    <Card id={`theme:${id}`} className={`theme-card${on ? ' is-on' : ''}`} onPress={onPress}>
-      <ThemePreview theme={theme} />
+    <Card id={id} className={className} onPress={onPress}>
+      {children}
       <div class="theme-card__text">
-        <div>
-          <b class="theme-card__name">{name}</b>
-          <span class="theme-card__about">{description}</span>
-        </div>
+        <b>{name}</b>
         {on && <Icon name="check" size={36} />}
       </div>
     </Card>
   );
 }
 
+/** A theme's look, whatever the layout: background, type, a card, the focus and the accent. */
+function ThemeSample({ theme, choices }: { theme: Theme; choices: ThemeChoices }) {
+  return (
+    <div class="theme-sample" style={themeVariables(theme, choices)}>
+      <span class="theme-sample__clock">22:41</span>
+      <div class="theme-sample__tiles">
+        <div />
+        <div class="theme-sample__focus" />
+        <div class="theme-sample__accent" />
+      </div>
+    </div>
+  );
+}
+
 function ThemeSettings({ theme }: { theme: Theme }) {
   const { settings } = useApp();
   const choices = useStore(settings).theme;
-  const { id: themeId, name, settings: options = [] } = theme.manifest;
+  const { id: themeId, settings: options = [] } = theme.manifest;
 
   function pick(settingId: string, value: string): void {
     const picked = { ...choices.options[themeId], [settingId]: value };
@@ -57,7 +99,6 @@ function ThemeSettings({ theme }: { theme: Theme }) {
   if (!options.length) return null;
   return (
     <>
-      <h2 class="label settings__label">Ajustes del tema {name}</h2>
       {options.map((setting) => (
         <div class="swatches" key={setting.id}>
           <span>{setting.label}</span>

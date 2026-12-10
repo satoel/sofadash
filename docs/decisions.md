@@ -31,7 +31,7 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
 
 ## ADR-004 · Temas declarativos, sin JavaScript
 
-- **Fecha:** 2026-12-09. **Estado:** aceptada.
+- **Fecha:** 2026-12-09. **Estado:** aceptada. Reemplazada en parte por ADR-011.
 - **Contexto:** Se quieren temas de la comunidad que cambien interfaz y layout. Sofadash guarda el token de Home Assistant, que da control total de la casa.
 - **Decisión:** un tema es tokens + layouts JSON (árbol de widgets del catálogo) + CSS acotado + assets. No se ejecuta JS de terceros. Detalle en `docs/themes.md`.
 - **Consecuencias:**
@@ -89,3 +89,13 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
   - Cambia RNF-11: con una ciudad elegida, la tele le manda a Open-Meteo sus coordenadas redondeadas a 1 km, cada 15 minutos y solo con Sofadash en pantalla. Sin ciudad o con el clima apagado no sale nada.
   - La licencia pide mencionar la fuente: se ve en Ajustes.
   - El widget `weather` se muestra si hay un dato de menos de 3 horas, haya o no Home Assistant. En la fase 2 hay que decidir si la entidad de Home Assistant, cuando existe, reemplaza a la ciudad.
+
+## ADR-011 · El tema es el aspecto; el layout va aparte
+
+- **Fecha:** 2026-12-10. **Estado:** aceptada. Reemplaza en parte a ADR-004: un tema ya no trae layouts.
+- **Contexto:** en la 0.3.4 "Grilla" era un tema, así que para usar la grilla había que aceptar sus colores. Se pidió no confundir los temas con el layout.
+- **Decisión:** un tema son colores, tipografía, bordes y foco (`themes/`). Un layout es qué widgets hay y dónde (`layouts/`). Se eligen por separado en Ajustes › Apariencia y temas, y todos los temas andan con todos los layouts.
+- **Consecuencias:**
+  - El tamaño de la imagen en vivo es del layout, no del tema.
+  - Queda por decidir en la fase 3 si la comunidad puede compartir layouts además de temas.
+  - Lo demás de ADR-004 sigue: sin JavaScript, datos validados, CSS acotado.

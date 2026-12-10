@@ -1,0 +1,52 @@
+{
+  "id": "grid",
+  "name": "Grilla",
+  "home": {
+    "type": "column",
+    "padding": "safe",
+    "justify": "between",
+    "children": [
+      {
+        "type": "row",
+        "justify": "between",
+        "children": [
+          {
+            "widget": "clock",
+            "variant": "compact",
+            "props": {
+              "date": true
+            }
+          },
+          {
+            "type": "column",
+            "align": "end",
+            "gap": 20,
+            "children": [
+              {
+                "widget": "weather",
+                "variant": "compact"
+              },
+              {
+                "widget": "ha.status",
+                "variant": "chips"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "widget": "launcher.grid",
+        "variant": "tiles",
+        "props": {
+          "rows": 3,
+          "sources": ["hdmi", "pinned", "allApps"],
+          "liveWidth": 624
+        }
+      },
+      {
+        "widget": "keyhints",
+        "variant": "bar"
+      }
+    ]
+  }
+}

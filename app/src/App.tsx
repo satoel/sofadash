@@ -2,22 +2,24 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AppContext, type AppContextValue } from './app-context';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { debugPanel } from './debug/panel';
-import { DEBUG_COMBO, listenCombo, RESET_THEME_COMBO } from './input/combos';
+import { DEBUG_COMBO, listenCombo, RESET_LOOKS_COMBO } from './input/combos';
 import { listenRemoteKeys } from './input/remote-keys';
 import type { PlatformAdapter } from './platform';
 import { HOME, parentOf, type SettingsSection } from './routes';
 import { AppMenuScreen } from './screens/AppMenuScreen';
 import { AppsScreen } from './screens/AppsScreen';
 import { CityScreen } from './screens/CityScreen';
+import { ColorKeyScreen } from './screens/ColorKeyScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SourceMenuScreen } from './screens/SourceMenuScreen';
 import { SourceNameScreen } from './screens/SourceNameScreen';
 import type { Services } from './services';
+import { resetLooks } from './services/settings';
+import { appIdOf, type Shortcut } from './services/shortcuts';
 import { useStore } from './services/store';
 import { startUp } from './startup';
-import { defaultTheme } from './themes';
 
 interface AppProps {
   platform: PlatformAdapter;
@@ -59,11 +61,8 @@ export function App({ platform, services }: AppProps) {
   useEffect(() => {
     startUp(platform, services);
     listenCombo(DEBUG_COMBO, () => debugPanel.set(!debugPanel.get()));
-    // The way out of a theme that cannot be used.
-    listenCombo(RESET_THEME_COMBO, () =>
-      services.settings.update('theme', { id: defaultTheme.manifest.id }),
-    );
-    // Color keys are shortcuts only: some remotes bury them behind another button.
+    // The way out of a theme or a layout that cannot be used.
+    listenCombo(RESET_LOOKS_COMBO, () => resetLooks(services.settings));
     listenRemoteKeys(platform.keys.codes, (key) => {
       const current = currentRoute.current;
       if (key === 'back') {
@@ -72,11 +71,19 @@ export function App({ platform, services }: AppProps) {
         services.hdmi.suspend();
         platform.lifecycle.exit();
       } else if (current.name === 'home') {
-        if (key === 'yellow') setRoute({ name: 'apps' });
-        if (key === 'blue') setRoute({ name: 'settings', section: lastSection.current });
+        runShortcut(services.settings.get().keys[key]);
       }
     });
   }, []);
+
+  function runShortcut(shortcut: Shortcut) {
+    const appId = appIdOf(shortcut);
+    const { liveId } = services.hdmi.store.get();
+    if (appId) context.openApp(appId);
+    else if (shortcut === 'apps') setRoute({ name: 'apps' });
+    else if (shortcut === 'settings') setRoute({ name: 'settings', section: lastSection.current });
+    else if (shortcut === 'input' && liveId) context.openSource(liveId);
+  }
 
   function renderScreen() {
     switch (route.name) {
@@ -90,6 +97,8 @@ export function App({ platform, services }: AppProps) {
         return <OverlayScreen sourceId={route.sourceId} />;
       case 'city':
         return <CityScreen />;
+      case 'color-key':
+        return <ColorKeyScreen color={route.color} />;
       case 'app-menu':
         return <AppMenuScreen appId={route.appId} from={route.from} />;
       case 'source-menu':

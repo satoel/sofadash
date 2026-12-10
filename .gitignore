@@ -6,3 +6,5 @@ coverage/
 .dev/
 Sofadash.zip
 shots/
+test-results/
+playwright-report/

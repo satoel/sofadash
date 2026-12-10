@@ -1,0 +1,209 @@
+import { test as base, expect, type Page } from '@playwright/test';
+import { Remote } from './remote';
+
+const test = base.extend<{ remote: Remote }>({
+  remote: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('?fast&no-house');
+    // The last card of the list that comes from the (mock) TV.
+    await expect(page.locator('.launcher')).toContainText('Disney+');
+    await use(new Remote(page));
+    expect(errors).toEqual([]);
+  },
+});
+
+const tiles = (page: Page) => page.locator('.launcher .card');
+
+async function openApps(remote: Remote) {
+  await remote.moveTo('Todas las apps', 'ArrowRight');
+  await remote.press('Enter');
+  await remote.expectTitle('Todas las apps');
+}
+
+async function openSettings(remote: Remote) {
+  await remote.moveTo('Ajustes', 'ArrowDown');
+  await remote.press('Enter');
+  await remote.expectTitle('Entradas HDMI');
+}
+
+test('every screen takes the focus, and gives it back to the card that opened it', async ({
+  remote,
+}) => {
+  for (let visit = 0; visit < 3; visit++) {
+    await openApps(remote);
+    await expect(remote.focused()).toHaveCount(1);
+    await remote.press('ArrowDown', 'Backspace');
+    await remote.expectFocus('Todas las apps');
+  }
+  await openSettings(remote);
+  await expect(remote.focused()).toHaveCount(1);
+  await remote.press('Backspace');
+  await remote.expectFocus('Ajustes');
+});
+
+test('the focused card stays in view when the rest of the row shows up', async ({ remote }) => {
+  await remote.expectFocus('Todas las apps');
+  await expect(remote.focused()).toBeInViewport({ ratio: 1 });
+});
+
+test('reopens on the card that had the focus', async ({ remote, page }) => {
+  await remote.moveTo('Jellyfin', 'ArrowLeft');
+  await page.reload();
+  await remote.expectFocus('Jellyfin');
+});
+
+test('everything is within reach without color keys', async ({ remote }) => {
+  await openSettings(remote);
+  await remote.moveTo('Sistema', 'ArrowDown');
+  await remote.expectTitle('Sistema');
+  await remote.press('ArrowRight');
+  await remote.expectFocus('Panel de diagnóstico');
+  await remote.press('ArrowLeft');
+  await remote.expectFocus('Sistema');
+});
+
+test('a long Back goes up one level only', async ({ remote, page }) => {
+  const logs: string[] = [];
+  page.on('console', (message) => logs.push(message.text()));
+  await openApps(remote);
+  await remote.hold('Backspace');
+  await remote.expectFocus('Todas las apps');
+  expect(logs).not.toContain('[mock] exit');
+});
+
+test('OK opens an app once, on release; holding it opens its menu instead', async ({
+  remote,
+  page,
+}) => {
+  const launches: string[] = [];
+  page.on('console', (message) => {
+    if (message.text().indexOf('launch') >= 0) launches.push(message.text());
+  });
+  await remote.moveTo('Moonlight', 'ArrowLeft');
+  await remote.hold('Enter');
+  await remote.expectTitle('Moonlight');
+  await remote.expectFocus('Abrir');
+  expect(launches).toEqual([]);
+  await remote.press('Backspace');
+  await remote.expectFocus('Moonlight');
+  await remote.press('Enter');
+  await expect.poll(() => launches.length).toBe(1);
+});
+
+test('a key held into a new screen does not press anything there', async ({ remote }) => {
+  await remote.moveTo('Todas las apps', 'ArrowRight');
+  await remote.hold('Enter');
+  await remote.expectTitle('Todas las apps');
+});
+
+test('a menu never opens on the risky option picked last time', async ({ remote }) => {
+  await openApps(remote);
+  await remote.hold('Enter');
+  await remote.moveTo('Ocultar', 'ArrowDown');
+  await remote.press('Enter');
+  await remote.expectTitle('Todas las apps');
+  await remote.expectFocus('App');
+  await remote.hold('Enter');
+  await remote.expectFocus('Abrir');
+});
+
+test('pins and moves an app for good', async ({ remote, page }) => {
+  await remote.moveTo('Moonlight', 'ArrowLeft');
+  await remote.hold('Enter');
+  await remote.moveTo('Mover a la derecha', 'ArrowDown');
+  await remote.press('Enter', 'Backspace');
+  await expect(tiles(page).nth(2)).toContainText('Moonlight');
+  await page.reload();
+  await expect(tiles(page).nth(2)).toContainText('Moonlight');
+});
+
+test('a hidden app can be brought back', async ({ remote, page }) => {
+  await openApps(remote);
+  const name = await remote.focused().innerText();
+  await remote.hold('Enter');
+  await remote.moveTo('Ocultar', 'ArrowDown');
+  await remote.press('Enter');
+  await expect(page.locator('.apps')).toContainText('Mostrar ocultas (1)');
+  await expect(page.locator('.apps').getByText(name, { exact: true })).toHaveCount(0);
+  await remote.press(...Array(8).fill('ArrowDown'));
+  await remote.moveTo('Mostrar ocultas', 'ArrowRight');
+  await remote.press('Enter');
+  await expect(page.locator('.apps').getByText(name, { exact: true })).toHaveCount(1);
+});
+
+test('the row scrolls to the last card without moving the video', async ({ remote, page }) => {
+  const ids = Array.from({ length: 8 }, (_, i) => `mock.app${i}`);
+  await page.evaluate(
+    (pinned) =>
+      localStorage.setItem('sofadash:settings', JSON.stringify({ dock: { pinned, hidden: [] } })),
+    ids,
+  );
+  await page.reload();
+  const video = page.locator('.mock-video');
+  const before = await video.boundingBox();
+  await remote.press(...Array(12).fill('ArrowRight'));
+  await remote.expectFocus('Todas las apps');
+  await expect(remote.focused()).toBeInViewport({ ratio: 1 });
+  expect(await video.boundingBox()).toEqual(before);
+});
+
+test('the apps screen scrolls to the last row', async ({ remote }) => {
+  await openApps(remote);
+  await remote.press(...Array(10).fill('ArrowDown'));
+  await remote.page.waitForTimeout(400);
+  const card = (await remote.focused().boundingBox())!;
+  const viewport = (await remote.page.locator('.apps').boundingBox())!;
+  expect(card.y).toBeGreaterThanOrEqual(viewport.y);
+  expect(card.y + card.height).toBeLessThanOrEqual(viewport.y + viewport.height);
+});
+
+test('picking a city goes back to its setting and puts the weather on the home', async ({
+  remote,
+  page,
+}) => {
+  const reply = (body: object) => ({
+    contentType: 'application/json',
+    headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify(body),
+  });
+  const city = { name: 'Córdoba', country: 'Argentina', latitude: -31.4, longitude: -64.2 };
+  const daily = { temperature_2m_max: [29], temperature_2m_min: [18] };
+  await page.route(/geocoding-api\.open-meteo\.com/, (r) => r.fulfill(reply({ results: [city] })));
+  await page.route(/\/\/api\.open-meteo\.com/, (r) =>
+    r.fulfill(reply({ current: { temperature_2m: 24, weather_code: 0 }, daily })),
+  );
+
+  await openSettings(remote);
+  await remote.moveTo('Reloj y clima', 'ArrowDown');
+  await remote.press('ArrowRight');
+  await remote.moveTo('Ciudad', 'ArrowDown');
+  await remote.press('Enter');
+  await remote.expectTitle('Elegí tu ciudad');
+  await remote.press('Enter', 'ArrowRight', 'Enter');
+  await expect(page.locator('.typing__side')).toContainText('Córdoba');
+  await remote.moveTo('Córdoba', 'ArrowRight');
+  await remote.press('Enter');
+  await remote.expectTitle('Reloj y clima');
+  await remote.expectFocus('Córdoba');
+  await remote.press('Backspace');
+  await expect(page.locator('.weather')).toContainText('24°C');
+});
+
+test('names an input', async ({ remote, page }) => {
+  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  await remote.hold('Enter');
+  await remote.expectFocus('PlayStation');
+  await remote.press('Enter', 'Backspace');
+  await expect(tiles(page).first()).toContainText('PlayStation');
+});
+
+test('the arrow combo toggles the debug panel', async ({ remote, page }) => {
+  const combo = ['Up', 'Up', 'Down', 'Down', 'Left', 'Right', 'Left', 'Right'].map(
+    (arrow) => `Arrow${arrow}`,
+  );
+  await remote.press(...combo);
+  await expect(page.locator('.debug')).toContainText('Versión');
+  await remote.press(...combo);
+  await expect(page.locator('.debug')).toHaveCount(0);
+});

@@ -1,13 +1,9 @@
-import { cp, mkdir } from 'node:fs/promises';
-import { build } from 'esbuild';
-import { chromium } from 'playwright';
-import { bundleOptions, root } from './bundle.mjs';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from '@playwright/test';
+import { buildDevBundle } from './dev-bundle.mjs';
+import { root } from './bundle.mjs';
 
-const outdir = `${root}.dev/shots`;
-const page = `file://${outdir}/index.html`;
-
-await build(bundleOptions({ dev: true, outdir }));
-await cp(`${root}app/index.html`, `${outdir}/index.html`);
+const page = await buildDevBundle();
 await mkdir(`${root}shots`, { recursive: true });
 
 // The mock needs a few seconds to list apps, like the TV does.

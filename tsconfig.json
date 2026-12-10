@@ -20,5 +20,5 @@
       "react": ["./node_modules/preact/compat/src/index.d.ts"]
     }
   },
-  "include": ["app/src"]
+  "include": ["app/src", "e2e"]
 }

@@ -1,0 +1,125 @@
+import { test as base, expect, type Page } from '@playwright/test';
+import { installFakeTv } from './fake-tv';
+import { Remote } from './remote';
+
+const BACK = 10009;
+
+// The bundle that goes into the .wgt.
+const test = base.extend<{ remote: Remote }>({
+  remote: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await installFakeTv(page);
+    await page.goto('?tv');
+    await expect(page.locator('.launcher')).toContainText('Moonlight');
+    await expect(page.locator('.source')).toContainText('En vivo');
+    await use(new Remote(page));
+    expect(errors).toEqual([]);
+  },
+});
+
+const isMuted = (page: Page) => page.evaluate(() => window.tv.muted);
+const calls = (page: Page) => page.evaluate(() => window.tv.calls);
+
+async function pressBack(page: Page) {
+  await page.evaluate((keyCode) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { keyCode }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { keyCode }));
+  }, BACK);
+}
+
+test('the input is heard only while its card has the focus', async ({ remote, page }) => {
+  await remote.moveTo('Moonlight', 'ArrowLeft');
+  expect(await isMuted(page)).toBe(true);
+  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  await expect.poll(() => isMuted(page)).toBe(false);
+  await remote.press('ArrowRight');
+  expect(await isMuted(page)).toBe(true);
+});
+
+test.describe('the sound comes back when', () => {
+  test.beforeEach(async ({ remote, page }) => {
+    await remote.moveTo('Moonlight', 'ArrowLeft');
+    expect(await isMuted(page)).toBe(true);
+  });
+
+  test('an app opens', async ({ remote, page }) => {
+    await remote.press('Enter');
+    await expect.poll(() => calls(page)).toContain('launch "MoonLightS.MoonlightWasm"');
+    expect(await isMuted(page)).toBe(false);
+  });
+
+  test('the app goes to the background', async ({ page }) => {
+    await page.evaluate(() => window.tv.setVisible(false));
+    expect(await isMuted(page)).toBe(false);
+  });
+
+  test('another screen opens', async ({ remote, page }) => {
+    await remote.moveTo('Ajustes', 'ArrowDown');
+    await remote.press('Enter');
+    await remote.expectTitle('Entradas HDMI');
+    expect(await isMuted(page)).toBe(false);
+  });
+
+  test('the app closes', async ({ page }) => {
+    await pressBack(page);
+    expect(await isMuted(page)).toBe(false);
+    expect(await calls(page)).toContain('exit');
+  });
+});
+
+test('an input opens full screen behind a see-through page, and Back returns', async ({
+  remote,
+  page,
+}) => {
+  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  await remote.press('Enter');
+  const fullScreen = 'show ["0px","0px","1920px","1080px"] "MAIN" "BEHIND"';
+  await expect.poll(() => calls(page)).toContain(fullScreen);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  expect(await isMuted(page)).toBe(false);
+
+  await page.evaluate(() => (window.tv.calls = []));
+  await pressBack(page);
+  await remote.expectFocus('HDMI 2');
+  await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect.poll(async () => (await calls(page)).join('\n')).toContain('"416px","234px"');
+});
+
+test('an input that loses its signal shrinks, and grows back', async ({ remote, page }) => {
+  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  // Not its bounding box, which the focus scales.
+  const width = () =>
+    page
+      .locator('.launcher .card')
+      .first()
+      .evaluate((card) => (card as HTMLElement).offsetWidth);
+  expect(await width()).toBe(436);
+  const refresh = (signal: boolean) =>
+    page.evaluate((value) => {
+      window.tv.signal = value;
+      window.tv.setVisible(false);
+      window.tv.setVisible(true);
+    }, signal);
+  await refresh(false);
+  await expect.poll(width).toBe(264);
+  await expect(page.locator('.launcher')).toContainText('Sin señal');
+  expect(await isMuted(page)).toBe(false);
+  await refresh(true);
+  await expect.poll(width).toBe(436);
+});
+
+test('the next start draws the saved apps and inputs before asking the TV', async ({
+  remote,
+  page,
+}) => {
+  await remote.moveTo('Moonlight', 'ArrowLeft');
+  await page.addInitScript(() => {
+    const { tizen } = window as unknown as { tizen: Record<string, Record<string, unknown>> };
+    tizen.application!.getAppsInfo = () => {};
+    tizen.systeminfo!.getPropertyValue = () => {};
+  });
+  await page.reload();
+  await remote.expectFocus('Moonlight');
+  await expect(page.locator('.launcher')).toContainText('HDMI 2');
+});

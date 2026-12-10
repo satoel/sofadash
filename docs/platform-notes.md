@@ -47,6 +47,14 @@ Medido en la TU7100 el 10 de diciembre de 2026 con el panel de diagnóstico, con
 
 Se confirmó el 10 de diciembre de 2026, en la TU7100, que andan la casa a medida, las cámaras y el protector de pantalla. No se anotaron tiempos ni si el protector de Samsung aparece antes.
 
+## Sofadash 0.5.0
+
+Probado en la TU7100 el 10 de diciembre de 2026:
+
+- Las notificaciones de la campanita de Home Assistant llegan con un usuario sin permisos de administrador.
+- El evento `sofadash_notify` llega solo con un usuario administrador. Si se le cambia el rol, Sofadash tiene que reconectarse: alcanza con apagar y prender "Usar Home Assistant".
+- Sin confirmar todavía: el sonido, la imagen de la cámara en el aviso, el timbre y la transparencia sobre el HDMI.
+
 ## Restricciones del motor web (Chromium M69)
 
 Fuente: [especificaciones del motor web de Samsung](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html).

@@ -18,6 +18,8 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 
 ## 0.4.5 · Protector de pantalla
 
+Probado el 10 de diciembre de 2026: anda todo. Lo que sigue sin marcar es el detalle que no se midió.
+
 - [ ] Ajustes › Protector de pantalla › Probar ahora. ¿Se lee bien a 3 m?
 - [ ] Con una entrada HDMI de fondo: ¿se ve la imagen detrás, sin sonido? ¿Se lee la hora encima?
 - [ ] Dejarlo aparecer solo. Con OK y con Back se va, y no abre ni cierra nada.
@@ -26,12 +28,16 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 
 ## 0.4.4 · Cámaras
 
+Probado el 10 de diciembre de 2026: anda todo. Lo que sigue sin marcar es el detalle que no se midió.
+
 - [ ] La tarjeta de una cámara muestra su miniatura. ¿Cuánto tarda en aparecer?
 - [ ] OK la muestra a pantalla completa. ¿Cada cuánto cambia la imagen? ¿Se ve bien o estirada?
 - [ ] Dejarla 10 minutos a pantalla completa: ¿sigue andando? (La clave de la cámara cambia cada 5 minutos.)
 - [ ] Con la imagen del HDMI en vivo, la miniatura no la interrumpe ni hace lento el foco.
 
 ## 0.4.3 · La casa a medida
+
+Probado el 10 de diciembre de 2026: anda todo. Lo que sigue sin marcar es el detalle que no se midió.
 
 - [ ] Ajustes › Home Assistant › Qué se ve en el Inicio › Agregar: ¿cuánto tarda en aparecer la lista? ¿Faltan o sobran cosas?
 - [ ] Juntar varias luces e interruptores en una tarjeta: OK prende y apaga todo junto.

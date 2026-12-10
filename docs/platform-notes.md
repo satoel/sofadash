@@ -43,6 +43,10 @@ Medido en la TU7100 el 10 de diciembre de 2026 con el panel de diagnóstico, con
 - El User-Agent no nombra a Chrome.
 - La app con `tizen:service` se instala y abre. El servicio no respondió (la causa no se vio: la 0.4.0 no mostraba el error).
 
+## Sofadash 0.4.3 a 0.4.5
+
+Se confirmó el 10 de diciembre de 2026, en la TU7100, que andan la casa a medida, las cámaras y el protector de pantalla. No se anotaron tiempos ni si el protector de Samsung aparece antes.
+
 ## Restricciones del motor web (Chromium M69)
 
 Fuente: [especificaciones del motor web de Samsung](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html).

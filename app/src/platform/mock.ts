@@ -1,7 +1,8 @@
 import { documentVisibility, FULL_SCREEN, setPageTransparent, sortSources } from './shared';
 import type { PlatformAdapter, Rect, VideoSource } from './types';
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const isFast = /[?&]fast\b/.test(location.search);
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, isFast ? 0 : ms));
 
 const SOURCES: VideoSource[] = [
   { id: 'HDMI1', type: 'HDMI', number: 1, editName: '', hasSignal: false, reported: 'mock' },

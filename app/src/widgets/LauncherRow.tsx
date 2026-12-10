@@ -1,39 +1,29 @@
-import { useRef, useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { AppTile } from '../components/AppTile';
 import { Card } from '../components/Card';
 import { Icon } from '../components/Icon';
 import { SourceTile } from '../components/SourceTile';
+import { useReveal } from '../navigation/useReveal';
 import { pinnedApps } from '../services/dock';
 import { useStore } from '../services/store';
 import type { WidgetProps } from '../themes/Layout';
 
-/** Room for the focused card's scale and shadow, as in styles.css. */
-const MARGIN = 24;
+const DEFAULT_SOURCES = ['hdmi', 'pinned', 'allApps'];
 
 export function LauncherRow({ props }: WidgetProps) {
   const { apps, hdmi, settings, goTo } = useApp();
   const appList = useStore(apps.store);
   const { sources, seen } = useStore(hdmi.store);
   const { dock, hdmi: hdmiSettings } = useStore(settings);
-  const viewport = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState(0);
-  const wanted = Array.isArray(props.sources) ? props.sources : ['hdmi', 'pinned', 'allApps'];
+  // Only the apps scroll: the live picture must stay where it is.
+  const { viewport, reveal, style } = useReveal('x');
+  const wanted = Array.isArray(props.sources) ? props.sources : DEFAULT_SOURCES;
   const has = (name: string) => wanted.indexOf(name) >= 0;
 
   const inputs = has('hdmi')
     ? sources.filter(({ id }) => seen.indexOf(id) >= 0 && hdmiSettings.hidden.indexOf(id) < 0)
     : [];
   const pinned = has('pinned') ? pinnedApps(appList, dock) : [];
-
-  // Only the apps scroll: the live picture must stay where it is.
-  const reveal = (tile: HTMLElement) => {
-    if (!viewport.current) return;
-    const left = tile.offsetLeft - MARGIN;
-    const right = tile.offsetLeft + tile.offsetWidth + MARGIN;
-    const width = viewport.current.offsetWidth;
-    setOffset((old) => Math.max(0, Math.min(left, Math.max(old, right - width))));
-  };
 
   return (
     <section>
@@ -43,7 +33,7 @@ export function LauncherRow({ props }: WidgetProps) {
           <SourceTile key={source.id} source={source} />
         ))}
         <div class="launcher__apps" ref={viewport}>
-          <div class="launcher__strip" style={{ transform: `translateX(${-offset}px)` }}>
+          <div class="launcher__strip" style={style}>
             {pinned.map((app) => (
               <AppTile key={app.id} app={app} from="home" onFocus={reveal} />
             ))}

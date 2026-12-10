@@ -1,0 +1,49 @@
+.typing {
+  display: flex;
+  margin-top: 40px;
+}
+.typing__keyboard {
+  flex: none;
+  width: 756px;
+  margin-right: 64px;
+}
+.typing__text {
+  box-sizing: border-box;
+  height: 72px;
+  margin-bottom: 24px;
+  padding: 0 24px;
+  border-bottom: 2px solid var(--color-border);
+  font-size: 40px;
+  line-height: 68px;
+  white-space: pre;
+}
+.typing__text--name {
+  text-transform: capitalize;
+}
+.typing__placeholder {
+  color: var(--color-text-muted);
+}
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(7, 96px);
+  gap: 14px;
+}
+.keyboard__key {
+  height: 84px;
+  font-size: 32px;
+  line-height: 80px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.keyboard__key--wide {
+  grid-column: span 3;
+  font-size: 24px;
+  text-transform: none;
+}
+.typing__side {
+  flex: 1;
+}
+.typing__hint {
+  padding-top: 20px;
+  color: var(--color-text-muted);
+}

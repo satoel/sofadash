@@ -1,11 +1,12 @@
 import { useApp } from '../app-context';
 import { Screen } from '../navigation/Screen';
+import type { AppMenuOrigin } from '../routes';
 import { movePinned, pinnedApps, setHidden, setPinned } from '../services/dock';
 import { useStore } from '../services/store';
 import { ScreenHeader } from './ScreenHeader';
 import { Action } from './settings/controls';
 
-export function AppMenuScreen({ appId, from }: { appId: string; from: 'home' | 'apps' }) {
+export function AppMenuScreen({ appId, from }: { appId: string; from: AppMenuOrigin }) {
   const { apps, settings, openApp, goTo } = useApp();
   const list = useStore(apps.store);
   const { dock } = useStore(settings);

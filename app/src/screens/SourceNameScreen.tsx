@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
-import { type SourceMenuOrigin, useApp } from '../app-context';
+import { useApp } from '../app-context';
 import { Keyboard } from '../components/Keyboard';
 import { Screen } from '../navigation/Screen';
+import type { SourceMenuOrigin } from '../routes';
 import { ScreenHeader } from './ScreenHeader';
 import { Action } from './settings/controls';
 

@@ -1,9 +1,10 @@
-import { useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { AppTile } from '../components/AppTile';
 import { Card } from '../components/Card';
 import { Icon } from '../components/Icon';
 import { Screen } from '../navigation/Screen';
+import { useReveal } from '../navigation/useReveal';
 import { visibleApps } from '../services/dock';
 import { useStore } from '../services/store';
 import { ScreenHeader } from './ScreenHeader';
@@ -15,25 +16,13 @@ export function AppsScreen() {
   const [showHidden, setShowHidden] = useState(false);
   const shown = showHidden ? list : visibleApps(list, dock);
   const hiddenCount = list.length - visibleApps(list, dock).length;
-  const grid = useRef<HTMLDivElement>(null);
-  const viewport = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState(0);
-
-  // Scrolls with a transform, keeping the focused row clear of both edges.
-  const reveal = (tile: HTMLElement) => {
-    if (!grid.current || !viewport.current) return;
-    const margin = 24;
-    const top = tile.offsetTop - margin;
-    const bottom = tile.offsetTop + tile.offsetHeight + margin;
-    const height = viewport.current.offsetHeight;
-    setOffset((old) => Math.max(0, Math.min(top, Math.max(old, bottom - height))));
-  };
+  const { viewport, reveal, style } = useReveal('y');
 
   return (
     <Screen name="apps">
       <ScreenHeader path="Inicio" title="Todas las apps" />
       <div class="apps" ref={viewport}>
-        <div class="apps__grid" ref={grid} style={{ transform: `translateY(${-offset}px)` }}>
+        <div class="apps__grid" style={style}>
           {shown.map((app) => (
             <AppTile
               key={app.id}

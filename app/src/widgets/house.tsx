@@ -3,6 +3,8 @@ import { Card } from '../components/Card';
 import { Icon } from '../components/Icon';
 import type { WidgetProps } from '../themes/Layout';
 
+const ICONS = { light: 'bulb', climate: 'snow', lock: 'lock', camera: 'camera' } as const;
+
 export function HouseStatus() {
   const { house } = useApp();
   if (!house) return null;
@@ -26,9 +28,9 @@ export function HouseSummary({ props }: WidgetProps) {
     <section>
       {typeof props.title === 'string' && <h2 class="label">{props.title}</h2>}
       <div class="row">
-        {house.entities.slice(0, max).map(({ id, icon, name, state, on }) => (
+        {house.entities.slice(0, max).map(({ id, kind, name, state, on }) => (
           <Card id={`entity:${id}`} key={id} className={`entity${on ? ' is-on' : ''}`}>
-            <Icon name={icon} size={44} />
+            <Icon name={ICONS[kind]} size={44} />
             <div class="entity__text">
               <b>{name}</b>
               <span>{state}</span>

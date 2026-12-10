@@ -1,0 +1,139 @@
+/* Cards */
+.card {
+  box-sizing: border-box;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  transition: transform var(--motion-focus-ms) var(--motion-easing);
+}
+.card.is-focused {
+  position: relative;
+  z-index: 1;
+  border: var(--focus-ring);
+  background: var(--color-surface-focus);
+  box-shadow: var(--focus-shadow);
+  transform: scale(var(--focus-scale));
+}
+.card.is-pressed {
+  transform: scale(var(--focus-pressed-scale));
+  transition-duration: var(--focus-pressed-ms);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 264px;
+  height: 168px;
+  padding: 24px;
+  border-radius: var(--radius-tile);
+  color: var(--color-text-soft);
+}
+.tile__icon {
+  display: block;
+  max-width: 120px;
+  height: 64px;
+  object-fit: contain;
+  object-position: left;
+}
+.tile__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text);
+}
+
+.tile__name,
+.tile__state {
+  display: block;
+}
+.tile__state {
+  margin-top: 4px;
+  font-size: 20px;
+  color: var(--color-text-muted);
+}
+.tile.is-dimmed > * {
+  opacity: 0.45;
+}
+
+/* The TV paints live video as a hardware rectangle that ignores CSS transforms. */
+.source,
+.source.is-focused,
+.source.is-pressed {
+  padding: 8px;
+  border-radius: var(--radius-tile);
+  transform: none;
+  transition: none;
+}
+.source__video {
+  width: var(--hdmi-live-tile-width);
+  height: var(--hdmi-live-tile-height);
+  background: #000;
+}
+.source__strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 12px;
+  color: var(--color-accent);
+}
+.source__text {
+  min-width: 0;
+}
+.source__name {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text);
+}
+.source__state {
+  display: block;
+  font-size: 20px;
+  color: var(--color-text-soft);
+}
+.source__state::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 10px 2px 0;
+  border-radius: 5px;
+  background: var(--color-alert);
+}
+
+.entity {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 132px;
+  padding: 24px 28px;
+  color: var(--color-text-muted);
+}
+.entity.is-on {
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent);
+}
+.entity.is-focused {
+  border: var(--focus-ring);
+}
+.entity__text {
+  margin-left: 20px;
+  color: var(--color-text);
+}
+.entity__text span {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+  color: var(--color-text-muted);
+}
+
+.pill {
+  height: 64px;
+  padding: 0 32px;
+  border-radius: var(--radius-pill);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 60px;
+}

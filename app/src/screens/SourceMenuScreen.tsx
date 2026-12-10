@@ -1,5 +1,6 @@
-import { type SourceMenuOrigin, useApp } from '../app-context';
+import { useApp } from '../app-context';
 import { Screen } from '../navigation/Screen';
+import type { SourceMenuOrigin } from '../routes';
 import { NAME_SHORTCUTS, sourceName } from '../services/source-names';
 import { useStore } from '../services/store';
 import { ScreenHeader } from './ScreenHeader';

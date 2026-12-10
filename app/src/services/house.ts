@@ -1,9 +1,13 @@
-import type { IconName } from '../components/Icon';
-
 /** What the home screen shows about the house. Comes from Home Assistant from phase 2 on. */
 export interface House {
   chips: Array<{ label: string; tone: 'ok' | 'accent' }>;
-  entities: Array<{ id: string; icon: IconName; name: string; state: string; on: boolean }>;
+  entities: Array<{
+    id: string;
+    kind: 'light' | 'climate' | 'lock' | 'camera';
+    name: string;
+    state: string;
+    on: boolean;
+  }>;
   scenes: Array<{ id: string; name: string }>;
 }
 
@@ -15,10 +19,10 @@ export function createSampleHouse(): House {
       { label: '3 luces encendidas', tone: 'accent' },
     ],
     entities: [
-      { id: 'light', icon: 'bulb', name: 'Luces del living', state: 'Encendidas · 60%', on: true },
-      { id: 'climate', icon: 'snow', name: 'Aire acondicionado', state: 'Frío · 24°', on: true },
-      { id: 'lock', icon: 'lock', name: 'Puerta de entrada', state: 'Cerrada', on: false },
-      { id: 'cam', icon: 'camera', name: 'Cámara de entrada', state: 'Sin movimiento', on: false },
+      { id: 'light', kind: 'light', name: 'Luces del living', state: 'Encendidas · 60%', on: true },
+      { id: 'climate', kind: 'climate', name: 'Aire acondicionado', state: 'Frío · 24°', on: true },
+      { id: 'lock', kind: 'lock', name: 'Puerta de entrada', state: 'Cerrada', on: false },
+      { id: 'cam', kind: 'camera', name: 'Cámara de entrada', state: 'Sin movimiento', on: false },
     ],
     scenes: [
       { id: 'cine', name: 'Cine' },

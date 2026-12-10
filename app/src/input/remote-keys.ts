@@ -1,21 +1,33 @@
 import type { PlatformAdapter, RemoteKey } from '../platform';
-import { createHoldDetector, type KeyGesture } from './hold-detector';
 
-/** Back and color keys. Arrows and OK belong to the spatial navigation library. */
+/** A key down again sooner than this, with no key up in between, is the same press. */
+const REPEAT_GAP_MS = 700;
+
+/**
+ * Back and color keys; arrows and OK belong to the spatial navigation library. A held key counts
+ * once, so a long Back does not go all the way out of the app. Does not rely on
+ * KeyboardEvent.repeat, which is not verified on the TV.
+ */
 export function listenRemoteKeys(
   codes: PlatformAdapter['keys']['codes'],
-  onKey: (key: RemoteKey, gesture: Exclude<KeyGesture, null>) => void,
+  onPress: (key: RemoteKey) => void,
 ): () => void {
-  const detector = createHoldDetector();
+  let heldCode: number | null = null;
+  let lastAt = 0;
 
   const onKeyDown = (event: KeyboardEvent) => {
     const key = codes[event.keyCode];
     if (!key) return;
     event.preventDefault();
-    const gesture = detector.down(key, Date.now());
-    if (gesture) onKey(key, gesture);
+    const now = Date.now();
+    const isRepeat = heldCode === event.keyCode && now - lastAt <= REPEAT_GAP_MS;
+    heldCode = event.keyCode;
+    lastAt = now;
+    if (!isRepeat) onPress(key);
   };
-  const onKeyUp = () => detector.up();
+  const onKeyUp = () => {
+    heldCode = null;
+  };
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);

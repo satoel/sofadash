@@ -1,0 +1,70 @@
+/* Colors, sizes and fonts come from the theme's tokens, set as variables on <html>. */
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+html.is-video-behind,
+html.is-video-behind body {
+  background: transparent;
+}
+
+#app {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  color: var(--color-text);
+  font: var(--font-body) var(--font-family);
+}
+
+p,
+h1,
+h2 {
+  margin: 0;
+}
+
+b {
+  font-weight: 600;
+}
+
+.icon {
+  display: block;
+  flex: none;
+}
+
+.screen {
+  height: 1080px;
+}
+
+.screen--apps,
+.screen--settings,
+.screen--city,
+.screen--app-menu,
+.screen--source-menu,
+.screen--source-name {
+  box-sizing: border-box;
+  padding: var(--space-safe-y) var(--space-safe-x);
+}
+
+.label {
+  margin-bottom: 16px;
+  font: var(--font-caption) var(--font-family);
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.row {
+  display: flex;
+}
+.row > * + * {
+  margin-left: 24px;
+}
+.row--pills > * + * {
+  margin-left: 16px;
+}

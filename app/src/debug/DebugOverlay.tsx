@@ -1,8 +1,10 @@
-import type { VideoSource } from '../platform';
+import { useEffect, useState } from 'preact/hooks';
+import { useApp } from '../app-context';
+import { useStore } from '../services/store';
 import { type BootMark, useBootMarks } from './boot';
 
 /** Targets come from docs/spec.md (RNF-01 and phase 0). */
-const ROWS: Array<{ mark: BootMark; label: string; target?: number }> = [
+const TIMES: Array<{ mark: BootMark; label: string; target?: number }> = [
   { mark: 'domReady', label: 'DOM listo', target: 600 },
   { mark: 'firstRender', label: 'Primer pintado', target: 1500 },
   { mark: 'focusReady', label: 'Foco listo', target: 3500 },
@@ -10,47 +12,54 @@ const ROWS: Array<{ mark: BootMark; label: string; target?: number }> = [
   { mark: 'apps', label: 'Lista de apps' },
 ];
 
-interface DebugOverlayProps {
-  lastKey: string;
-  appCount: number;
-  sources: VideoSource[];
+function Row({ label, value, status = '' }: { label: string; value: string; status?: string }) {
+  return (
+    <div class="debug__row">
+      <span>{label}</span>
+      <b class={status}>{value}</b>
+    </div>
+  );
 }
 
-export function DebugOverlay({ lastKey, appCount, sources }: DebugOverlayProps) {
+function useLastKey(): string {
+  const [lastKey, setLastKey] = useState('—');
+  useEffect(() => {
+    const onKeyDown = ({ keyCode }: KeyboardEvent) => setLastKey(String(keyCode));
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+  return lastKey;
+}
+
+export function DebugOverlay() {
+  const { apps, hdmi } = useApp();
   const marks = useBootMarks();
+  const lastKey = useLastKey();
+  const appCount = useStore(apps.store).length;
+  const { sources } = useStore(hdmi.store);
+  const engine = /Chrom(?:e|ium)\/\d+/.exec(navigator.userAgent);
+
   return (
     <div class="debug">
-      {ROWS.map(({ mark, label, target }) => {
+      <Row label="Versión" value={__VERSION__} />
+      {TIMES.map(({ mark, label, target }) => {
         const ms = marks[mark];
         const status = ms === undefined || !target ? '' : ms <= target ? 'is-ok' : 'is-bad';
         return (
-          <div class="debug__row" key={mark}>
-            <span>
-              {label}
-              {target ? ` (≤ ${target})` : ''}
-            </span>
-            <b class={status}>{ms === undefined ? '—' : `${ms} ms`}</b>
-          </div>
+          <Row
+            key={mark}
+            label={label + (target ? ` (≤ ${target})` : '')}
+            value={ms === undefined ? '—' : `${ms} ms`}
+            status={status}
+          />
         );
       })}
       {sources.map(({ id, reported }) => (
-        <div class="debug__row" key={id}>
-          <span>{id}</span>
-          <b>{reported}</b>
-        </div>
+        <Row key={id} label={id} value={reported} />
       ))}
-      <div class="debug__row">
-        <span>Apps</span>
-        <b>{appCount}</b>
-      </div>
-      <div class="debug__row">
-        <span>Última tecla</span>
-        <b>{lastKey || '—'}</b>
-      </div>
-      <div class="debug__row">
-        <span>Motor</span>
-        <b>{(/Chrom(?:e|ium)\/\d+/.exec(navigator.userAgent) || ['?'])[0]}</b>
-      </div>
+      <Row label="Apps" value={String(appCount)} />
+      <Row label="Última tecla" value={lastKey} />
+      <Row label="Motor" value={engine ? engine[0] : '?'} />
     </div>
   );
 }

@@ -1,18 +1,20 @@
-import type { SettingsSection } from '../app-context';
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
 import { FocusGroup } from '../navigation/FocusGroup';
 import { Screen } from '../navigation/Screen';
+import type { SettingsSection } from '../routes';
 import { ScreenHeader } from './ScreenHeader';
 import { ClockSection } from './settings/ClockSection';
 import { HdmiSection } from './settings/HdmiSection';
+import { SystemSection } from './settings/SystemSection';
 
 const SECTIONS = {
   hdmi: { title: 'Entradas HDMI', component: HdmiSection },
   clock: { title: 'Reloj y clima', component: ClockSection },
+  system: { title: 'Sistema', component: SystemSection },
 };
 
-const IDS: SettingsSection[] = ['hdmi', 'clock'];
+const IDS: SettingsSection[] = ['hdmi', 'clock', 'system'];
 
 export function SettingsScreen({ section }: { section: SettingsSection }) {
   const { goTo } = useApp();

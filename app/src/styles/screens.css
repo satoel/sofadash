@@ -1,0 +1,29 @@
+/* All apps and settings */
+.screen-header__path {
+  font-size: 22px;
+  color: var(--color-text-muted);
+}
+.screen-header__title {
+  margin-top: 8px;
+  font: var(--font-title) var(--font-family);
+  letter-spacing: -1px;
+}
+
+.apps {
+  position: relative;
+  height: 800px;
+  margin: 32px -24px 0;
+  padding: 0 24px;
+  overflow: hidden;
+}
+.apps__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 264px);
+  gap: 24px;
+  padding: 24px 0;
+  transition: transform var(--motion-screen-ms) var(--motion-easing);
+}
+.apps__empty {
+  color: var(--color-text-muted);
+}

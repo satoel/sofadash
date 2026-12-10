@@ -1,18 +1,12 @@
-import './fonts.css';
-import './styles.css';
+import './styles/index.css';
 import { init } from '@noriginmedia/norigin-spatial-navigation';
 import { render } from 'preact';
 import { App } from './App';
 import { APP_NAME } from './brand';
 import { watchDomReady } from './debug/boot';
 import { createPlatform } from './platform';
-import { createApps } from './services/apps';
-import { createAudio } from './services/audio';
-import { createHdmi } from './services/hdmi';
+import { createServices } from './services';
 import { createSampleHouse } from './services/house';
-import { createSettings } from './services/settings';
-import { createWeather } from './services/weather';
-import { openMeteo } from './services/weather-api';
 import { defaultTheme } from './themes';
 import { applyTokens } from './themes/tokens';
 
@@ -33,23 +27,8 @@ if (__DEV__) {
 applyTokens(document.documentElement, defaultTheme.tokens, defaultTheme.tokens);
 
 const platform = createPlatform();
-const settings = createSettings();
-const audio = createAudio(platform.audio);
 const showSampleHouse = __DEV__ && !/[?&]no-house\b/.test(location.search);
+const services = createServices(platform, showSampleHouse ? createSampleHouse() : null);
 
 init();
-render(
-  <App
-    platform={platform}
-    initialTheme={defaultTheme}
-    services={{
-      apps: createApps(platform.apps),
-      audio,
-      hdmi: createHdmi(platform, audio, settings),
-      house: showSampleHouse ? createSampleHouse() : null,
-      settings,
-      weather: createWeather(openMeteo, settings, platform.lifecycle),
-    }}
-  />,
-  root,
-);
+render(<App platform={platform} services={services} />, root);

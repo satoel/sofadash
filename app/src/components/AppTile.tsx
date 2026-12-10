@@ -1,13 +1,14 @@
 import { useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import type { AppInfo } from '../platform';
+import type { AppMenuOrigin } from '../routes';
 import { Card } from './Card';
 import { Icon } from './Icon';
 
 interface AppTileProps {
   app: AppInfo;
   /** Where its menu goes back to. */
-  from: 'home' | 'apps';
+  from: AppMenuOrigin;
   dimmed?: boolean;
   onFocus?: (node: HTMLElement) => void;
 }

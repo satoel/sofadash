@@ -14,6 +14,7 @@
     "wgt": "node scripts/wgt.mjs",
     "e2e": "node scripts/build.mjs && node scripts/dev-bundle.mjs && playwright test",
     "shots": "node scripts/shots.mjs",
+    "shots:readme": "node scripts/shots.mjs --readme",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",

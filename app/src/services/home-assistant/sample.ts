@@ -1,8 +1,10 @@
+import { preferredLanguage } from '../../i18n';
 import { createStore } from '../store';
 import type { HomeAssistantService, HomeState } from '.';
 
 /** Browser only, to work on the design without Home Assistant. */
 export function createSampleHome(): HomeAssistantService {
+  const isSpanish = preferredLanguage() === 'es';
   const store = createStore<HomeState>({
     status: 'connected',
     isLinked: true,
@@ -12,7 +14,7 @@ export function createSampleHome(): HomeAssistantService {
         {
           id: 'light.a',
           kind: 'light',
-          name: 'Luces del living',
+          name: isSpanish ? 'Luces del living' : 'Living room lights',
           state: 'on',
           level: 60,
           on: true,
@@ -20,7 +22,7 @@ export function createSampleHome(): HomeAssistantService {
         {
           id: 'climate.a',
           kind: 'climate',
-          name: 'Aire acondicionado',
+          name: isSpanish ? 'Aire acondicionado' : 'Air conditioner',
           state: 'cool',
           level: 24,
           on: true,
@@ -28,7 +30,7 @@ export function createSampleHome(): HomeAssistantService {
         {
           id: 'lock.a',
           kind: 'lock',
-          name: 'Puerta de entrada',
+          name: isSpanish ? 'Puerta de entrada' : 'Front door',
           state: 'locked',
           level: null,
           on: false,
@@ -36,13 +38,16 @@ export function createSampleHome(): HomeAssistantService {
         {
           id: 'camera.a',
           kind: 'camera',
-          name: 'Cámara de entrada',
+          name: isSpanish ? 'Cámara de entrada' : 'Door camera',
           state: 'idle',
           level: null,
           on: false,
         },
       ],
-      scenes: ['Cine', 'Gaming', 'Cena', 'Apagar todo'].map((name) => ({ id: name, name })),
+      scenes: (isSpanish
+        ? ['Cine', 'Gaming', 'Cena', 'Apagar todo']
+        : ['Movie', 'Gaming', 'Dinner', 'All off']
+      ).map((name) => ({ id: name, name })),
     },
   });
   const log = (what: string) => (id?: string) => console.info('[sample home]', what, id);

@@ -11,6 +11,8 @@ import { createAudio } from './services/audio';
 import { createHdmi } from './services/hdmi';
 import { createSampleHouse } from './services/house';
 import { createSettings } from './services/settings';
+import { createWeather } from './services/weather';
+import { openMeteo } from './services/weather-api';
 import { defaultTheme } from './themes';
 import { applyTokens } from './themes/tokens';
 
@@ -46,6 +48,7 @@ render(
       hdmi: createHdmi(platform, audio, settings),
       house: showSampleHouse ? createSampleHouse() : null,
       settings,
+      weather: createWeather(openMeteo, settings, platform.lifecycle),
     }}
   />,
   root,

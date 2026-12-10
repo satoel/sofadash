@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { AppContext, type AppContextValue, type Route } from './app-context';
+import { AppContext, type AppContextValue, type Route, type SettingsSection } from './app-context';
 import { markAfterPaint, markBoot } from './debug/boot';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { listenRemoteKeys } from './input/remote-keys';
 import type { PlatformAdapter } from './platform';
 import { AppsScreen } from './screens/AppsScreen';
+import { CityScreen } from './screens/CityScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -15,6 +16,7 @@ import type { House } from './services/house';
 import type { SettingsService } from './services/settings';
 import { readJson, writeJson } from './services/storage';
 import { useStore } from './services/store';
+import type { WeatherService } from './services/weather';
 import { defaultTheme, type Theme } from './themes';
 import { ThemeBoundary } from './themes/ThemeBoundary';
 
@@ -24,6 +26,7 @@ export interface Services {
   hdmi: HdmiService;
   house: House | null;
   settings: SettingsService;
+  weather: WeatherService;
 }
 
 const HOME: Route = { name: 'home' };
@@ -35,7 +38,7 @@ interface AppProps {
 }
 
 export function App({ platform, services, initialTheme }: AppProps) {
-  const { apps, audio, hdmi, house, settings } = services;
+  const { apps, audio, hdmi, house, settings, weather } = services;
   const [route, setRoute] = useState(HOME);
   const [theme, setTheme] = useState(initialTheme);
   const [debug, setDebug] = useState(
@@ -45,12 +48,15 @@ export function App({ platform, services, initialTheme }: AppProps) {
   const appCount = useStore(apps.store).length;
   const currentRoute = useRef(route);
   currentRoute.current = route;
+  const settingsSection = useRef<SettingsSection>('hdmi');
+  if (route.name === 'settings') settingsSection.current = route.section;
 
   const context = useMemo<AppContextValue>(
     () => ({
       apps,
       hdmi,
       settings,
+      weather,
       house,
       goTo: setRoute,
       openApp(appId) {
@@ -76,6 +82,7 @@ export function App({ platform, services, initialTheme }: AppProps) {
     markBoot('focusReady');
     platform.keys.register();
     hdmi.start();
+    weather.start();
     hdmi
       .refresh()
       .then(() => markBoot('sources'))
@@ -101,12 +108,13 @@ export function App({ platform, services, initialTheme }: AppProps) {
       if (gesture === 'hold') {
         if (key === 'red') setDebug((on) => !on);
       } else if (key === 'back') {
+        if (name === 'city') return setRoute({ name: 'settings', section: 'clock' });
         if (name !== 'home') return setRoute(HOME);
         hdmi.suspend();
         platform.lifecycle.exit();
       } else if (name === 'home') {
         if (key === 'yellow') setRoute({ name: 'apps' });
-        if (key === 'blue') setRoute({ name: 'settings' });
+        if (key === 'blue') setRoute({ name: 'settings', section: settingsSection.current });
       }
     });
     return () => {
@@ -127,7 +135,8 @@ export function App({ platform, services, initialTheme }: AppProps) {
         </ThemeBoundary>
       )}
       {route.name === 'apps' && <AppsScreen />}
-      {route.name === 'settings' && <SettingsScreen />}
+      {route.name === 'settings' && <SettingsScreen section={route.section} />}
+      {route.name === 'city' && <CityScreen />}
       {route.name === 'overlay' && <OverlayScreen sourceId={route.sourceId} />}
       {debug && <DebugOverlay lastKey={lastKey} appCount={appCount} />}
     </AppContext.Provider>

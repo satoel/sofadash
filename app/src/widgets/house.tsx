@@ -3,17 +3,6 @@ import { Card } from '../components/Card';
 import { Icon } from '../components/Icon';
 import type { WidgetProps } from '../themes/Layout';
 
-export function Weather() {
-  const { house } = useApp();
-  if (!house) return null;
-  return (
-    <div class="weather">
-      <span class="weather__temperature">{house.weather.temperature}</span>
-      <span class="weather__summary">{house.weather.summary}</span>
-    </div>
-  );
-}
-
 export function HouseStatus() {
   const { house } = useApp();
   if (!house) return null;

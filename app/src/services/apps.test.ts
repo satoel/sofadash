@@ -51,7 +51,7 @@ test('the next start has the saved list right away', async () => {
 });
 
 test('settings survive a restart and broken storage', () => {
-  createSettings().updateHdmi({ openMode: 'direct' });
+  createSettings().update('hdmi', { openMode: 'direct' });
   expect(createSettings().get().hdmi).toEqual({ ...DEFAULT_SETTINGS.hdmi, openMode: 'direct' });
   localStorage.setItem('sofadash:settings', '{oops');
   expect(createSettings().get()).toEqual(DEFAULT_SETTINGS);

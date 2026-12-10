@@ -1,81 +1,40 @@
+import type { SettingsSection } from '../app-context';
 import { useApp } from '../app-context';
-import { APP_NAME } from '../brand';
 import { Card } from '../components/Card';
-import { Icon } from '../components/Icon';
+import { FocusGroup } from '../navigation/FocusGroup';
 import { Screen } from '../navigation/Screen';
-import type { HdmiSettings } from '../services/settings';
-import { useStore } from '../services/store';
 import { ScreenHeader } from './ScreenHeader';
+import { ClockSection } from './settings/ClockSection';
+import { HdmiSection } from './settings/HdmiSection';
 
-const MODES: Array<{ mode: HdmiSettings['openMode']; title: string; text: string }> = [
-  {
-    mode: 'overlay',
-    title: 'Con avisos (overlay)',
-    text: `La entrada se ve dentro de ${APP_NAME} y los avisos de Home Assistant aparecen encima. El dispositivo se maneja con su propio control.`,
-  },
-  {
-    mode: 'direct',
-    title: 'HDMI directo',
-    text: `${APP_NAME} le pasa la entrada a la tele, sin nada en el medio. Sin avisos encima. Usalo si notás latencia.`,
-  },
-];
+const SECTIONS = {
+  hdmi: { title: 'Entradas HDMI', component: HdmiSection },
+  clock: { title: 'Reloj y clima', component: ClockSection },
+};
 
-const TOGGLES: Array<{ key: 'livePreview' | 'soundOnFocus'; title: string; text: string }> = [
-  {
-    key: 'livePreview',
-    title: 'Imagen en vivo en la tarjeta',
-    text: 'Muestra lo que pasa en la entrada aunque no la abras',
-  },
-  {
-    key: 'soundOnFocus',
-    title: 'Sonido al enfocar la tarjeta',
-    text: 'Se escucha solo mientras el foco está sobre la entrada',
-  },
-];
+const IDS: SettingsSection[] = ['hdmi', 'clock'];
 
-export function SettingsScreen() {
-  const { settings } = useApp();
-  const { hdmi } = useStore(settings);
+export function SettingsScreen({ section }: { section: SettingsSection }) {
+  const { goTo } = useApp();
+  const { title, component: Section } = SECTIONS[section];
   return (
     <Screen name="settings">
-      <ScreenHeader path="Inicio / Ajustes" title="Entradas HDMI" />
+      <ScreenHeader path="Inicio / Ajustes" title={title} />
       <div class="settings">
-        <nav class="settings__menu">
-          <div class="settings__section">Entradas HDMI</div>
-        </nav>
-        <div class="settings__content">
-          <h2 class="label">Al abrir una entrada</h2>
-          <div class="row">
-            {MODES.map(({ mode, title, text }) => (
-              <Card
-                key={mode}
-                id={`mode:${mode}`}
-                className={`choice${hdmi.openMode === mode ? ' is-on' : ''}`}
-                onPress={() => settings.updateHdmi({ openMode: mode })}
-              >
-                <div class="choice__title">
-                  <b>{title}</b>
-                  <Icon name={hdmi.openMode === mode ? 'check' : 'circle'} size={32} />
-                </div>
-                <p class="choice__text">{text}</p>
-              </Card>
-            ))}
-          </div>
-          <h2 class="label settings__label">Vista previa en Inicio</h2>
-          {TOGGLES.map(({ key, title, text }) => (
+        <FocusGroup focusKey="settings:menu" className="settings__menu">
+          {IDS.map((id) => (
             <Card
-              key={key}
-              id={key}
-              className={`toggle${hdmi[key] ? ' is-on' : ''}`}
-              onPress={() => settings.updateHdmi({ [key]: !hdmi[key] })}
+              key={id}
+              id={`section:${id}`}
+              className={`settings__section${id === section ? ' is-current' : ''}`}
+              onFocus={() => goTo({ name: 'settings', section: id })}
             >
-              <div>
-                <b class="toggle__title">{title}</b>
-                <span class="toggle__text">{text}</span>
-              </div>
-              <span class="switch" />
+              {SECTIONS[id].title}
             </Card>
           ))}
+        </FocusGroup>
+        <div class="settings__content" key={section}>
+          <Section />
         </div>
       </div>
     </Screen>

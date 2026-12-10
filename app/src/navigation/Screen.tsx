@@ -9,10 +9,13 @@ import { type ComponentChildren, createContext } from 'preact';
 import { useContext, useEffect, useMemo } from 'preact/hooks';
 import { readJson, writeJson } from '../services/storage';
 
+/** How long the other cards leave the focus to the one that had it last time. */
+const WAIT_FOR_WANTED_MS = 300;
+
 interface ScreenState {
   name: string;
   groupKey: string;
-  /** The card that had the focus last time, until it gets it back or the user moves. */
+  /** The card that had the focus last time, until it gets it back or takes too long to show up. */
   wanted: string | undefined;
   /** Some card already took the initial focus. */
   claimed: boolean;
@@ -44,7 +47,7 @@ export function useInitialFocus(focusKey: string): void {
     const current = getCurrentFocusKey();
     const isWanted = screen.wanted === focusKey;
     const isNowhere = current === screen.groupKey || !doesFocusableExist(current);
-    if (!isWanted && (screen.claimed || !isNowhere)) return;
+    if (!isWanted && (screen.wanted || screen.claimed || !isNowhere)) return;
     screen.claimed = true;
     if (isWanted) screen.wanted = undefined;
     setFocus(focusKey);
@@ -65,13 +68,13 @@ export function Screen({ name, children }: { name: string; children: ComponentCh
     [],
   );
   useEffect(() => {
-    // The wanted card, if it registered first, is already taking the focus.
-    if (!state.claimed) setFocus(group.focusKey);
     const stopWanting = () => {
       state.wanted = undefined;
+      if (!state.claimed) setFocus(group.focusKey);
     };
-    window.addEventListener('keydown', stopWanting);
-    return () => window.removeEventListener('keydown', stopWanting);
+    if (!state.wanted) stopWanting();
+    const timer = setTimeout(stopWanting, WAIT_FOR_WANTED_MS);
+    return () => clearTimeout(timer);
   }, []);
   return (
     <ScreenContext.Provider value={state}>

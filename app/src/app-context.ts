@@ -4,17 +4,22 @@ import type { AppsService } from './services/apps';
 import type { HdmiService } from './services/hdmi';
 import type { House } from './services/house';
 import type { SettingsService } from './services/settings';
+import type { WeatherService } from './services/weather';
+
+export type SettingsSection = 'hdmi' | 'clock';
 
 export type Route =
   | { name: 'home' }
   | { name: 'apps' }
-  | { name: 'settings' }
+  | { name: 'settings'; section: SettingsSection }
+  | { name: 'city' }
   | { name: 'overlay'; sourceId: string };
 
 export interface AppContextValue {
   apps: AppsService;
   hdmi: HdmiService;
   settings: SettingsService;
+  weather: WeatherService;
   house: House | null;
   goTo(route: Route): void;
   openApp(appId: string): void;

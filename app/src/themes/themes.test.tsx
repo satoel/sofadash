@@ -14,7 +14,9 @@ const catalog: WidgetCatalog = {
 };
 
 test('the default theme is valid', () => {
-  expect(validateLayout(defaultTheme.layouts.home, Object.keys(createWidgets(null)))).toEqual([]);
+  expect(
+    validateLayout(defaultTheme.layouts.home, Object.keys(createWidgets(null, false))),
+  ).toEqual([]);
 });
 
 test('rejects unknown widgets, containers and oversized layouts', () => {

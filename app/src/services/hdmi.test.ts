@@ -67,7 +67,7 @@ test('the live input is the focused one, then the last opened, then the first wi
 test('nothing is live without signal or with the preview turned off', async () => {
   expect((await setup([source(1, false)])).hdmi.store.get().liveId).toBe(null);
   const { hdmi, settings } = await setup();
-  settings.updateHdmi({ livePreview: false });
+  settings.update('hdmi', { livePreview: false });
   expect(hdmi.store.get().liveId).toBe(null);
 });
 
@@ -88,7 +88,7 @@ test('it is heard only after 300 ms of focus, and goes silent at once', async ()
 
 test('sound on focus can be turned off', async () => {
   const { hdmi, tv, settings } = await setup();
-  settings.updateHdmi({ soundOnFocus: false });
+  settings.update('hdmi', { soundOnFocus: false });
   hdmi.attach('HDMI2', rect);
   hdmi.setFocus('HDMI2');
   vi.advanceTimersByTime(1000);

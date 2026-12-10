@@ -1,15 +1,16 @@
 import type { House } from '../services/house';
 import type { WidgetCatalog } from '../themes/Layout';
 import { Clock } from './Clock';
-import { HouseStatus, HouseSummary, Scenes, Weather } from './house';
+import { HouseStatus, HouseSummary, Scenes } from './house';
 import { KeyHints } from './KeyHints';
 import { LauncherRow } from './LauncherRow';
+import { Weather } from './Weather';
 
-export function createWidgets(house: House | null): WidgetCatalog {
+export function createWidgets(house: House | null, hasWeather: boolean): WidgetCatalog {
   const isVisible = () => house !== null;
   return {
     clock: { component: Clock },
-    weather: { component: Weather, isVisible },
+    weather: { component: Weather, isVisible: () => hasWeather },
     'ha.status': { component: HouseStatus, isVisible },
     'house.summary': { component: HouseSummary, isVisible },
     scenes: { component: Scenes, isVisible },

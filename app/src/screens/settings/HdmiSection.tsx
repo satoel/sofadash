@@ -34,13 +34,22 @@ export function HdmiSection() {
         />
       </div>
       <h2 class="label settings__label">Vista previa</h2>
-      <Toggle
-        id="livePreview"
-        title="Imagen en vivo"
-        text="Muestra lo que pasa en la entrada aunque no la abras"
-        on={hdmi.livePreview}
-        onPress={() => settings.update('hdmi', { livePreview: !hdmi.livePreview })}
-      />
+      <div class="inputs">
+        <Toggle
+          id="livePreview"
+          title="Imagen en vivo"
+          text="En la tarjeta de la entrada, en Inicio"
+          on={hdmi.livePreview}
+          onPress={() => settings.update('hdmi', { livePreview: !hdmi.livePreview })}
+        />
+        <Toggle
+          id="floating"
+          title="Imagen flotante"
+          text="En chico, también en las demás pantallas"
+          on={hdmi.floating}
+          onPress={() => settings.update('hdmi', { floating: !hdmi.floating })}
+        />
+      </div>
       <h2 class="label settings__label">Sonido de la vista previa</h2>
       <div class="row">
         {SOUNDS.map(({ value, title }) => (

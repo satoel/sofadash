@@ -49,9 +49,9 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-09 | Cambiar de tema en vivo desde Ajustes; volver al tema Sofadash si uno falla o con Back sostenido 5 s | Debe | 0.3 |
 | RF-10 | Listar y abrir módulos de TizenBrew directo (appControl) | Debe | 0.3 |
 | RF-11 | Volver al último elemento en foco al regresar a Sofadash | Debe | 0.2 |
-| RF-12 | Teclas de colores como atajos opcionales y configurables. Algunos controles las tienen detrás de otro botón: todo se alcanza también con flechas, OK y Back | Podría | 0.3.4 |
+| RF-12 | Teclas de colores como atajos opcionales y configurables. Algunos controles las tienen detrás de otro botón: todo se alcanza también con flechas, OK y Back | Podría | 0.3.5 |
 | RF-34 | Panel de diagnóstico (tiempos de arranque, HDMI, teclas) con ↑ ↑ ↓ ↓ ← → ← → o desde Ajustes › Sistema | Debe | 0.3.1 |
-| RF-35 | La imagen de la entrada no corta la cinta de apps y sigue a la vista, en chico, en las demás pantallas | Debe | 0.3.2 |
+| RF-35 | La imagen de la entrada no corta la cinta de apps y sigue a la vista, en chico, en las demás pantallas (se apaga con "Imagen flotante") | Debe | 0.3.2 |
 | RF-36 | Íconos animados del clima (sol, luna, nubes, niebla, llovizna, lluvia, lluvia helada, nieve, tormenta y granizo) | Debe | 0.3.2 |
 | RF-13 | Vincular Home Assistant a mano (URL + token) y validar con `auth_ok` | Debe | 0.4 |
 | RF-14 | Vincular Home Assistant por QR desde el celular | Debe | 0.5 |
@@ -114,8 +114,9 @@ La versión 0.3 se reparte en entregas chicas:
 | 0.3.0 | Fijar, mover y ocultar apps (RF-03), entradas chicas sin imagen (RF-33), nombres de entradas (RF-07) | Hecha, probada en la tele |
 | 0.3.1 | Limpieza del código, tests de punta a punta y uso sin teclas de colores (RF-34) | Hecha, probada en la tele |
 | 0.3.2 | Vista previa en todas las pantallas (RF-35), sonido a elección (RF-05), íconos del clima (RF-36) | Hecha, a probar en la tele |
-| 0.3.3 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Pendiente |
-| 0.3.4 | Módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Pendiente |
+| 0.3.3 | Imagen flotante configurable (RF-35) | Hecha, a probar en la tele |
+| 0.3.4 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Pendiente |
+| 0.3.5 | Módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Pendiente |
 
 Para la fase 2: con la imagen en su propia fila, el bloque Casa ya no entra encima (los datos de ejemplo de `npm run dev` se pasan del alto). Va en el espacio libre a la derecha de la imagen.
 

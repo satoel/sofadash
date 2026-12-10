@@ -16,6 +16,10 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.3.3 · Imagen flotante
+
+- [ ] Ajustes › Entradas HDMI › Imagen flotante: al apagarla, la imagen chica desaparece en el momento y en el Inicio sigue en vivo.
+
 ## 0.3.2 · Vista previa, sonido y clima
 
 - [ ] En el Inicio, recorrer la fila de apps hasta el final: ninguna tarjeta se corta y la imagen de la entrada no se mueve. ↑ llega a la entrada.

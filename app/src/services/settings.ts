@@ -8,6 +8,8 @@ export interface Settings {
   hdmi: {
     openMode: 'overlay' | 'direct';
     livePreview: boolean;
+    /** Keeps the live preview, in small, on the screens other than the home. */
+    floating: boolean;
     /** When the live preview is heard. */
     sound: 'focus' | 'always' | 'never';
     /** By input id. */
@@ -29,7 +31,14 @@ type Section = Exclude<keyof Settings, 'configVersion'>;
 
 export const DEFAULT_SETTINGS: Settings = {
   configVersion: 1,
-  hdmi: { openMode: 'overlay', livePreview: true, sound: 'focus', names: {}, hidden: [] },
+  hdmi: {
+    openMode: 'overlay',
+    livePreview: true,
+    floating: true,
+    sound: 'focus',
+    names: {},
+    hidden: [],
+  },
   dock: { pinned: null, hidden: [] },
   clock: { format: '24h' },
   weather: { enabled: true, unit: 'celsius', city: null },

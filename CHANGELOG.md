@@ -2,6 +2,10 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.3.3 · 2026-12-10
+
+- Ajustes › Entradas HDMI › Imagen flotante: elige si la imagen sigue a la vista fuera del Inicio.
+
 ## 0.3.2 · 2026-12-10
 
 - La imagen de la entrada va arriba y la cinta de apps ocupa todo el ancho: ninguna tarjeta queda cortada.

@@ -75,6 +75,28 @@ test('the input goes on playing, in small and silent, on the other screens', asy
   expect(await isMuted(page)).toBe(true);
 });
 
+test('the floating picture can be turned off, and that is remembered', async ({ remote, page }) => {
+  await remote.moveTo('Ajustes', 'ArrowDown');
+  await remote.press('Enter', 'ArrowRight');
+  await expect(page.locator('.mini-preview')).toHaveCount(1);
+  await remote.moveTo('Imagen en vivo', 'ArrowDown');
+  await remote.moveTo('Imagen flotante', 'ArrowRight');
+  await page.evaluate(() => (window.tv.calls = []));
+  await remote.press('Enter');
+  await expect(page.locator('.mini-preview')).toHaveCount(0);
+  await expect.poll(async () => (await calls(page)).join()).toContain('hide');
+  expect(await isMuted(page)).toBe(false);
+  await pressBack(page);
+  await expect(page.locator('.source')).toContainText('En vivo');
+  await expect.poll(async () => (await calls(page)).join()).toContain('"416px","234px"');
+  await page.reload();
+  await expect(page.locator('.source')).toContainText('En vivo');
+  await remote.moveTo('Ajustes', 'ArrowDown');
+  await remote.press('Enter');
+  await remote.expectTitle('Entradas HDMI');
+  await expect(page.locator('.mini-preview')).toHaveCount(0);
+});
+
 test('the sound of the input can be left always on', async ({ remote, page }) => {
   await remote.moveTo('Ajustes', 'ArrowDown');
   await remote.press('Enter', 'ArrowRight');

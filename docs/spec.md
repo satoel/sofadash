@@ -46,7 +46,7 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-06 | Abrir una entrada en modo **overlay** (dentro de Sofadash, con avisos encima) o **directo** (visor nativo), según Ajustes; overlay por defecto | Debe | 0.2 |
 | RF-07 | Nombrar las entradas (atajos: PlayStation, Xbox, Switch, PC, Chromecast, Apple TV, Otro) | Debe | 0.3 |
 | RF-08 | Sistema de temas: tokens, layouts declarativos, CSS acotado; el tema Sofadash es el primero hecho con el sistema | Debe | 0.2 |
-| RF-09 | Cambiar de tema en vivo desde Ajustes; volver al tema Sofadash si uno falla o con Back sostenido 5 s | Debe | 0.3 |
+| RF-09 | Cambiar de tema en vivo desde Ajustes; volver al tema Sofadash si uno falla o con ↓ ↓ ↑ ↑ → ← → ← | Debe | 0.3.4 |
 | RF-10 | Listar y abrir módulos de TizenBrew directo (appControl) | Debe | 0.3 |
 | RF-11 | Volver al último elemento en foco al regresar a Sofadash | Debe | 0.2 |
 | RF-12 | Teclas de colores como atajos opcionales y configurables. Algunos controles las tienen detrás de otro botón: todo se alcanza también con flechas, OK y Back | Podría | 0.3.5 |
@@ -115,7 +115,7 @@ La versión 0.3 se reparte en entregas chicas:
 | 0.3.1 | Limpieza del código, tests de punta a punta y uso sin teclas de colores (RF-34) | Hecha, probada en la tele |
 | 0.3.2 | Vista previa en todas las pantallas (RF-35), sonido a elección (RF-05), íconos del clima (RF-36) | Hecha, a probar en la tele |
 | 0.3.3 | Imagen flotante configurable (RF-35) | Hecha, a probar en la tele |
-| 0.3.4 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Pendiente |
+| 0.3.4 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Hecha, a probar en la tele |
 | 0.3.5 | Módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Pendiente |
 
 Para la fase 2: con la imagen en su propia fila, el bloque Casa ya no entra encima (los datos de ejemplo de `npm run dev` se pasan del alto). Va en el espacio libre a la derecha de la imagen.

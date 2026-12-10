@@ -47,7 +47,7 @@ mi-tema/
 
 - `id`: `autor.nombre`, en minúsculas. Único.
 - `sofadashApi`: rango SemVer de la API de temas que soporta. Sofadash no instala un tema incompatible y lo explica en pantalla.
-- `settings`: opciones que el usuario cambia desde Ajustes sin editar el tema. Cada una pisa un token o agrega una clase `data-*` a la raíz.
+- `settings`: opciones que el usuario cambia desde Ajustes sin editar el tema. Por ahora hay un solo tipo, `color`, que pisa un token; `enum`, que agrega un atributo `data-*` a la raíz, está pendiente.
 
 ### `tokens.json`
 
@@ -90,7 +90,7 @@ Contenedores: `column`, `row`, `grid` (con `columns`), `stack` (capas superpuest
 
 `gap` es una propiedad del layout, no CSS: el renderizador la aplica con márgenes, porque Chromium M69 no soporta `gap` en flexbox.
 
-Límites: profundidad máxima 8, hasta 60 nodos por layout.
+Límites: profundidad máxima 8, hasta 60 nodos por layout. El Inicio tiene que incluir el widget `keyhints`, que es la entrada a Ajustes: sin él no se podría cambiar de tema.
 
 ## Catálogo de widgets (API de temas 1.0)
 
@@ -103,7 +103,7 @@ Límites: profundidad máxima 8, hasta 60 nodos por layout.
 | `house.rooms` | Ambientes y sus entidades (pantalla Casa) | `rail-grid`, `tabs` |
 | `scenes` | Escenas y scripts de Home Assistant | `pills`, `cards` |
 | `launcher.row` | Las entradas HDMI en una fila y, debajo, las apps fijadas y "Todas las apps" | `tiles`, `icons` |
-| `launcher.grid` | Lo mismo en grilla | `tiles`, `posters` |
+| `launcher.grid` | Las entradas a la izquierda y las apps en grilla, con desplazamiento vertical. `rows`: filas a la vista (3) | `tiles` (`posters`, pendiente) |
 | `hdmi.live` | Una entrada en vivo, suelta (para layouts que la quieren grande) | `tile`, `hero` |
 | `tizenbrew.modules` | Módulos de TizenBrew | `tiles`, `list` |
 | `nowplaying` | Lo que suena (Spotify u otro `media_player`) | `bar`, `card` |
@@ -115,14 +115,14 @@ Reglas de los widgets:
 - Cada widget declara de qué función depende (`requires`). Si esa función está apagada (por ejemplo, Home Assistant o una de sus funciones, ver `docs/home-assistant.md`), el widget no se dibuja, y un contenedor que queda vacío tampoco. Ningún tema puede dejar huecos.
 - Cada widget define sus elementos enfocables y su acción con OK. El tema no puede cambiar comportamientos, solo cuáles widgets hay, dónde y cómo se ven.
 - Las tarjetas HDMI dentro de `launcher.*` o `hdmi.live` siguen las reglas de `docs/hdmi.md`: la imagen en vivo es un rectángulo sin escala ni esquinas redondeadas.
-- Clases CSS estables para que `theme.css` pueda ajustar: `.w-<widget>`, `.v-<variante>`, `.is-focused`, `.is-on` (algo encendido), `.is-live`.
+- Clases CSS estables para que `theme.css` pueda ajustar: `.w-<widget>`, `.v-<variante>`, `.is-focused`, `.is-on` (algo encendido), `.is-live`, y las de las tarjetas: `.tile`, `.tile__icon`, `.tile__name`, `.source`.
 - Los avisos no son un widget del layout: son una capa propia de Sofadash. El tema solo les da estilo con los tokens `notification.*` (fondo, borde, radio, sombra). Tamaño, posición, transparencia y duración los elige el usuario en Ajustes › Avisos.
 - Un widget nuevo en Sofadash es un cambio **minor** de la API de temas; cambiar o sacar uno es **major**.
 
 ## `theme.css`
 
-- Al instalar se le agrega el prefijo `[data-theme="<id>"]` a cada regla: no puede tocar otros temas ni Ajustes.
-- Prohibido: `@import`, `url()` a otros dominios (solo `assets/` del tema), `position: fixed`, `!important` sobre las clases de foco. El validador rechaza el tema y dice por qué.
+- Al instalar se le agrega el prefijo `[data-theme="<id>"]` a cada regla: no puede tocar otros temas ni Ajustes. Solo se usan las reglas comunes y las de `@media`; el resto (`@keyframes`, `@font-face`) se descarta.
+- Prohibido: `@import`, `url()` (hasta que los temas puedan traer `assets/`), `position: fixed`, `!important` y los escapes con `\`. El validador rechaza el tema y dice por qué.
 - Las reglas de Chromium M69 aplican igual: sin `backdrop-filter`, sin `gap` en flexbox, solo animar `transform` y `opacity`.
 
 ## Instalar, actualizar y cambiar
@@ -131,7 +131,7 @@ Reglas de los widgets:
 - **Validación al instalar:** esquema de `theme.json`, `sofadashApi` compatible, layouts dentro de los límites, widgets existentes, CSS permitido, tamaño total de 2 MB o menos.
 - **Guardado:** el tema queda guardado en la tele. Abre sin internet y no se vuelve a bajar en cada arranque.
 - **Cambio en vivo:** cambiar de tema no reinicia la app. Se reemplazan tokens, CSS y layouts, y el foco vuelve al primer elemento del Inicio.
-- **Seguro:** si un tema tira error al dibujar, Sofadash vuelve al tema Sofadash y avisa. Mantener Back 5 segundos en el Inicio vuelve al tema Sofadash en cualquier momento.
+- **Seguro:** si un tema tira error al dibujar, Sofadash vuelve al tema Sofadash y avisa. La secuencia ↓ ↓ ↑ ↑ → ← → ← vuelve al tema Sofadash en cualquier momento. Reemplaza a mantener Back 5 segundos: en el Inicio, Back cierra Sofadash apenas se aprieta.
 - **Actualizaciones:** Ajustes muestra si hay versión nueva de un tema instalado desde GitHub. No se actualiza solo.
 
 ## Temas incluidos

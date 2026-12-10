@@ -16,6 +16,16 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.3.4 · Temas
+
+- [ ] Ajustes › Apariencia y temas: al elegir Grilla cambian los colores en el momento, y al volver, el Inicio es la grilla.
+- [ ] En Grilla, la imagen de la entrada llena justo su tarjeta y se escucha con el foco encima.
+- [ ] Con más de nueve apps fijadas, la grilla se desplaza y la imagen no se mueve. ↓ desde la última llega a Ajustes.
+- [ ] El color de acento y el tema siguen igual al reabrir Sofadash.
+- [ ] ↓ ↓ ↑ ↑ → ← → ← vuelve al tema Sofadash.
+- [ ] El foco se mueve igual de rápido que antes en todas las pantallas (cambió cómo mide las tarjetas).
+- [ ] Mantener Back 5 segundos en el Inicio: ¿qué hace la tele? (Para saber si alguna vez puede ser un atajo.)
+
 ## 0.3.3 · Imagen flotante
 
 - [ ] Ajustes › Entradas HDMI › Imagen flotante: al apagarla, la imagen chica desaparece en el momento y en el Inicio sigue en vivo.

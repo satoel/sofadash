@@ -2,6 +2,13 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.3.4 · 2026-12-10
+
+- Ajustes › Apariencia y temas: cambia de tema en el momento y elige el color de acento.
+- Tema nuevo, Grilla: la entrada en grande a la izquierda y las apps en grilla.
+- ↓ ↓ ↑ ↑ → ← → ← vuelve al tema Sofadash desde cualquier pantalla.
+- Por dentro: los temas pueden traer `theme.css`, limitado al Inicio.
+
 ## 0.3.3 · 2026-12-10
 
 - Ajustes › Entradas HDMI › Imagen flotante: elige si la imagen sigue a la vista fuera del Inicio.

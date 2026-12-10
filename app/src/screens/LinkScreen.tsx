@@ -123,6 +123,11 @@ export function LinkScreen({ from }: { from: 'settings' | 'setup' }) {
                 {t('Probar de nuevo')}
               </Card>
             )}
+            {isOver(stage) && (
+              <Card id="sign-in" className="pill" onPress={() => goTo({ name: 'sign-in', from })}>
+                {t('Vincular desde la tele')}
+              </Card>
+            )}
             <Card id="cancel" className="pill" onPress={() => goTo(back)}>
               {t('Cancelar')}
             </Card>

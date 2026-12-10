@@ -80,6 +80,8 @@ Sofadash walks you through language, city, clock, theme, layout, HDMI inputs and
 3. Enter your Home Assistant address. An IP works best: `192.168.0.10:8123`.
 4. Sign in as usual.
 
+No phone at hand, or no QR code? Choose **Link from the TV** and type your username and password with the remote. The password is not saved.
+
 Sign in with a user that is not an administrator: the TV gets that user's permissions.
 
 ### 5. Start the TV in Sofadash (optional)
@@ -107,7 +109,7 @@ The color keys are optional shortcuts. Choose what they do in **Settings › Col
 | Problem | Try this |
 |---|---|
 | Apps2Samsung cannot find or reach the TV | Check that the Host PC IP is your computer's, and restart the TV by holding the power button. |
-| The QR code does not show up | Take a photo of the gray text under the message and [open an issue](https://github.com/satoel/sofadash/issues). It says which step failed. |
+| The QR code does not show up | Use **Link from the TV** instead. To help us fix it, take a photo of the gray text under the message and [open an issue](https://github.com/satoel/sofadash/issues): it says which step failed. |
 | The TV cannot find Home Assistant | Use its IP instead of a name such as `homeassistant.local`. |
 | It feels slow | Set the background to **Still** or **Plain** in **Settings › Look and themes**, or pick a theme without motion. |
 | The HDMI picture lags while you play | Choose **Direct HDMI** in **Settings › HDMI inputs**. |

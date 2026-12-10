@@ -50,6 +50,8 @@ afterEach(() => {
 test.each([
   ['192.168.0.10:8123', 'http://192.168.0.10:8123'],
   [' https://casa.example/lovelace/0 ', 'https://casa.example'],
+  ['192.168.0.10', 'http://192.168.0.10:8123'],
+  ['HomeAssistant.local/', 'http://homeassistant.local:8123'],
   ['', null],
   ['http://', null],
   ['javascript:alert(1)', null],

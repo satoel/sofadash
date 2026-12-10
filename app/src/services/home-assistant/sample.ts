@@ -54,6 +54,7 @@ export function createSampleHome(): HomeAssistantService {
   return {
     store,
     start() {},
+    signIn: async () => ({ status: 'wrong' }),
     link: async () => {},
     forget: log('forget'),
     toggle: log('toggle'),

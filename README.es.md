@@ -80,6 +80,8 @@ Sofadash te guía para elegir idioma, ciudad, hora, tema, layout, entradas HDMI 
 3. Poné la dirección de tu Home Assistant, mejor con IP: `192.168.0.10:8123`.
 4. Entrá con tu usuario, como siempre.
 
+¿No tenés el celular a mano o no aparece el QR? Elegí **Vincular desde la tele** y escribí tu usuario y contraseña con el control. La contraseña no se guarda.
+
 Conviene usar un usuario que no sea administrador: la tele queda con sus permisos.
 
 ### 5. Que la tele arranque en Sofadash (opcional)
@@ -107,7 +109,7 @@ Las teclas de colores son atajos opcionales. Elegí qué hacen en **Ajustes › 
 | Problema | Probá esto |
 |---|---|
 | Apps2Samsung no encuentra la tele | Fijate que la Host PC IP sea la de tu computadora, y reiniciá la tele manteniendo el botón de encendido. |
-| No aparece el QR | Sacale una foto al texto gris que sale debajo del mensaje y [abrí un issue](https://github.com/satoel/sofadash/issues). Dice qué paso falló. |
+| No aparece el QR | Usá **Vincular desde la tele**. Para ayudarnos a arreglarlo, sacale una foto al texto gris que sale debajo del mensaje y [abrí un issue](https://github.com/satoel/sofadash/issues): dice qué paso falló. |
 | La tele no encuentra Home Assistant | Usá la IP en vez de un nombre como `homeassistant.local`. |
 | Va lento | Poné el fondo en **Quieto** o **Liso** en **Ajustes › Apariencia y temas**, o elegí un tema sin movimiento. |
 | El HDMI tiene retraso al jugar | Elegí **HDMI directo** en **Ajustes › Entradas HDMI**. |

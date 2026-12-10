@@ -34,7 +34,18 @@ async function installFakeHouse(page: Page): Promise<FakeHouse> {
     };
     return route.fulfill({ headers: cors, json: replies[path] || {} });
   });
-  await page.route(`${HOUSE}/auth/*`, (route) =>
+  await page.route(`${HOUSE}/auth/login_flow**`, (route) => {
+    const { password } = route.request().postDataJSON() || {};
+    const form = { type: 'form', flow_id: 'f1', step_id: 'init', errors: {} };
+    const json =
+      password === undefined
+        ? form
+        : password === 'Ab1'
+          ? { type: 'create_entry', flow_id: 'f1', result: 'a-code' }
+          : { ...form, errors: { base: 'invalid_auth' } };
+    return route.fulfill({ headers: cors, json });
+  });
+  await page.route(`${HOUSE}/auth/token`, (route) =>
     route.fulfill({ headers: cors, json: { access_token: 'short', refresh_token: 'refresh' } }),
   );
 
@@ -159,4 +170,72 @@ test('can be turned off and forgotten, leaving no holes', async ({ remote, page 
   await remote.press('Enter', 'Enter');
   await expect(page.locator('.settings__content')).toContainText('Vincular Home Assistant');
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('lasting');
+});
+
+test('links from the TV, with a password', async ({ remote, house, page }) => {
+  // Typing key by key takes a while.
+  test.slow();
+  const type = async (text: string) => {
+    for (const character of text) {
+      // By name, as arrows have their own tests.
+      const keys = await page.locator('.keyboard--full .keyboard__key').allInnerTexts();
+      const to = keys.indexOf(character);
+      expect(to).toBeGreaterThanOrEqual(0);
+      for (let tries = 0; tries < 30; tries++) {
+        const from = await page
+          .locator('.keyboard--full .keyboard__key')
+          .evaluateAll((all) => all.findIndex((key) => key.classList.contains('is-focused')));
+        if (from === to) break;
+        const [row, wanted] = [Math.floor(from / 10), Math.floor(to / 10)];
+        if (from < 0 || row > wanted || from >= 40) await remote.press('ArrowUp');
+        else if (row < wanted) await remote.press('ArrowDown');
+        else await remote.press(from < to ? 'ArrowRight' : 'ArrowLeft');
+      }
+      await remote.press('Enter');
+    }
+  };
+  const next = async (text: string) => {
+    await remote.press(...Array(6).fill('ArrowUp'));
+    await remote.moveTo(text, 'ArrowRight');
+    await remote.press('Enter');
+    await remote.press('ArrowLeft');
+  };
+  await openSection(remote);
+  await remote.moveTo('Vincular desde la tele', 'ArrowDown');
+  await remote.press('Enter');
+  await remote.expectTitle('Dirección de Home Assistant');
+  await type('ha.test');
+  await next('Siguiente');
+  await remote.expectTitle('Usuario');
+  await type('ana');
+  await next('Siguiente');
+  await remote.expectTitle('Contraseña');
+  await type('a');
+  await next('Entrar');
+  await expect(page.locator('.sign-in__problem')).toContainText('No es correcto');
+  await remote.moveTo('Borrar', 'ArrowDown');
+  await remote.press('Enter');
+  await remote.moveTo('ABC', 'ArrowLeft');
+  await remote.press('Enter');
+  await type('A');
+  await expect(page.locator('.typing__text')).toHaveText('A');
+  await remote.moveTo('abc', 'ArrowDown');
+  await remote.press('Enter');
+  await type('b1');
+  await expect(page.locator('.typing__text')).toHaveText('••1');
+  await next('Entrar');
+  await expect(page.locator('.settings__content')).toContainText('Conectado · ha.test:8123');
+  expect(house.tokens).toEqual(['short', 'lasting']);
+  const saved = await page.evaluate(() => JSON.stringify(localStorage));
+  expect(saved).not.toContain('Ab1');
+});
+
+test('when there is no QR, the TV offers the other way', async ({ remote, page }) => {
+  await page.route('http://127.0.0.1:8099/app/*', (route) => route.abort());
+  await openSection(remote);
+  await remote.press('Enter');
+  await expect(page.locator('.link__problem')).toContainText('Failed to fetch', { timeout: 20000 });
+  await remote.moveTo('Vincular desde la tele', 'ArrowLeft');
+  await remote.press('Enter');
+  await remote.expectTitle('Dirección de Home Assistant');
 });

@@ -1,25 +1,28 @@
 'use strict';
 /*
- * Runs in the TV's own Node. Its only job, for now, is linking Home Assistant: for a few minutes
+ * Runs in the TV's own Node: 4.4 on Tizen 5.5, which cannot even parse destructuring, default
+ * parameters or spread, and has no URL. The build refuses what it cannot translate for it.
+ *
+ * Its only job, for now, is linking Home Assistant: for a few minutes
  * it serves a page to the phone and hands what the user enters there to the app. One file and
  * no dependencies: nothing installs them on the TV.
  */
-const http = require('http');
-const https = require('https');
-const os = require('os');
-const querystring = require('querystring');
-const crypto = require('crypto');
-const { URL } = require('url');
+var http = require('http');
+var https = require('https');
+var os = require('os');
+var querystring = require('querystring');
+var crypto = require('crypto');
+var parseUrl = require('url').parse;
 
-const PORT = 8099;
-const SESSION_MS = 5 * 60 * 1000;
+var PORT = 8099;
+var SESSION_MS = 5 * 60 * 1000;
 /** Time for the phone to load the last page. */
-const GOODBYE_MS = 10 * 1000;
-const PROBE_MS = 6000;
-const MAX_WRONG_PINS = 5;
-const MAX_BODY = 8192;
+var GOODBYE_MS = 10 * 1000;
+var PROBE_MS = 6000;
+var MAX_WRONG_PINS = 5;
+var MAX_BODY = 8192;
 
-const TEXTS = {
+var TEXTS = {
   es: {
     title: 'Conectá tu Home Assistant',
     pin: 'Código que muestra la tele',
@@ -129,9 +132,9 @@ const TEXTS = {
 };
 
 /** Of whoever is linking: there is only one at a time. */
-let texts = TEXTS.es;
+var texts = TEXTS.es;
 
-const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+var escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 function page(content) {
   return `<!doctype html><html><meta charset="utf-8">
@@ -147,8 +150,8 @@ details{margin-top:32px}summary{color:#9AA0A8}.error{padding:14px;border-radius:
 }
 
 function formPage(values, error) {
-  const url = escapeHtml(values.url || '');
-  const pin = escapeHtml(values.pin || '');
+  var url = escapeHtml(values.url || '');
+  var pin = escapeHtml(values.pin || '');
   return page(`<h1>${texts.title}</h1>
 ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
 <form method="post" action="/link" autocomplete="off">
@@ -164,64 +167,65 @@ ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
 <script>if(/^#\\d{4}$/.test(location.hash))document.getElementById('pin').value=location.hash.slice(1)</script>`);
 }
 
-const donePage = () => page(`<h1>${texts.done}</h1><p>${texts.look}</p>`);
-const closedPage = () =>
-  page(
-    '<h1>El código venció</h1><p>Pedí otro en la tele: Ajustes › Home Assistant › Vincular.</p>',
-  );
+var donePage = () => page(`<h1>${texts.done}</h1><p>${texts.look}</p>`);
+var closedPage = () => page(`<h1>${texts.closed}</h1><p>${texts.again}</p>`);
 
-/** "192.168.0.10:8123/lovelace" becomes "http://192.168.0.10:8123". Null if it makes no sense. */
+/**
+ * "192.168.0.10/lovelace" becomes "http://192.168.0.10:8123". Null if it makes no sense.
+ * The same as in app/src/services/home-assistant/address.ts.
+ */
 function normalizeUrl(text) {
-  const trimmed = String(text || '').trim();
-  if (!trimmed) return null;
-  try {
-    const url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`);
-    return url.hostname && !url.username ? url.origin : null;
-  } catch (error) {
-    return null;
-  }
+  var parts = /^(?:(https?):\/\/)?([a-z0-9.-]+|\[[0-9a-f:]+\])(?::(\d{1,5}))?(?:\/.*)?$/i.exec(
+    String(text || '').trim()
+  );
+  if (!parts) return null;
+  var port = parts[3] || (parts[1] ? '' : '8123');
+  return `${parts[1] || 'http'}://${parts[2]}${port && `:${port}`}`.toLowerCase();
 }
 
 /** Whether there is a Home Assistant there, as seen from the TV. */
 function probeHomeAssistant(url, callback) {
-  let pending = true;
-  const answer = (ok) => {
+  var pending = true;
+  var answer = (ok) => {
     if (pending) callback(ok);
     pending = false;
   };
-  const client = url.indexOf('https:') === 0 ? https : http;
-  const request = client.get(`${url}/auth/providers`, (response) => {
+  var client = url.indexOf('https:') === 0 ? https : http;
+  var target = parseUrl(`${url}/auth/providers`);
+  // Only to know whether it is there: nothing is sent. Old Nodes do not know today's authorities.
+  target.rejectUnauthorized = false;
+  var request = client.get(target, (response) => {
     response.resume();
     answer(response.statusCode === 200);
   });
-  request.setTimeout(PROBE_MS, () => request.destroy());
+  request.setTimeout(PROBE_MS, () => request.abort());
   request.on('error', () => answer(false));
   request.on('close', () => answer(false));
 }
 
 /** The TV's address in the house. Wi-Fi and cable first, over any virtual interface. */
 function findAddress(callback) {
-  const found = [];
-  let interfaces = {};
+  var found = [];
+  var interfaces = {};
   try {
     interfaces = os.networkInterfaces();
   } catch (error) {
     // Apps may not be allowed to look: some sandboxes answer with an exception.
     console.warn('Could not list the network interfaces', error);
   }
-  for (const name of Object.keys(interfaces)) {
-    for (const { family, internal, address } of interfaces[name]) {
-      if ((family === 'IPv4' || family === 4) && !internal) {
-        found.push({ address, rank: /^(wlan|eth|en|wl)/.test(name) ? 0 : 1 });
+  Object.keys(interfaces).forEach((name) => {
+    interfaces[name].forEach((one) => {
+      if ((one.family === 'IPv4' || one.family === 4) && !one.internal) {
+        found.push({ address: one.address, rank: /^(wlan|eth|en|wl)/.test(name) ? 0 : 1 });
       }
-    }
-  }
+    });
+  });
   found.sort((a, b) => a.rank - b.rank);
   if (found.length) return callback(found[0].address);
 
   // The TV's own API also knows it. TizenBrew asks it the same way.
-  const request = http.get('http://127.0.0.1:8001/api/v2/', (response) => {
-    let text = '';
+  var request = http.get('http://127.0.0.1:8001/api/v2/', (response) => {
+    var text = '';
     response.on('data', (chunk) => (text += chunk));
     response.on('end', () => {
       try {
@@ -235,7 +239,7 @@ function findAddress(callback) {
 }
 
 function readBody(request, callback) {
-  let body = '';
+  var body = '';
   request.on('data', (chunk) => {
     body += chunk;
     if (body.length > MAX_BODY) request.destroy();
@@ -252,13 +256,13 @@ function parseJson(text) {
 }
 
 function createLinkServer(options) {
-  const settings = Object.assign(
-    { port: PORT, sessionMs: SESSION_MS, findAddress, isLocal, onClose() {} },
-    options,
+  var settings = Object.assign(
+    { port: PORT, sessionMs: SESSION_MS, findAddress, isLocal, onClose: () => {} },
+    options
   );
-  let session = null;
-  let closing = null;
-  const server = http.createServer(handle);
+  var session = null;
+  var closing = null;
+  var server = http.createServer(handle);
 
   function isLocal(request) {
     return /^((::ffff:)?127\.|::1$)/.test(request.socket.remoteAddress || '');
@@ -304,14 +308,16 @@ function createLinkServer(options) {
 
   /** What the app on this same TV asks for. */
   function handleApp(path, body, response) {
-    const { pin, secret, language } = parseJson(body);
+    var fields = parseJson(body);
+    var pin = fields.pin;
+    var secret = fields.secret;
     if (path === '/app/start') {
       if (!/^\d{4}$/.test(pin) || String(secret).length < 16) return json(response, {}, 400);
-      texts = TEXTS[language] || TEXTS.es;
+      texts = TEXTS[fields.language] || TEXTS.es;
       settings.findAddress((address) => {
         if (!address) return json(response, { error: 'no-address' }, 500);
-        const origin = `http://${address}:${server.address().port}`;
-        const state = crypto.randomBytes(16).toString('hex');
+        var origin = `http://${address}:${server.address().port}`;
+        var state = crypto.randomBytes(16).toString('hex');
         session = { pin, secret, state, origin, status: 'waiting', url: null, wrongPins: 0 };
         scheduleClose(settings.sessionMs);
         json(response, { origin });
@@ -321,10 +327,12 @@ function createLinkServer(options) {
     if (!session || session.secret !== secret) return json(response, { status: 'gone' });
     if (path === '/app/stop') {
       session = null;
-      scheduleClose(0);
+      // Not at once: whoever stops one often starts another.
+      scheduleClose(GOODBYE_MS);
       return json(response, {});
     }
-    const { status, result } = session;
+    var status = session.status;
+    var result = session.result;
     if (status === 'done') {
       session = null;
       scheduleClose(GOODBYE_MS);
@@ -333,8 +341,11 @@ function createLinkServer(options) {
   }
 
   function handleForm(body, response) {
-    const { pin, url: typedUrl, token } = querystring.parse(body);
-    const values = { pin, url: typedUrl };
+    var fields = querystring.parse(body);
+    var pin = fields.pin;
+    var typedUrl = fields.url;
+    var token = fields.token;
+    var values = { pin, url: typedUrl };
     if (pin !== session.pin) {
       session.wrongPins++;
       if (session.wrongPins >= MAX_WRONG_PINS) {
@@ -343,20 +354,20 @@ function createLinkServer(options) {
       }
       return html(response, formPage({ url: typedUrl }, texts.badPin), 403);
     }
-    const url = normalizeUrl(typedUrl);
+    var url = normalizeUrl(typedUrl);
     if (!url) return html(response, formPage(values, texts.badUrl), 400);
 
-    const asked = session;
+    var asked = session;
     asked.status = 'opened';
     probeHomeAssistant(url, (isThere) => {
       if (session !== asked) return html(response, closedPage(), 410);
       if (!isThere) {
-        const hint = texts.notFound.replace('{url}', url);
+        var hint = texts.notFound.replace('{url}', url);
         return html(response, formPage(values, hint), 502);
       }
       if (token && token.trim()) return finish(response, { url, token: token.trim() });
       asked.url = url;
-      const query = querystring.stringify({
+      var query = querystring.stringify({
         client_id: `${asked.origin}/`,
         redirect_uri: `${asked.origin}/callback`,
         state: asked.state,
@@ -366,13 +377,8 @@ function createLinkServer(options) {
   }
 
   function handle(request, response) {
-    let url;
-    try {
-      url = new URL(request.url, 'http://tv');
-    } catch (error) {
-      return html(response, page('<h1>404</h1>'), 404);
-    }
-    const { pathname, searchParams } = url;
+    var url = parseUrl(request.url, true);
+    var pathname = url.pathname || '/';
     if (pathname.indexOf('/app/') === 0) {
       if (!settings.isLocal(request) || request.method !== 'POST') return json(response, {}, 403);
       return readBody(request, (body) => handleApp(pathname, body, response));
@@ -380,12 +386,12 @@ function createLinkServer(options) {
     if (!session) return html(response, closedPage(), 410);
     if (pathname === '/link' && request.method === 'POST') {
       return readBody(request, (body) =>
-        session ? handleForm(body, response) : html(response, closedPage(), 410),
+        session ? handleForm(body, response) : html(response, closedPage(), 410)
       );
     }
     if (pathname === '/callback') {
-      const code = searchParams.get('code');
-      if (!session.url || !code || searchParams.get('state') !== session.state) {
+      var code = url.query.code;
+      if (!session.url || !code || url.query.state !== session.state) {
         return html(response, formPage({}, texts.wrong), 400);
       }
       return finish(response, { url: session.url, code, clientId: `${session.origin}/` });
@@ -399,26 +405,32 @@ function createLinkServer(options) {
   }
 
   return {
-    listen(callback) {
+    listen: (callback) => {
       // Nobody asks for a link: no reason to stay.
       scheduleClose(30 * 1000);
       server.listen(settings.port, '0.0.0.0', callback);
       return server;
     },
-    close() {
+    close: () => {
       clearTimeout(closing);
       server.close();
     },
   };
 }
 
-let running = null;
+var running = null;
 
 function ensureRunning() {
   if (running) return;
   running = createLinkServer({
-    onClose() {
+    onClose: () => {
       running = null;
+      // So that the next launch starts it afresh.
+      try {
+        tizen.application.getCurrentApplication().exit();
+      } catch (error) {
+        console.warn('Could not leave', error);
+      }
     },
   });
   running.listen().on('error', (error) => {
@@ -433,14 +445,17 @@ function start() {
   ensureRunning();
 }
 
+function stop() {
+  if (running) running.close();
+  running = null;
+}
+
 module.exports = {
   createLinkServer,
   normalizeUrl,
   // Called by Tizen. Launching a service that already runs is a request.
   onStart: start,
   onRequest: ensureRunning,
-  onStop() {
-    if (running) running.close();
-    running = null;
-  },
+  onStop: stop,
+  onExit: stop,
 };

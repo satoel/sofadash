@@ -30,6 +30,12 @@ export function HouseSection({ from = 'settings' }: { from?: 'settings' | 'setup
           text={t('Con un código QR y el celular')}
           onPress={link}
         />
+        <Action
+          id="sign-in"
+          title={t('Vincular desde la tele')}
+          text={t('Con tu usuario y contraseña, sin celular')}
+          onPress={() => goTo({ name: 'sign-in', from })}
+        />
         <p class="settings__note">
           {t('Es opcional: {app} funciona igual sin Home Assistant.', { app: APP_NAME })}
         </p>

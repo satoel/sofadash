@@ -131,7 +131,12 @@ La lista de módulos se le pide al servicio de TizenBrew por WebSocket en `ws://
 
 TizenBrew viene con TizenTube (`npm/@foxreis/tizentube`) de fábrica.
 
-## Servicio propio (sin probar en la tele)
+## Servicio propio
+
+**Un servicio propio en Tizen 5.5 corre en Node 4.4**, no en el 16.5 que medimos dentro de TizenBrew. Lo documentan [Vetro](https://github.com/andrearicci93/vetro) ("Node 4.4 (Tizen 5.5 and older) cannot parse destructuring") y Tessel. En la TU7100 se vio el síntoma con la 0.4.1 (10 de diciembre de 2026): la tele acepta arrancar el servicio, pero nadie responde en el puerto (`Failed to fetch`). Falta confirmarlo con la 0.4.2.
+
+- Sin `const`/`let` en la `.wgt`, destructuring, parámetros por defecto, spread, `URL`, `fetch`, `Buffer.from` ni `Object.values`. `npm run wgt` baja `service/index.js` a ES5 y falla si no puede.
+- Sus certificados raíz son de 2016: un `https://` de hoy puede no validar.
 
 La 0.4.0 declara un `tizen:service` en `config.xml`, copiado de cómo lo hace TizenBrew 2.0.5. Se arranca desde la página:
 

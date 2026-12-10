@@ -10,6 +10,7 @@ Home Assistant es opcional y se configura entero desde Ajustes › Home Assistan
   3. El celular entra con el login de Home Assistant, que vuelve a la tele con una clave de un solo uso. También se puede pegar un token.
   4. Sofadash cambia esa clave por un token de larga duración propio ("Sofadash" y la fecha, en el perfil del usuario) y cierra la sesión temporal.
   - Con 5 códigos mal se cierra. Lo que se escribe en el celular solo lo puede leer Sofadash, en la misma tele y con un secreto de esa vinculación. Viaja por la red local sin cifrar, igual que Home Assistant por `http://`.
+- Vinculación sin celular (Ajustes › Home Assistant › Vincular desde la tele): dirección, usuario, contraseña y, si hace falta, el código de verificación, con un teclado en pantalla. Usa el mismo login que la página de Home Assistant (`/auth/login_flow`). La contraseña no se guarda: se cambia por un token propio, igual que con el QR. No depende del servicio. A verificar en la tele: que la página pueda leer las respuestas de `/auth/login_flow`, que no traen cabeceras CORS.
 - Sofadash solo escucha las entidades que sabe mostrar (luces, climas, cerraduras, cámaras y escenas).
 - WebSocket `/api/websocket` con `home-assistant-js-websocket`. Reconexión con espera exponencial de 1 a 30 s.
 - El token se guarda solo en el almacenamiento de Sofadash y nunca va a logs. Se recomienda un usuario de Home Assistant dedicado, sin permisos de administrador.

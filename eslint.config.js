@@ -38,11 +38,13 @@ export default tseslint.config(
           ].map((name) => [name, 'readonly']),
         ),
         module: 'writable',
+        tizen: 'readonly',
         require: 'readonly',
       },
     },
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
+      'no-var': 'off',
       // Old Node versions do not take a catch without it.
       '@typescript-eslint/no-unused-vars': ['error', { caughtErrors: 'none' }],
     },

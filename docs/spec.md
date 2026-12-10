@@ -125,7 +125,8 @@ La versión 0.4 (fase 2) también:
 |---|---|---|
 | 0.4.0 | Vincular por QR (RF-14) o pegando el token en el celular (RF-13), Casa en el Inicio y escenas (parte de RF-15), reconexión (RF-16) | El QR no apareció en la tele; corregido en 0.4.1 |
 | 0.4.1 | Seis idiomas, configuración inicial, diagnóstico de la vinculación | Hecha, a probar en la tele |
-| 0.4.2 | Pantalla Casa con ambientes (RF-15), elegir y ordenar qué se muestra (RF-29) | Pendiente |
+| 0.4.2 | QR: servicio compatible con Node 4.4. Vincular desde la tele con usuario y contraseña | Hecha, a probar en la tele |
+| 0.4.3 | Pantalla Casa con ambientes (RF-15), elegir y ordenar qué se muestra (RF-29) | Pendiente |
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

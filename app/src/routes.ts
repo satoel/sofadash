@@ -28,6 +28,7 @@ export type Route =
   | { name: 'overlay'; sourceId: string }
   | { name: 'city' }
   | { name: 'link'; from: 'settings' | 'setup' }
+  | { name: 'sign-in'; from: 'settings' | 'setup' }
   | { name: 'setup'; step: SetupStep }
   | { name: 'color-key'; color: ColorKey }
   | { name: 'app-menu'; appId: string; from: AppMenuOrigin }
@@ -48,6 +49,7 @@ export function parentOf(route: Route): Route | null {
       return previous ? { name: 'setup', step: previous } : null;
     }
     case 'link':
+    case 'sign-in':
       return route.from === 'setup'
         ? { name: 'setup', step: 'house' }
         : { name: 'settings', section: 'house' };

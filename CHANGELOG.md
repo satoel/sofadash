@@ -2,6 +2,11 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.4.2 · 2026-12-10
+
+- Vincular Home Assistant con el QR: el servicio estaba escrito para una versión de Node más nueva que la de la tele, y no arrancaba.
+- Vincular Home Assistant desde la tele, con usuario y contraseña, sin QR ni celular.
+
 ## 0.4.1 · 2026-12-10
 
 - Idiomas: español, inglés, chino, japonés, alemán y ruso, en Ajustes › Idioma y sistema.

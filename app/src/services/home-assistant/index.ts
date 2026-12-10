@@ -5,6 +5,7 @@ import { createStore, type Store } from '../store';
 import { type Client, type Connect, connect as connectForReal, RejectedError } from './client';
 import { DOMAINS, domainOf, type House, houseFrom } from './house';
 import { tokenFrom } from './link';
+import { signIn } from './sign-in';
 import { applyEvent, type States } from './states';
 
 const MIN_RETRY_MS = 1000;
@@ -25,7 +26,9 @@ export interface HomeState {
 export interface HomeAssistantService {
   store: Store<HomeState>;
   start(): void;
-  /** Finishes what the phone began. */
+  /** Starts a link without a phone. */
+  signIn: typeof signIn;
+  /** Finishes a link, wherever it began. */
   link(result: LinkResult): Promise<void>;
   /** Forgets everything about this Home Assistant. */
   forget(): void;
@@ -141,6 +144,7 @@ export function createHomeAssistant(
 
   return {
     store,
+    signIn,
     start() {
       settings.subscribe(sync);
       sync();

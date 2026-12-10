@@ -1,6 +1,6 @@
 {
   "name": "sofadash",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "Minimal launcher for Samsung Tizen TVs, with Home Assistant built in",
   "license": "MIT",

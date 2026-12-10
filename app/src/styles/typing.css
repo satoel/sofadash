@@ -51,3 +51,29 @@
   padding-top: 20px;
   color: var(--color-text-muted);
 }
+
+.keyboard--full {
+  grid-template-columns: repeat(10, 66px);
+  gap: 10px;
+}
+.keyboard--full .keyboard__key {
+  height: 72px;
+  font-size: 28px;
+  line-height: 68px;
+  text-transform: none;
+}
+.keyboard--full .keyboard__key--case {
+  grid-column: 1 / span 2;
+}
+.keyboard--full .keyboard__key--symbols {
+  grid-column: 3 / span 2;
+}
+.keyboard--full .keyboard__key--space {
+  grid-column: 5 / span 3;
+}
+.keyboard--full .keyboard__key--delete {
+  grid-column: 8 / span 3;
+}
+.sign-in__problem {
+  color: var(--color-accent);
+}

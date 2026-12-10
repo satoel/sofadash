@@ -16,6 +16,11 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.4.2 · Vincular Home Assistant
+
+- [ ] **Con el QR:** ¿aparece? ¿El celular abre la página?
+- [ ] **Desde la tele:** Ajustes › Home Assistant › Vincular desde la tele. Si falla, sacarle una foto al mensaje.
+
 ## 0.4.1 · Vinculación, idiomas y configuración inicial
 
 - [ ] **Vincular Home Assistant:** ¿aparece el QR? Si no, sacarle una foto al texto gris que sale debajo de "La tele no pudo mostrar el código". Dice en qué paso falló.

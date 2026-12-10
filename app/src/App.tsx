@@ -17,6 +17,7 @@ import { LinkScreen } from './screens/LinkScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SetupScreen } from './screens/SetupScreen';
+import { SignInScreen } from './screens/SignInScreen';
 import { SourceMenuScreen } from './screens/SourceMenuScreen';
 import { SourceNameScreen } from './screens/SourceNameScreen';
 import type { Services } from './services';
@@ -108,6 +109,8 @@ export function App({ platform, services }: AppProps) {
         return <CityScreen />;
       case 'link':
         return <LinkScreen from={route.from} />;
+      case 'sign-in':
+        return <SignInScreen from={route.from} />;
       case 'setup':
         return <SetupScreen key={route.step} step={route.step} />;
       case 'color-key':

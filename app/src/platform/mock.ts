@@ -4,8 +4,15 @@ import type { PlatformAdapter, Rect, VideoSource } from './types';
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const SOURCES: VideoSource[] = [
-  { id: 'HDMI1', type: 'HDMI', number: 1, editName: '', hasSignal: false },
-  { id: 'HDMI2', type: 'HDMI', number: 2, editName: '', hasSignal: true },
+  { id: 'HDMI1', type: 'HDMI', number: 1, editName: '', hasSignal: false, reported: 'mock' },
+  {
+    id: 'HDMI2',
+    type: 'HDMI',
+    number: 2,
+    editName: '',
+    hasSignal: !/[?&]no-signal\b/.test(location.search),
+    reported: 'mock',
+  },
 ];
 
 const APPS = [

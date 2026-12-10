@@ -1,11 +1,13 @@
 import { useApp } from '../../app-context';
 import { APP_NAME } from '../../brand';
+import { portName } from '../../services/source-names';
 import { useStore } from '../../services/store';
-import { Choice, Toggle } from './controls';
+import { Action, Choice, Toggle } from './controls';
 
 export function HdmiSection() {
-  const { settings } = useApp();
+  const { hdmi: inputs, settings, goTo } = useApp();
   const { hdmi } = useStore(settings);
+  const { sources } = useStore(inputs.store);
   return (
     <>
       <h2 class="label">Al abrir una entrada</h2>
@@ -40,6 +42,22 @@ export function HdmiSection() {
         on={hdmi.soundOnFocus}
         onPress={() => settings.update('hdmi', { soundOnFocus: !hdmi.soundOnFocus })}
       />
+      <h2 class="label settings__label">Entradas</h2>
+      <div class="inputs">
+        {sources
+          .slice()
+          .sort((a, b) => a.number - b.number)
+          .map((source) => (
+            <Action
+              key={source.id}
+              id={`source:${source.id}`}
+              title={portName(source)}
+              text={source.hasSignal ? 'Con señal' : 'Sin señal'}
+              value={hdmi.names[source.id] || 'Sin nombre'}
+              onPress={() => goTo({ name: 'source-menu', sourceId: source.id, from: 'settings' })}
+            />
+          ))}
+      </div>
     </>
   );
 }

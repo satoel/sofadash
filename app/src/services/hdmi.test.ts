@@ -11,6 +11,7 @@ const source = (number: number, hasSignal: boolean): VideoSource => ({
   number,
   editName: '',
   hasSignal,
+  reported: '',
 });
 
 beforeEach(() => {
@@ -144,4 +145,18 @@ test('a saved list is shown at once but not played until it is confirmed', async
   expect(hdmi.store.get().sources).toHaveLength(2);
   hdmi.attach('HDMI2', rect);
   expect(platform.video.showPreview).not.toHaveBeenCalled();
+});
+
+test('an input that loses its signal stops being live but is remembered', async () => {
+  const { hdmi, video } = await setup();
+  expect(hdmi.store.get().seen).toEqual(['HDMI2']);
+  video.listSources.mockResolvedValue([source(1, false), source(2, false)]);
+  await hdmi.refresh();
+  expect(hdmi.store.get()).toMatchObject({ liveId: null, seen: ['HDMI2'] });
+});
+
+test('an input hidden from the home is never live', async () => {
+  const { hdmi, settings } = await setup();
+  settings.update('hdmi', { hidden: ['HDMI2'] });
+  expect(hdmi.store.get().liveId).toBe(null);
 });

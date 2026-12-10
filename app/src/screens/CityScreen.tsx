@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
+import { Keyboard } from '../components/Keyboard';
 import { Screen } from '../navigation/Screen';
 import type { City } from '../services/weather-api';
 import { ScreenHeader } from './ScreenHeader';
 
-const KEYS = 'abcdefghijklmnñopqrstuvwxyz'.split('');
 const MIN_LENGTH = 2;
 const MAX_LENGTH = 30;
 const TYPING_PAUSE_MS = 500;
@@ -20,7 +20,6 @@ function message(search: Search, query: string): string {
   return 'Buscando…';
 }
 
-/** Has its own keyboard: the TV's has not been verified (docs/platform-notes.md). */
 export function CityScreen() {
   const { settings, weather, goTo } = useApp();
   const [query, setQuery] = useState('');
@@ -54,36 +53,17 @@ export function CityScreen() {
   const hint = message(search, query);
 
   return (
-    <Screen name="city">
+    <Screen name="city" startsOver>
       <ScreenHeader path="Inicio / Ajustes / Reloj y clima" title="Elegí tu ciudad" />
-      <div class="city">
-        <div class="city__keyboard">
-          <div class="city__query">{query || <span class="city__placeholder">Ciudad</span>}</div>
-          <div class="city__keys">
-            {KEYS.map((letter) => (
-              <Card
-                key={letter}
-                id={`key:${letter}`}
-                className="city__key"
-                onPress={() => type(letter)}
-              >
-                {letter}
-              </Card>
-            ))}
-            <Card id="key:space" className="city__key city__key--wide" onPress={() => type(' ')}>
-              Espacio
-            </Card>
-            <Card
-              id="key:delete"
-              className="city__key city__key--wide"
-              onPress={() => setQuery((old) => old.slice(0, -1))}
-            >
-              Borrar
-            </Card>
+      <div class="typing">
+        <div class="typing__keyboard">
+          <div class="typing__text typing__text--name">
+            {query || <span class="typing__placeholder">Ciudad</span>}
           </div>
+          <Keyboard onType={type} onDelete={() => setQuery((old) => old.slice(0, -1))} />
         </div>
-        <div class="city__results">
-          {hint && <p class="city__hint">{hint}</p>}
+        <div class="typing__side">
+          {hint && <p class="typing__hint">{hint}</p>}
           {search.status === 'done' &&
             search.cities.map((city) => {
               const key = `${city.latitude},${city.longitude}`;

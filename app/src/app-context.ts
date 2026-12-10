@@ -8,11 +8,17 @@ import type { WeatherService } from './services/weather';
 
 export type SettingsSection = 'hdmi' | 'clock';
 
+/** Where an input's menu was opened from. */
+export type SourceMenuOrigin = 'home' | 'settings';
+
 export type Route =
   | { name: 'home' }
   | { name: 'apps' }
   | { name: 'settings'; section: SettingsSection }
   | { name: 'city' }
+  | { name: 'app-menu'; appId: string; from: 'home' | 'apps' }
+  | { name: 'source-menu'; sourceId: string; from: SourceMenuOrigin }
+  | { name: 'source-name'; sourceId: string; from: SourceMenuOrigin }
   | { name: 'overlay'; sourceId: string };
 
 export interface AppContextValue {

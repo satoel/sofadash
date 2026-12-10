@@ -1,3 +1,4 @@
+import type { VideoSource } from '../platform';
 import { type BootMark, useBootMarks } from './boot';
 
 /** Targets come from docs/spec.md (RNF-01 and phase 0). */
@@ -9,7 +10,13 @@ const ROWS: Array<{ mark: BootMark; label: string; target?: number }> = [
   { mark: 'apps', label: 'Lista de apps' },
 ];
 
-export function DebugOverlay({ lastKey, appCount }: { lastKey: string; appCount: number }) {
+interface DebugOverlayProps {
+  lastKey: string;
+  appCount: number;
+  sources: VideoSource[];
+}
+
+export function DebugOverlay({ lastKey, appCount, sources }: DebugOverlayProps) {
   const marks = useBootMarks();
   return (
     <div class="debug">
@@ -26,6 +33,12 @@ export function DebugOverlay({ lastKey, appCount }: { lastKey: string; appCount:
           </div>
         );
       })}
+      {sources.map(({ id, reported }) => (
+        <div class="debug__row" key={id}>
+          <span>{id}</span>
+          <b>{reported}</b>
+        </div>
+      ))}
       <div class="debug__row">
         <span>Apps</span>
         <b>{appCount}</b>

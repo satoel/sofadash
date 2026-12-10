@@ -11,33 +11,10 @@ const USER_APP_NAME =
   /netflix|youtube|\binternet\b|prime video|disney|spotify|smartthings|\bmax\b|plex|twitch|apple tv|galer/i;
 const BACKGROUND = /service$/i;
 
-/** Shown on the home row, most wanted first, until the dock can be edited (0.3). */
-const PINNED = [
-  /moonlight/i,
-  /tizentube/i,
-  /tizenbrew/i,
-  /jellyfin/i,
-  /youtube/i,
-  /netflix/i,
-  /prime video/i,
-  /disney/i,
-  /spotify/i,
-];
-
 export function isUserApp({ id, name, show }: AppInfo): boolean {
   if (!show || !name || name === APP_NAME) return false;
   if (BACKGROUND.test(id) || BACKGROUND.test(name) || SYSTEM_APP.test(id)) return false;
   return !SYSTEM_PREFIX.test(id) || USER_APP_NAME.test(name);
-}
-
-export function pickPinned(apps: ReadonlyArray<AppInfo>, max: number): AppInfo[] {
-  const picked: AppInfo[] = [];
-  for (const pattern of PINNED) {
-    for (const app of apps) {
-      if (pattern.test(app.name) && picked.indexOf(app) < 0) picked.push(app);
-    }
-  }
-  return picked.slice(0, max);
 }
 
 export interface AppsService {

@@ -86,6 +86,7 @@ export function createTizenPlatform(tizen: TizenApi): PlatformAdapter {
               number: raw.number,
               editName: raw.editName || '',
               hasSignal: connected || raw.signal === true,
+              reported: `${connected ? 'connected' : 'disconnected'}, signal ${raw.signal}`,
             });
           }
         };

@@ -5,7 +5,7 @@ export function KeyHints() {
         <span class="key key--yellow">Todas las apps</span>
         <span class="key key--blue">Ajustes</span>
       </div>
-      <span class="footer__hint">OK abrir</span>
+      <span class="footer__hint">OK abrir · Mantener OK para editar</span>
     </footer>
   );
 }

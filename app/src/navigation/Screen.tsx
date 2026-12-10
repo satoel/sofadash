@@ -54,17 +54,29 @@ export function useInitialFocus(focusKey: string): void {
   }, []);
 }
 
+interface ScreenProps {
+  name: string;
+  /** For menus: always opens on its first card, never on a risky one picked last time. */
+  startsOver?: boolean;
+  children: ComponentChildren;
+}
+
 /**
  * Every focusable of a screen hangs from this single group, so moving around depends only on
  * where things are drawn, whatever the theme's layout.
  */
-export function Screen({ name, children }: { name: string; children: ComponentChildren }) {
+export function Screen({ name, startsOver, children }: ScreenProps) {
   const group = useFocusable<object, HTMLDivElement>({
     focusKey: `screen:${name}`,
     isFocusBoundary: true,
   });
   const state = useMemo<ScreenState>(
-    () => ({ name, groupKey: group.focusKey, wanted: lastFocus[name], claimed: false }),
+    () => ({
+      name,
+      groupKey: group.focusKey,
+      wanted: startsOver ? undefined : lastFocus[name],
+      claimed: false,
+    }),
     [],
   );
   useEffect(() => {

@@ -13,6 +13,8 @@ export interface VideoSource {
   /** Name reported by the TV. Empty on the TU7100. */
   editName: string;
   hasSignal: boolean;
+  /** What the TV said about its signal, for the debug panel. */
+  reported: string;
 }
 
 export interface Rect {

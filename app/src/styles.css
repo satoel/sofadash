@@ -42,7 +42,10 @@ b {
 
 .screen--apps,
 .screen--settings,
-.screen--city {
+.screen--city,
+.screen--app-menu,
+.screen--source-menu,
+.screen--source-name {
   box-sizing: border-box;
   padding: var(--space-safe-y) var(--space-safe-x);
 }
@@ -58,9 +61,6 @@ b {
 
 .row {
   display: flex;
-}
-.row--bottom {
-  align-items: flex-end;
 }
 .row > * + * {
   margin-left: 24px;
@@ -114,6 +114,46 @@ b {
   color: var(--color-text);
 }
 
+.tile__name,
+.tile__state {
+  display: block;
+}
+.tile__state {
+  margin-top: 4px;
+  font-size: 20px;
+  color: var(--color-text-muted);
+}
+.tile.is-dimmed > * {
+  opacity: 0.45;
+}
+
+.launcher {
+  display: flex;
+  align-items: flex-end;
+}
+.launcher > .card {
+  flex: none;
+  margin-right: 24px;
+}
+/* Padded so that the focused card's scale and shadow are not clipped. */
+.launcher__apps {
+  flex: 1;
+  min-width: 0;
+  margin: -24px;
+  padding: 24px 0;
+  overflow: hidden;
+}
+.launcher__strip {
+  position: relative;
+  display: flex;
+  width: max-content;
+  padding: 0 24px;
+  transition: transform var(--motion-screen-ms) var(--motion-easing);
+}
+.launcher__strip > * + * {
+  margin-left: 24px;
+}
+
 /* The TV paints live video as a hardware rectangle that ignores CSS transforms. */
 .source,
 .source.is-focused,
@@ -136,8 +176,14 @@ b {
   padding: 0 12px;
   color: var(--color-accent);
 }
+.source__text {
+  min-width: 0;
+}
 .source__name {
   display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--color-text);
 }
 .source__state {
@@ -145,7 +191,7 @@ b {
   font-size: 20px;
   color: var(--color-text-soft);
 }
-.source.is-live .source__state::before {
+.source__state::before {
   content: '';
   display: inline-block;
   width: 10px;
@@ -412,16 +458,35 @@ b {
   color: var(--color-text-soft);
 }
 
-.city {
+.menu {
+  width: 900px;
+  margin-top: 40px;
+}
+.menu--wide {
+  width: auto;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-column-gap: 24px;
+}
+.names {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.typing {
   display: flex;
   margin-top: 40px;
 }
-.city__keyboard {
+.typing__keyboard {
   flex: none;
   width: 756px;
   margin-right: 64px;
 }
-.city__query {
+.typing__text {
   box-sizing: border-box;
   height: 72px;
   margin-bottom: 24px;
@@ -429,33 +494,35 @@ b {
   border-bottom: 2px solid var(--color-border);
   font-size: 40px;
   line-height: 68px;
-  text-transform: capitalize;
   white-space: pre;
 }
-.city__placeholder {
+.typing__text--name {
+  text-transform: capitalize;
+}
+.typing__placeholder {
   color: var(--color-text-muted);
 }
-.city__keys {
+.keyboard {
   display: grid;
   grid-template-columns: repeat(7, 96px);
   gap: 14px;
 }
-.city__key {
+.keyboard__key {
   height: 84px;
   font-size: 32px;
   line-height: 80px;
   text-align: center;
   text-transform: uppercase;
 }
-.city__key--wide {
+.keyboard__key--wide {
   grid-column: span 3;
   font-size: 24px;
   text-transform: none;
 }
-.city__results {
+.typing__side {
   flex: 1;
 }
-.city__hint {
+.typing__hint {
   padding-top: 20px;
   color: var(--color-text-muted);
 }

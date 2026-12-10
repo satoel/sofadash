@@ -15,6 +15,7 @@ const SETTLE_MS = 5000;
 const SHOTS = [
   { name: 'home', url: `${page}?no-house` },
   { name: 'home-with-house', url: page },
+  { name: 'home-no-signal', url: `${page}?no-house&no-signal` },
   { name: 'apps', url: page, keys: ['3'] },
   { name: 'settings-hdmi', url: page, keys: ['4'] },
   { name: 'settings-clock', url: page, keys: ['4', 'ArrowDown'] },
@@ -30,6 +31,7 @@ function seedWeather() {
   };
   const weather = { celsius: 24, minCelsius: 18, maxCelsius: 29, code: 0 };
   localStorage.setItem('sofadash:settings', JSON.stringify({ weather: { city } }));
+  localStorage.setItem('sofadash:sources-seen', JSON.stringify(['HDMI2']));
   localStorage.setItem(
     'sofadash:weather',
     JSON.stringify({ ...weather, cityKey: `${city.latitude},${city.longitude}`, at: Date.now() }),

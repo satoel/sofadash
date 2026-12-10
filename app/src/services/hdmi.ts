@@ -9,6 +9,8 @@ const POLL_MS = 30000;
 
 export interface HdmiState {
   sources: VideoSource[];
+  /** Ids of the inputs that ever had signal: the rest are ports nobody uses. */
+  seen: string[];
   /** False while the list is the one saved by the previous run. */
   fresh: boolean;
   /** The one input that should be playing on its card. */
@@ -43,6 +45,7 @@ export function createHdmi(
   const { video, lifecycle } = platform;
   const store = createStore<HdmiState>({
     sources: readJson<VideoSource[]>('sources', []),
+    seen: readJson<string[]>('sources-seen', []),
     fresh: false,
     liveId: null,
     soundOn: false,
@@ -64,8 +67,9 @@ export function createHdmi(
   }
 
   function updateLive(): void {
-    const candidates = settings.get().hdmi.livePreview
-      ? store.get().sources.filter((s) => s.hasSignal)
+    const { livePreview, hidden } = settings.get().hdmi;
+    const candidates = livePreview
+      ? store.get().sources.filter((s) => s.hasSignal && hidden.indexOf(s.id) < 0)
       : [];
     const live =
       candidates.filter((s) => s.id === focusedId)[0] ||
@@ -130,8 +134,11 @@ export function createHdmi(
 
   async function refresh(): Promise<void> {
     const sources = await video.listSources();
+    const { seen } = store.get();
+    const added = sources.filter((s) => s.hasSignal && seen.indexOf(s.id) < 0).map((s) => s.id);
     writeJson('sources', sources);
-    patch({ sources, fresh: true });
+    if (added.length) writeJson('sources-seen', seen.concat(added));
+    patch({ sources, seen: seen.concat(added), fresh: true });
     updateLive();
   }
 

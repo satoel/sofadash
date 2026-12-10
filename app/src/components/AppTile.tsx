@@ -6,14 +6,23 @@ import { Icon } from './Icon';
 
 interface AppTileProps {
   app: AppInfo;
+  /** Where its menu goes back to. */
+  from: 'home' | 'apps';
+  dimmed?: boolean;
   onFocus?: (node: HTMLElement) => void;
 }
 
-export function AppTile({ app, onFocus }: AppTileProps) {
-  const { openApp } = useApp();
+export function AppTile({ app, from, dimmed, onFocus }: AppTileProps) {
+  const { openApp, goTo } = useApp();
   const [iconFailed, setIconFailed] = useState(false);
   return (
-    <Card id={`app:${app.id}`} className="tile" onPress={() => openApp(app.id)} onFocus={onFocus}>
+    <Card
+      id={`app:${app.id}`}
+      className={`tile${dimmed ? ' is-dimmed' : ''}`}
+      onPress={() => openApp(app.id)}
+      onHold={() => goTo({ name: 'app-menu', appId: app.id, from })}
+      onFocus={onFocus}
+    >
       {app.iconPath && !iconFailed ? (
         <img class="tile__icon" src={app.iconPath} onError={() => setIconFailed(true)} />
       ) : (

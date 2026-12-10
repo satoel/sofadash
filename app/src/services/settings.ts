@@ -1,3 +1,4 @@
+import type { Dock } from './dock';
 import { readJson, writeJson } from './storage';
 import { createStore, type Store } from './store';
 import type { City } from './weather-api';
@@ -8,7 +9,12 @@ export interface Settings {
     openMode: 'overlay' | 'direct';
     livePreview: boolean;
     soundOnFocus: boolean;
+    /** By input id. */
+    names: Record<string, string>;
+    /** Ids of the inputs kept off the home row. */
+    hidden: string[];
   };
+  dock: Dock;
   clock: { format: '24h' | '12h' };
   weather: {
     enabled: boolean;
@@ -22,7 +28,8 @@ type Section = Exclude<keyof Settings, 'configVersion'>;
 
 export const DEFAULT_SETTINGS: Settings = {
   configVersion: 1,
-  hdmi: { openMode: 'overlay', livePreview: true, soundOnFocus: true },
+  hdmi: { openMode: 'overlay', livePreview: true, soundOnFocus: true, names: {}, hidden: [] },
+  dock: { pinned: null, hidden: [] },
   clock: { format: '24h' },
   weather: { enabled: true, unit: 'celsius', city: null },
 };
@@ -36,6 +43,7 @@ export function createSettings(): SettingsService {
   const store = createStore<Settings>({
     configVersion: 1,
     hdmi: { ...DEFAULT_SETTINGS.hdmi, ...stored.hdmi },
+    dock: { ...DEFAULT_SETTINGS.dock, ...stored.dock },
     clock: { ...DEFAULT_SETTINGS.clock, ...stored.clock },
     weather: { ...DEFAULT_SETTINGS.weather, ...stored.weather },
   });

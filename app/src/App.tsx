@@ -4,11 +4,14 @@ import { markAfterPaint, markBoot } from './debug/boot';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { listenRemoteKeys } from './input/remote-keys';
 import type { PlatformAdapter } from './platform';
+import { AppMenuScreen } from './screens/AppMenuScreen';
 import { AppsScreen } from './screens/AppsScreen';
 import { CityScreen } from './screens/CityScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { SourceMenuScreen } from './screens/SourceMenuScreen';
+import { SourceNameScreen } from './screens/SourceNameScreen';
 import type { AppsService } from './services/apps';
 import type { AudioService } from './services/audio';
 import type { HdmiService } from './services/hdmi';
@@ -31,6 +34,22 @@ export interface Services {
 
 const HOME: Route = { name: 'home' };
 
+/** Where Back goes. */
+function parentOf(route: Route): Route {
+  switch (route.name) {
+    case 'city':
+      return { name: 'settings', section: 'clock' };
+    case 'app-menu':
+      return { name: route.from };
+    case 'source-menu':
+      return route.from === 'home' ? HOME : { name: 'settings', section: 'hdmi' };
+    case 'source-name':
+      return { ...route, name: 'source-menu' };
+    default:
+      return HOME;
+  }
+}
+
 interface AppProps {
   platform: PlatformAdapter;
   services: Services;
@@ -46,6 +65,7 @@ export function App({ platform, services, initialTheme }: AppProps) {
   );
   const [lastKey, setLastKey] = useState('');
   const appCount = useStore(apps.store).length;
+  const { sources } = useStore(hdmi.store);
   const currentRoute = useRef(route);
   currentRoute.current = route;
   const settingsSection = useRef<SettingsSection>('hdmi');
@@ -108,8 +128,7 @@ export function App({ platform, services, initialTheme }: AppProps) {
       if (gesture === 'hold') {
         if (key === 'red') setDebug((on) => !on);
       } else if (key === 'back') {
-        if (name === 'city') return setRoute({ name: 'settings', section: 'clock' });
-        if (name !== 'home') return setRoute(HOME);
+        if (name !== 'home') return setRoute(parentOf(currentRoute.current));
         hdmi.suspend();
         platform.lifecycle.exit();
       } else if (name === 'home') {
@@ -137,8 +156,15 @@ export function App({ platform, services, initialTheme }: AppProps) {
       {route.name === 'apps' && <AppsScreen />}
       {route.name === 'settings' && <SettingsScreen section={route.section} />}
       {route.name === 'city' && <CityScreen />}
+      {route.name === 'app-menu' && <AppMenuScreen appId={route.appId} from={route.from} />}
+      {route.name === 'source-menu' && (
+        <SourceMenuScreen sourceId={route.sourceId} from={route.from} />
+      )}
+      {route.name === 'source-name' && (
+        <SourceNameScreen sourceId={route.sourceId} from={route.from} />
+      )}
       {route.name === 'overlay' && <OverlayScreen sourceId={route.sourceId} />}
-      {debug && <DebugOverlay lastKey={lastKey} appCount={appCount} />}
+      {debug && <DebugOverlay lastKey={lastKey} appCount={appCount} sources={sources} />}
     </AppContext.Provider>
   );
 }

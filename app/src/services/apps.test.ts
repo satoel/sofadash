@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { AppInfo } from '../platform';
-import { createApps, isUserApp, pickPinned } from './apps';
+import { createApps, isUserApp } from './apps';
 import { createSettings, DEFAULT_SETTINGS } from './settings';
 
 const app = (id: string, name: string, show = true): AppInfo => ({
@@ -29,11 +29,6 @@ test.each([
 ])('drops %s', (id, name) => expect(isUserApp(app(id, name))).toBe(false));
 
 test('drops hidden apps', () => expect(isUserApp(app('a.b', 'App', false))).toBe(false));
-
-test('pins by preference, up to the limit', () => {
-  const apps = [app('1', 'Netflix'), app('2', 'Otra'), app('3', 'Moonlight'), app('4', 'Jellyfin')];
-  expect(pickPinned(apps, 2).map((a) => a.name)).toEqual(['Moonlight', 'Jellyfin']);
-});
 
 test('the next start has the saved list right away', async () => {
   const platform = {

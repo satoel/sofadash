@@ -49,7 +49,8 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-09 | Cambiar de tema en vivo desde Ajustes; volver al tema Sofadash si uno falla o con Back sostenido 5 s | Debe | 0.3 |
 | RF-10 | Listar y abrir módulos de TizenBrew directo (appControl) | Debe | 0.3 |
 | RF-11 | Volver al último elemento en foco al regresar a Sofadash | Debe | 0.2 |
-| RF-12 | Teclas de colores con atajos configurables (por defecto: rojo Escenas, verde Casa, amarillo Todas las apps hasta que exista Buscar, azul Ajustes) | Debería | 0.3 |
+| RF-12 | Teclas de colores como atajos opcionales y configurables. Algunos controles las tienen detrás de otro botón: todo se alcanza también con flechas, OK y Back | Podría | 0.3.3 |
+| RF-34 | Panel de diagnóstico (tiempos de arranque, HDMI, teclas) con ↑ ↑ ↓ ↓ ← → ← → o desde Ajustes › Sistema | Debe | 0.3.1 |
 | RF-13 | Vincular Home Assistant a mano (URL + token) y validar con `auth_ok` | Debe | 0.4 |
 | RF-14 | Vincular Home Assistant por QR desde el celular | Debe | 0.5 |
 | RF-15 | Ambientes y entidades de Home Assistant en vivo; controlar luces, clima, persianas y escenas | Debe | 0.4 |
@@ -109,8 +110,9 @@ La versión 0.3 se reparte en entregas chicas:
 | Versión | Qué trae | Estado |
 |---|---|---|
 | 0.3.0 | Fijar, mover y ocultar apps (RF-03), entradas chicas sin imagen (RF-33), nombres de entradas (RF-07) | Hecha, a probar en la tele |
-| 0.3.1 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Pendiente |
-| 0.3.2 | Módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Pendiente |
+| 0.3.1 | Limpieza del código, tests de punta a punta y uso sin teclas de colores (RF-34) | Hecha, a probar en la tele |
+| 0.3.2 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Pendiente |
+| 0.3.3 | Módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Pendiente |
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

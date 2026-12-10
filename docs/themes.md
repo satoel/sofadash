@@ -108,7 +108,7 @@ Límites: profundidad máxima 8, hasta 60 nodos por layout.
 | `tizenbrew.modules` | Módulos de TizenBrew | `tiles`, `list` |
 | `nowplaying` | Lo que suena (Spotify u otro `media_player`) | `bar`, `card` |
 | `cameras` | Una o varias cámaras | `single`, `grid` |
-| `keyhints` | Ayuda de teclas de colores | `bar` |
+| `keyhints` | Ayuda de uso y acceso a Ajustes | `bar` |
 
 Reglas de los widgets:
 

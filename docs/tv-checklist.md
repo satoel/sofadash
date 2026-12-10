@@ -16,18 +16,24 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.3.1 · Sin teclas de colores
+
+- [ ] ↓ desde la fila del Inicio llega a Ajustes.
+- [ ] ↑ ↑ ↓ ↓ ← → ← → muestra y oculta el panel de diagnóstico.
+- [ ] Mantener Back en una pantalla vuelve un nivel y no cierra Sofadash.
+
 ## 0.3.0 · Apps fijadas y entradas
 
 - [ ] **Mantener OK** sobre una app abre su menú; apretar y soltar la abre. Es la primera vez que se usa mantener OK en la tele.
 - [ ] Fijar, quitar, mover y ocultar se ven en el Inicio y quedan guardados al reabrir.
 - [ ] Con más apps fijadas de las que entran, la fila se desplaza y el video no se mueve.
 - [ ] Mantener OK sobre la entrada permite ponerle "PS5".
-- [ ] **Apagar la PS5** con Sofadash abierto y esperar 30 segundos: ¿la tarjeta se achica y dice "Sin señal"? Si queda grande y negra, mantener rojo y sacar una foto: el panel dice qué informa la tele de cada HDMI.
+- [ ] **Apagar la PS5** con Sofadash abierto y esperar 30 segundos: ¿la tarjeta se achica y dice "Sin señal"? Si queda grande y negra, abrir el panel de diagnóstico (↑ ↑ ↓ ↓ ← → ← →) y sacarle una foto: el panel dice qué informa la tele de cada HDMI.
 - [ ] Lo mismo con la PS5 en modo reposo.
 
 ## 0.2.1 · Reloj y clima
 
-- [ ] Azul › Reloj y clima: cambiar entre 24 y 12 horas se ve en el Inicio.
+- [ ] Ajustes › Reloj y clima: cambiar entre 24 y 12 horas se ve en el Inicio.
 - [ ] Ciudad: escribir las primeras letras muestra resultados. Si dice "No se pudo buscar", la tele no acepta el certificado de Open-Meteo o no tiene internet: anotarlo.
 - [ ] La temperatura aparece en el Inicio a los pocos segundos, y al instante en la siguiente apertura.
 - [ ] Celsius y Fahrenheit cambian el valor.
@@ -42,12 +48,12 @@ La pantalla de prueba de la 0.1 ya no existe: este bloque incluye lo que faltaba
 **Arranque**
 
 - [ ] La .wgt se instala y abre en el Inicio.
-- [ ] Mantener rojo 1 segundo muestra los tiempos. Foto en la primera apertura y en la segunda (la segunda arranca con lo guardado). Metas: DOM 600 ms, primer pintado 1.500 ms.
+- [ ] ↑ ↑ ↓ ↓ ← → ← → muestra los tiempos. Foto en la primera apertura y en la segunda (la segunda arranca con lo guardado). Metas: DOM 600 ms, primer pintado 1.500 ms.
 - [ ] La letra es Inter: el "1" del reloj tiene bandera y no lleva base. Si se ve distinta, no cargó desde la .wgt.
 
 **Control**
 
-- [ ] Flechas por el Inicio, amarillo a Todas las apps, azul a Ajustes, Back al Inicio y Back otra vez para salir. El cierre usa `getCurrentApplication().exit()`, que la sonda no probó.
+- [ ] Flechas por el Inicio, entrar a Todas las apps y a Ajustes (abajo a la derecha), Back al Inicio y Back otra vez para salir. El cierre usa `getCurrentApplication().exit()`, que la sonda no probó.
 - [ ] Al volver de una pantalla o de una app, el foco queda donde estaba.
 
 **Apps**

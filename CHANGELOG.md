@@ -2,6 +2,14 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.3.1 · 2026-12-09
+
+- Todo se puede usar sin las teclas de colores: Ajustes está al pie del Inicio.
+- Panel de diagnóstico con ↑ ↑ ↓ ↓ ← → ← → o desde Ajustes › Sistema. Reemplaza a mantener rojo.
+- Mantener Back vuelve un solo nivel.
+- La tarjeta con foco ya no queda cortada cuando terminan de cargar las apps.
+- Por dentro: tests de punta a punta y código reorganizado.
+
 ## 0.3.0 · 2026-12-09
 
 - Fijar, mover y ocultar apps: mantener OK sobre una app.

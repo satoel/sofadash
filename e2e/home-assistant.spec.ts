@@ -22,6 +22,7 @@ async function installFakeHouse(page: Page): Promise<FakeHouse> {
   const cors = { 'access-control-allow-origin': '*' };
 
   let polls = 0;
+  let subscription = 0;
   await page.route('http://127.0.0.1:8099/app/*', (route) => {
     const path = new URL(route.request().url()).pathname;
     const done = {
@@ -63,9 +64,16 @@ async function installFakeHouse(page: Page): Promise<FakeHouse> {
           send({ type: 'auth_ok', ha_version: '2026.12.0' });
         } else if (type === 'auth/long_lived_access_token') reply('lasting');
         else if (type === 'get_states') {
-          reply(Object.keys(STATES).map((entity_id) => ({ entity_id })));
+          reply(
+            Object.entries(STATES).map(([entity_id, { s, a }]) => ({
+              entity_id,
+              state: s,
+              attributes: a,
+            })),
+          );
         } else if (type === 'subscribe_entities') {
           house.subscribed = message.entity_ids;
+          subscription = id;
           reply(null);
           const a = { 'light.living': STATES['light.living'], 'lock.door': STATES['lock.door'] };
           send({ id, type: 'event', event: { a } });
@@ -73,9 +81,9 @@ async function installFakeHouse(page: Page): Promise<FakeHouse> {
         } else if (type === 'call_service') {
           house.calls.push(`${message.domain}.${message.service} ${message.target.entity_id}`);
           reply(null);
-          if (message.domain === 'light') {
+          if (message.domain === 'homeassistant') {
             const c = { 'light.living': { '+': { s: 'on' } } };
-            send({ id: id - 1, type: 'event', event: { c } });
+            send({ id: subscription, type: 'event', event: { c } });
           }
         } else reply(null);
       }
@@ -139,8 +147,13 @@ test('links from the phone, and controls the house from the home', async ({ remo
 
   await remote.moveTo('Puerta', 'ArrowRight');
   await remote.press('Enter');
-  await remote.hold('Enter');
-  expect(house.calls).toEqual(['subscribed', 'light.toggle light.living', 'lock.unlock lock.door']);
+  await remote.expectTitle('Puerta');
+  await remote.press('Enter');
+  expect(house.calls).toEqual([
+    'subscribed',
+    'homeassistant.turn_on light.living',
+    'lock.unlock lock.door',
+  ]);
 });
 
 test('reconnects by itself, and stays linked', async ({ remote, house, page }) => {
@@ -166,7 +179,7 @@ test('can be turned off and forgotten, leaving no holes', async ({ remote, page 
   await expect(page.locator('.chips')).toHaveCount(0);
 
   await openSection(remote);
-  await remote.moveTo('Olvidar', 'ArrowDown');
+  await remote.goTo('Olvidar');
   await remote.press('Enter', 'Enter');
   await expect(page.locator('.settings__content')).toContainText('Vincular Home Assistant');
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('lasting');

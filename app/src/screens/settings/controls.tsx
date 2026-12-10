@@ -23,10 +23,11 @@ export function Choice(props: ControlProps & { on: boolean }) {
   );
 }
 
-export function Toggle({ id, title, text, on, onPress }: ControlProps & { on: boolean }) {
+export function Toggle(props: ControlProps & { on: boolean }) {
+  const { id, title, text, on, onPress, onFocus } = props;
   return (
-    <Card id={id} className={`toggle${on ? ' is-on' : ''}`} onPress={onPress}>
-      <div>
+    <Card id={id} className={`toggle${on ? ' is-on' : ''}`} onPress={onPress} onFocus={onFocus}>
+      <div class="toggle__words">
         <b class="toggle__title">{title}</b>
         {text && <span class="toggle__text">{text}</span>}
       </div>
@@ -36,10 +37,11 @@ export function Toggle({ id, title, text, on, onPress }: ControlProps & { on: bo
 }
 
 /** Opens something or does something, optionally showing the current value. */
-export function Action({ id, title, text, value, onPress }: ControlProps & { value?: string }) {
+export function Action(props: ControlProps & { value?: string }) {
+  const { id, title, text, value, onPress, onFocus } = props;
   return (
-    <Card id={id} className="toggle" onPress={onPress}>
-      <div>
+    <Card id={id} className="toggle" onPress={onPress} onFocus={onFocus}>
+      <div class="toggle__words">
         <b class="toggle__title">{title}</b>
         {text && <span class="toggle__text">{text}</span>}
       </div>

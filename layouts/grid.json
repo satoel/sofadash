@@ -19,13 +19,13 @@
           },
           {
             "type": "column",
-            "width": 780,
+            "width": 630,
             "children": [
               {
                 "widget": "house.summary",
-                "variant": "cards",
+                "variant": "compact",
                 "props": {
-                  "max": 2
+                  "max": 4
                 }
               }
             ]
@@ -45,7 +45,8 @@
               }
             ]
           }
-        ]
+        ],
+        "gap": 32
       },
       {
         "widget": "launcher.grid",

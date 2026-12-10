@@ -29,6 +29,13 @@ export type Route =
   | { name: 'city' }
   | { name: 'link'; from: 'settings' | 'setup' }
   | { name: 'sign-in'; from: 'settings' | 'setup' }
+  | { name: 'house-tile'; tileId: string }
+  | { name: 'house-editor' }
+  | { name: 'house-edit-tile'; tileId: string }
+  | { name: 'house-tile-name'; tileId: string }
+  | { name: 'house-picker'; tileId: string | null }
+  | { name: 'house-scenes' }
+  | { name: 'app-icon'; appId: string; from: AppMenuOrigin }
   | { name: 'setup'; step: SetupStep }
   | { name: 'color-key'; color: ColorKey }
   | { name: 'app-menu'; appId: string; from: AppMenuOrigin }
@@ -53,6 +60,19 @@ export function parentOf(route: Route): Route | null {
       return route.from === 'setup'
         ? { name: 'setup', step: 'house' }
         : { name: 'settings', section: 'house' };
+    case 'house-editor':
+    case 'house-scenes':
+      return { name: 'settings', section: 'house' };
+    case 'house-edit-tile':
+      return { name: 'house-editor' };
+    case 'house-tile-name':
+      return { name: 'house-edit-tile', tileId: route.tileId };
+    case 'house-picker':
+      return route.tileId === null
+        ? { name: 'house-editor' }
+        : { name: 'house-edit-tile', tileId: route.tileId };
+    case 'app-icon':
+      return { ...route, name: 'app-menu' };
     case 'color-key':
       return { name: 'settings', section: 'keys' };
     case 'app-menu':

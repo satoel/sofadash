@@ -2,6 +2,18 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.4.3 · 2026-12-10
+
+- Qué se ve de la casa en el Inicio: elegir, agrupar, ordenar y nombrar, en Ajustes › Home Assistant.
+- Más dispositivos: interruptores, ventiladores, persianas, temperatura, humedad, puertas, movimiento y otros sensores.
+- Panel de cada tarjeta, manteniendo OK: color y brillo de las luces, temperatura y modo del aire, posición de las persianas.
+- Las cerraduras se abren desde su panel, ya no manteniendo OK.
+- Un dato se puede ver al lado del clima, por ejemplo la temperatura de adentro.
+- Elegir las escenas del Inicio, y ocultar lo que no interesa.
+- YouTube aparece una sola vez y con su ícono. El ícono de cualquier app se puede cambiar, manteniendo OK.
+- Textos cortados o fuera de lugar: revisados en los seis idiomas.
+- Arreglado: algunas opciones que aparecían sobre la marcha no se podían alcanzar con el control.
+
 ## 0.4.2 · 2026-12-10
 
 - Vincular Home Assistant con el QR: el servicio estaba escrito para una versión de Node más nueva que la de la tele, y no arrancaba.

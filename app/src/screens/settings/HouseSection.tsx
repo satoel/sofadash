@@ -14,6 +14,13 @@ const STATUS: Record<HomeStatus, Text> = {
   rejected: 'Ya no acepta la conexión: volvé a vincular',
 };
 
+const SHOWN = [
+  { key: 'showTiles', title: 'Tarjetas de la casa' },
+  { key: 'showScenes', title: 'Escenas' },
+  { key: 'showLightsOn', title: 'Luces encendidas' },
+  { key: 'showStatus', title: 'Estado de la conexión' },
+] as const;
+
 export function HouseSection({ from = 'settings' }: { from?: 'settings' | 'setup' }) {
   const { home, settings, goTo } = useApp();
   const { status, isLinked } = useStore(home.store);
@@ -52,19 +59,48 @@ export function HouseSection({ from = 'settings' }: { from?: 'settings' | 'setup
         on={enabled}
         onPress={() => settings.update('homeAssistant', { enabled: !enabled })}
       />
-      <Action id="link" title={t('Volver a vincular')} onPress={link} />
-      <Action
-        id="forget"
-        title={t('Olvidar Home Assistant')}
-        text={isSure ? t('Apretá OK otra vez para borrar la conexión de esta tele') : undefined}
-        onPress={() => {
-          if (isSure) home.forget();
-          setIsSure(!isSure);
-        }}
-      />
-      <p class="settings__note">
-        {t('En el Inicio, OK prende o apaga. Para una cerradura, mantené OK.')}
-      </p>
+      {enabled && (
+        <>
+          <h2 class="label settings__label">{t('En el Inicio')}</h2>
+          <div class="inputs">
+            <Action
+              id="edit"
+              title={t('Qué se ve en el Inicio')}
+              text={t('Elegí, agrupá y ordená tus dispositivos')}
+              onPress={() => goTo({ name: 'house-editor' })}
+            />
+            <Action
+              id="scenes"
+              title={t('Elegir escenas')}
+              text={t('Cuáles se ven, y en qué orden')}
+              onPress={() => goTo({ name: 'house-scenes' })}
+            />
+            {SHOWN.map(({ key, title }) => (
+              <Toggle
+                key={key}
+                id={key}
+                title={t(title)}
+                on={homeAssistant[key]}
+                onPress={() => settings.update('homeAssistant', { [key]: !homeAssistant[key] })}
+              />
+            ))}
+          </div>
+        </>
+      )}
+      <h2 class="label settings__label">{t('Conexión')}</h2>
+      <div class="inputs">
+        <Action id="link" title={t('Volver a vincular')} onPress={link} />
+        <Action
+          id="forget"
+          title={t('Olvidar Home Assistant')}
+          text={isSure ? t('Apretá OK otra vez para borrar la conexión de esta tele') : undefined}
+          onPress={() => {
+            if (isSure) home.forget();
+            setIsSure(!isSure);
+          }}
+        />
+      </div>
+      <p class="settings__note">{t('En el Inicio, OK prende o apaga. Mantené OK para ver más.')}</p>
     </>
   );
 }

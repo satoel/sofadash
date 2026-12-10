@@ -14,11 +14,12 @@ export function HomeScreen() {
   const { house, status } = useStore(home.store);
   const hasHome = status !== 'off';
   const hasWeather = useStore(weather.store) !== null;
-  const widgets = useMemo(
-    () => createWidgets(house, hasHome, hasWeather),
-    [house, hasHome, hasWeather],
-  );
   const looks = useStore(settings);
+  const choices = looks.homeAssistant;
+  const widgets = useMemo(
+    () => createWidgets({ house, choices, hasHome, hasWeather }),
+    [house, choices, hasHome, hasWeather],
+  );
   const { id } = findTheme(looks.theme.id).manifest;
   const layout = findLayout(looks.layout.id);
   return (

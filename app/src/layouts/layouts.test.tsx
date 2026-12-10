@@ -1,12 +1,20 @@
 import { render } from 'preact';
 import { expect, test } from 'vitest';
+import { DEFAULT_SETTINGS } from '../services/settings';
 import { createWidgets } from '../widgets';
 import { isNodeVisible, Layout, type WidgetCatalog } from './Layout';
 import type { LayoutNode } from './types';
 import { validateHome, validateLayout } from './validate';
 import { defaultLayout, findLayout, layouts } from '.';
 
-const widgets = Object.keys(createWidgets(null, false, false));
+const widgets = Object.keys(
+  createWidgets({
+    house: null,
+    choices: DEFAULT_SETTINGS.homeAssistant,
+    hasHome: false,
+    hasWeather: false,
+  }),
+);
 
 test.each(layouts.map((layout) => [layout.name, layout] as const))(
   '%s is valid',

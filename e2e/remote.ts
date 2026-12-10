@@ -29,6 +29,41 @@ export class Remote {
     await this.expectFocus(text);
   }
 
+  /** Finds its way to a card that is on the screen. */
+  async goTo(text: string) {
+    let last = '';
+    for (let i = 0; i < 80; i++) {
+      const [step, at] = await this.page.evaluate(
+        ([wanted, wasStuck]) => {
+          const center = (element: Element) => {
+            const { left, top, width, height } = element.getBoundingClientRect();
+            return { x: left + width / 2, y: top + height / 2 };
+          };
+          const cards = Array.from(document.querySelectorAll<HTMLElement>('.card'));
+          const focused = document.querySelector('.is-focused');
+          const target = cards.filter((card) => card.innerText.indexOf(wanted!) >= 0)[0];
+          if (!focused || !target) return ['wait', ''];
+          if (focused === target) return ['here', ''];
+          const [from, to] = [center(focused), center(target)];
+          const [dx, dy] = [to.x - from.x, to.y - from.y];
+          const across = dx > 0 ? 'ArrowRight' : 'ArrowLeft';
+          const along = dy > 0 ? 'ArrowDown' : 'ArrowUp';
+          const here = String(cards.indexOf(focused as HTMLElement));
+          const isAlongFirst = Math.abs(dy) > 40;
+          const isStuck = wasStuck === here;
+          return [isAlongFirst !== isStuck ? along : across, here];
+        },
+        [text, last] as const,
+      );
+      if (step === 'here') return;
+      if (step === 'wait') await this.page.waitForTimeout(100);
+      else await this.press(step!);
+      await this.page.waitForTimeout(60);
+      last = at!;
+    }
+    await this.expectFocus(text);
+  }
+
   focused() {
     return this.page.locator('.is-focused');
   }

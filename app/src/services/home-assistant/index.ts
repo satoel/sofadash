@@ -2,11 +2,13 @@ import type { LinkResult } from '../../platform';
 import type { SettingsService } from '../settings';
 import { readJson, writeJson } from '../storage';
 import { createStore, type Store } from '../store';
+import type { CatalogEntry } from './catalog';
 import { type Client, type Connect, connect as connectForReal, RejectedError } from './client';
-import { DOMAINS, domainOf, type House, houseFrom } from './house';
+import { type House, houseFrom, idsToWatch } from './house';
 import { tokenFrom } from './link';
 import { signIn } from './sign-in';
 import { applyEvent, type States } from './states';
+import { callsFor, type Tile, tileOf, type TileView } from './tiles';
 
 const MIN_RETRY_MS = 1000;
 const MAX_RETRY_MS = 30000;
@@ -32,25 +34,37 @@ export interface HomeAssistantService {
   link(result: LinkResult): Promise<void>;
   /** Forgets everything about this Home Assistant. */
   forget(): void;
-  /** Turns a light or a climate on or off. */
-  toggle(entityId: string): void;
-  /** Locks or unlocks. Apart, because it asks for a longer press. */
-  toggleLock(entityId: string): void;
+  /** Turns a tile on or off, or runs it. False if there is nothing like that to do. */
+  press(tile: TileView): boolean;
+  call(service: string, entities: string[], data?: object): void;
   runScene(sceneId: string): void;
+  /** Everything that can be put on the home. */
+  catalog(): Promise<CatalogEntry[]>;
+  /** Changes what is on the home. Until then, it is chosen automatically. */
+  editTiles(change: (tiles: Tile[]) => Tile[]): void;
 }
 
 // Apart from the settings, which the user may export, and never in a log.
 const TOKEN_KEY = 'ha-token';
-const HOUSE_KEY = 'house';
+/** Up to 0.4.2 it was 'house', and something else. */
+const HOUSE_KEY = 'house-tiles';
+
+interface Options {
+  connect?: Connect;
+  exchange?: typeof tokenFrom;
+  /** Always linked: for a made-up house. */
+  isSample?: boolean;
+}
 
 export function createHomeAssistant(
   settings: SettingsService,
-  connect: Connect = connectForReal,
-  exchange: typeof tokenFrom = tokenFrom,
+  { connect = connectForReal, exchange = tokenFrom, isSample = false }: Options = {},
 ): HomeAssistantService {
   let token = readJson<string | null>(TOKEN_KEY, null);
   let client: Client | null = null;
   let states: States = {};
+  /** What is being watched, to notice when it has to change. */
+  let watched = '';
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let redrawTimer: ReturnType<typeof setTimeout> | null = null;
   /** Bumped to let go of whatever connection is going on. */
@@ -58,7 +72,7 @@ export function createHomeAssistant(
   /** What the current connection was made with. */
   let connectedWith = '';
 
-  const isLinked = () => !!token && !!settings.get().homeAssistant.url;
+  const isLinked = () => isSample || (!!token && !!settings.get().homeAssistant.url);
   const isWanted = () => isLinked() && settings.get().homeAssistant.enabled;
 
   const store = createStore<HomeState>({
@@ -78,7 +92,7 @@ export function createHomeAssistant(
     redrawTimer = setTimeout(() => {
       redrawTimer = null;
       if (current !== attempt) return;
-      const house = houseFrom(states);
+      const house = houseFrom(states, settings.get().homeAssistant);
       if (JSON.stringify(house) === JSON.stringify(store.get().house)) return;
       update({ house });
       writeJson(HOUSE_KEY, house);
@@ -93,6 +107,7 @@ export function createHomeAssistant(
     if (client) client.close();
     client = null;
     states = {};
+    watched = '';
   }
 
   async function open(retryMs: number): Promise<void> {
@@ -100,7 +115,7 @@ export function createHomeAssistant(
     const isCurrent = () => current === attempt;
     const { url } = settings.get().homeAssistant;
     try {
-      const opened = await connect(url, token!, DOMAINS, {
+      const opened = await connect(url, token || '', {
         onEntities(event) {
           if (!isCurrent()) return;
           states = applyEvent(states, event);
@@ -112,6 +127,8 @@ export function createHomeAssistant(
       });
       if (!isCurrent()) return opened.close();
       client = opened;
+      states = opened.states;
+      watch();
       update({ status: 'connected' });
     } catch (error) {
       if (!isCurrent()) return;
@@ -122,12 +139,25 @@ export function createHomeAssistant(
     }
   }
 
+  /** Asks for what is on the home, and nothing else. */
+  function watch(): void {
+    if (!client) return;
+    const ids = idsToWatch(client.states, settings.get().homeAssistant);
+    drawSoon();
+    if (ids.join() === watched) return;
+    watched = ids.join();
+    client.watch(ids).catch((error) => console.error('Could not watch the house', error));
+  }
+
   /** Connects, or stops, if what the user wants changed. */
   function sync(): void {
     const { url } = settings.get().homeAssistant;
     const wanted = isWanted() ? `${url} ${token}` : '';
     // Forgetting it while it is off leaves nothing to disconnect, but it is no longer linked.
-    if (wanted === connectedWith) return update({});
+    if (wanted === connectedWith) {
+      update({});
+      return watch();
+    }
     connectedWith = wanted;
     disconnect();
     if (!wanted) return update({ status: 'off', house: null });
@@ -135,10 +165,10 @@ export function createHomeAssistant(
     open(MIN_RETRY_MS);
   }
 
-  function call(service: string, entityId: string): void {
+  function call(service: string, entities: string[], data?: object): void {
     if (!client) return;
     client
-      .call(service, entityId)
+      .call(service, entities, data)
       .catch((error) => console.error(`Home Assistant could not run ${service}`, error));
   }
 
@@ -160,14 +190,23 @@ export function createHomeAssistant(
       token = null;
       writeJson(TOKEN_KEY, null);
       writeJson(HOUSE_KEY, null);
-      settings.update('homeAssistant', { url: '' });
+      settings.update('homeAssistant', { url: '', tiles: null, scenes: null });
       sync();
     },
-    toggle: (id) => call(`${domainOf(id)}.toggle`, id),
-    toggleLock(id) {
-      const lock = states[id];
-      if (lock) call(lock.state === 'locked' ? 'lock.unlock' : 'lock.lock', id);
+    press(tile) {
+      const calls = callsFor(tile);
+      calls.forEach(({ service, entities }) => call(service, entities));
+      return calls.length > 0;
     },
-    runScene: (id) => call('scene.turn_on', id),
+    call,
+    runScene: (id) => call('scene.turn_on', [id]),
+    catalog: () =>
+      client ? client.catalog() : Promise.reject(new Error('Home Assistant is not connected')),
+    editTiles(change) {
+      const { tiles } = settings.get().homeAssistant;
+      const { house } = store.get();
+      const current = tiles || (house ? house.tiles.map(tileOf) : []);
+      settings.update('homeAssistant', { tiles: change(current) });
+    },
   };
 }

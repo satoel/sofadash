@@ -24,12 +24,15 @@
 }
 .chips {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 900px;
 }
 .chip {
   display: flex;
   align-items: center;
   height: 44px;
-  margin-left: 12px;
+  margin: 0 0 8px 12px;
   padding: 0 20px;
   border-radius: 22px;
   background: var(--color-surface);
@@ -102,4 +105,18 @@
 }
 .dot--alert {
   background: var(--color-alert);
+}
+
+.chip.is-on {
+  color: var(--color-accent);
+}
+.chip .tile-icon {
+  margin-right: 10px;
+}
+.chip__text {
+  max-width: 380px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-soft);
 }

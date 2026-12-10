@@ -48,3 +48,18 @@ test('hiding takes an app off the row, and it can come back', () => {
   expect(visibleApps(apps, hidden)).toHaveLength(3);
   expect(visibleApps(apps, setHidden(apps, hidden, 'netflix', false))).toHaveLength(4);
 });
+
+test('of the apps with the same name, only one shows, unless the user wants more', () => {
+  const twins = ['com.samsung.tv.cobalt', 'com.samsung.tv.cobalt-yt', 'x.other'].map((id) => ({
+    id,
+    name: 'YouTube',
+    show: true,
+    iconPath: '/icon.png',
+  }));
+  const shown = (dock: Dock) => visibleApps(twins, dock).map(({ id }) => id);
+  expect(shown(untouched)).toEqual(['com.samsung.tv.cobalt-yt']);
+  const kept = setHidden(twins, untouched, 'x.other', false);
+  expect(shown(kept)).toEqual(['x.other']);
+  expect(shown({ ...untouched, pinned: ['com.samsung.tv.cobalt-yt', 'x.other'] })).toHaveLength(2);
+  expect(shown(setHidden(twins, kept, 'x.other', true))).toEqual(['com.samsung.tv.cobalt-yt']);
+});

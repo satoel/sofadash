@@ -22,6 +22,7 @@
 }
 .settings__content {
   flex: 1;
+  min-width: 0;
 }
 .settings__label {
   margin-top: 28px;
@@ -152,15 +153,65 @@
   background: var(--color-key-blue);
 }
 
-.shortcuts {
+.scroll {
   position: relative;
   height: 800px;
   margin: 16px -24px 0;
   padding: 0 24px;
   overflow: hidden;
 }
-.shortcuts__strip {
+.scroll__content {
   position: relative;
   padding: 24px 0;
   transition: transform var(--motion-screen-ms) var(--motion-easing);
+}
+
+.settings__content > .scroll {
+  margin-top: -24px;
+}
+.toggle__words {
+  min-width: 0;
+}
+.toggle__value {
+  flex: none;
+  max-width: 55%;
+  margin-left: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.menu__row {
+  margin-bottom: 12px;
+}
+.picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 16px;
+}
+.picker .choice,
+.names .choice {
+  min-width: 0;
+  padding: 20px 28px;
+}
+.choice__title b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.choice__title .icon {
+  margin-left: 16px;
+}
+.picker .choice__text,
+.picker .choice__title b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.picker__done {
+  margin-top: 24px;
+}
+/* Up to ten of them, and the buttons. */
+.picker__menu .settings__section {
+  margin-bottom: 4px;
+  padding: 9px 24px;
 }

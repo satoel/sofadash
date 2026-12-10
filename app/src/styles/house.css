@@ -1,0 +1,117 @@
+/* What is on the home. */
+.entities {
+  display: grid;
+  grid-gap: 16px;
+}
+.entities .entity {
+  height: 112px;
+}
+.entities--compact {
+  grid-gap: 12px;
+}
+.entities--compact .entity {
+  height: 64px;
+  padding: 0 20px;
+}
+.entities--compact .entity__text {
+  margin-left: 14px;
+  font-size: 20px;
+  line-height: 24px;
+}
+.entities--compact .entity__text span {
+  margin: 0;
+}
+.tile-icon {
+  display: block;
+  flex: none;
+}
+/* Wide: at the usual scale it would cover its neighbor. */
+.entities .entity.is-focused,
+.slider.is-focused {
+  transform: scale(1.02);
+}
+.entities .entity.is-pressed {
+  transform: scale(var(--focus-pressed-scale));
+}
+
+/* What can be done with a tile. */
+.panel {
+  width: 1100px;
+}
+.reading {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 14px 28px;
+  color: var(--color-text-muted);
+}
+.reading__name {
+  flex: 1;
+  min-width: 0;
+  margin: 0 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-soft);
+}
+.reading b {
+  color: var(--color-text);
+}
+.slider {
+  margin-bottom: 12px;
+  padding: 16px 28px 20px;
+}
+.slider__text {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.slider__text b {
+  font-weight: 500;
+}
+.slider__text span {
+  color: var(--color-text-soft);
+}
+.slider__track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-track);
+}
+.slider__fill {
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: 0 0;
+  transition: transform var(--motion-focus-ms) var(--motion-easing);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8px 8px;
+}
+.pills > * {
+  margin: 0 8px 16px;
+}
+.panel .swatches {
+  margin: 0 0 12px;
+}
+
+.app-icon {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+.app-icons {
+  display: flex;
+  flex-wrap: wrap;
+  width: 1100px;
+  margin: 40px -12px 0;
+}
+.app-icons__one {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 144px;
+  height: 120px;
+  margin: 0 12px 24px;
+}

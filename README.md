@@ -26,7 +26,7 @@ A minimalist launcher for Samsung Tizen TVs: your apps, live HDMI inputs and Hom
 | 📺 **Live HDMI** | See your console, PC or set-top box live on the home screen, and keep it in a small picture while you browse the rest of Sofadash. Choose when you hear it. |
 | 🚀 **Your apps** | Pin, sort and hide apps. No ads, no recommendations. |
 | 🧩 **TizenBrew** | Its modules, such as TizenTube, show up as regular apps. *Experimental.* |
-| 🏠 **Home Assistant** | Lights, air conditioning, locks and scenes on the home screen. Link it with a QR code and your phone. Optional, and *experimental*. |
+| 🏠 **Home Assistant** | Lights, air conditioning, locks and scenes on the home screen. Choose, group and sort what you see. Link it with a QR code and your phone. Optional. |
 | 🎨 **Themes** | Eight of them, two with moving backgrounds. Pick the accent color too. |
 | 🧱 **Layouts** | Rows or grid. Any theme works with any layout. |
 | 🌤️ **Clock and weather** | Animated weather icons, Celsius or Fahrenheit, 12 or 24 hours. |
@@ -96,7 +96,8 @@ In the TV's settings, turn on **Autorun Last App**. If Sofadash was the last thi
 | Pin, move or hide an app | Hold **OK** on it |
 | Name an input | Hold **OK** on it |
 | Turn a light or the air on or off | **OK** on its card |
-| Lock or unlock a door | Hold **OK** on its card |
+| Change color, brightness or temperature, or unlock a door | Hold **OK** on its card |
+| Choose what to see of your home | **Settings › Home Assistant › What shows at home** |
 | Open Settings | **Settings**, at the bottom right of the home screen |
 | Go back | **Back** |
 | Show diagnostics | **↑ ↑ ↓ ↓ ← → ← →** |
@@ -117,8 +118,8 @@ The color keys are optional shortcuts. Choose what they do in **Settings › Col
 ## Roadmap
 
 - [x] Apps, live HDMI, themes, layouts and languages
-- [x] Home Assistant on the home screen *(experimental)*
-- [ ] House screen: rooms, and choosing what to show
+- [x] Home Assistant on the home screen, your way
+- [ ] House screen, by rooms
 - [ ] Notifications over HDMI: doorbell, camera and your automations
 - [ ] Community themes, installed from GitHub or a URL
 

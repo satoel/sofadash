@@ -26,7 +26,7 @@ Un launcher minimalista para teles Samsung Tizen: tus apps, las entradas HDMI en
 | 📺 **HDMI en vivo** | Ves tu consola, PC o decodificador en vivo en el Inicio, y en chico mientras recorrés el resto de Sofadash. Elegís cuándo se escucha. |
 | 🚀 **Tus apps** | Fijá, ordená y ocultá apps. Sin publicidad ni recomendaciones. |
 | 🧩 **TizenBrew** | Sus módulos, como TizenTube, aparecen como una app más. *Experimental.* |
-| 🏠 **Home Assistant** | Luces, aire, cerraduras y escenas en el Inicio. Se vincula con un QR y el celular. Es opcional y *experimental*. |
+| 🏠 **Home Assistant** | Luces, aire, cerraduras y escenas en el Inicio. Elegís, agrupás y ordenás lo que se ve. Se vincula con un QR y el celular. Es opcional. |
 | 🎨 **Temas** | Ocho, dos de ellos con fondo en movimiento. También elegís el color de acento. |
 | 🧱 **Layouts** | Filas o grilla. Cualquier tema va con cualquier layout. |
 | 🌤️ **Reloj y clima** | Íconos del clima animados, Celsius o Fahrenheit, 12 o 24 horas. |
@@ -96,7 +96,8 @@ En la configuración de la tele, activá **Autoejecutar última app**. Si lo úl
 | Fijar, mover u ocultar una app | Mantené **OK** sobre ella |
 | Ponerle nombre a una entrada | Mantené **OK** sobre ella |
 | Prender o apagar una luz o el aire | **OK** sobre su tarjeta |
-| Abrir o cerrar una cerradura | Mantené **OK** sobre su tarjeta |
+| Cambiar color, brillo o temperatura, o abrir una cerradura | Mantené **OK** sobre su tarjeta |
+| Elegir qué se ve de tu casa | **Ajustes › Home Assistant › Qué se ve en el Inicio** |
 | Abrir Ajustes | **Ajustes**, abajo a la derecha del Inicio |
 | Volver | **Back** |
 | Ver el diagnóstico | **↑ ↑ ↓ ↓ ← → ← →** |
@@ -117,8 +118,8 @@ Las teclas de colores son atajos opcionales. Elegí qué hacen en **Ajustes › 
 ## Lo que viene
 
 - [x] Apps, HDMI en vivo, temas, layouts e idiomas
-- [x] Home Assistant en el Inicio *(experimental)*
-- [ ] Pantalla Casa: ambientes, y elegir qué se muestra
+- [x] Home Assistant en el Inicio, a tu medida
+- [ ] Pantalla Casa, por ambientes
 - [ ] Avisos sobre el HDMI: timbre, cámara y tus automatizaciones
 - [ ] Temas de la comunidad, desde GitHub o una URL
 

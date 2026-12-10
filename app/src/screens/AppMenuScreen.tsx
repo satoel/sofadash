@@ -2,7 +2,13 @@ import { t } from '../i18n';
 import { useApp } from '../app-context';
 import { Screen } from '../navigation/Screen';
 import type { AppMenuOrigin } from '../routes';
-import { movePinned, pinnedApps, setHidden, setPinned } from '../services/dock';
+import {
+  isHidden as isAppHidden,
+  movePinned,
+  pinnedApps,
+  setHidden,
+  setPinned,
+} from '../services/dock';
 import { useStore } from '../services/store';
 import { ScreenHeader } from './ScreenHeader';
 import { Action } from './settings/controls';
@@ -15,7 +21,7 @@ export function AppMenuScreen({ appId, from }: { appId: string; from: AppMenuOri
   const pinned = pinnedApps(list, dock).map(({ id }) => id);
   const position = pinned.indexOf(appId);
   const isPinned = position >= 0;
-  const isHidden = dock.hidden.indexOf(appId) >= 0;
+  const isHidden = !!app && isAppHidden(list, dock, app);
 
   const save = (next: typeof dock) => settings.update('dock', next);
 
@@ -54,6 +60,11 @@ export function AppMenuScreen({ appId, from }: { appId: string; from: AppMenuOri
           />
         )}
         <Action
+          id="icon"
+          title={t('Ícono')}
+          onPress={() => goTo({ name: 'app-icon', appId, from })}
+        />
+        <Action
           id="hide"
           title={isHidden ? t('Volver a mostrar') : t('Ocultar')}
           text={isHidden ? undefined : t('La podés volver a mostrar desde Todas las apps')}
@@ -62,6 +73,7 @@ export function AppMenuScreen({ appId, from }: { appId: string; from: AppMenuOri
             goTo({ name: from });
           }}
         />
+        <p class="settings__note">ID: {appId}</p>
       </div>
     </Screen>
   );

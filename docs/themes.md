@@ -111,7 +111,7 @@ Límites: profundidad máxima 8, hasta 60 nodos por layout. El Inicio tiene que 
 | `clock` | Hora, saludo y fecha | `large`, `compact`, `ambient` |
 | `weather` | Clima desde la entidad `weather` de Home Assistant | `compact`, `detailed` |
 | `ha.status` | Conexión con Home Assistant y resumen ("3 luces encendidas") | `chips`, `text` |
-| `house.summary` | Entidades destacadas | `cards`, `list`, `icons` |
+| `house.summary` | Entidades destacadas | `cards`, `grid`, `compact` |
 | `house.rooms` | Ambientes y sus entidades (pantalla Casa) | `rail-grid`, `tabs` |
 | `scenes` | Escenas y scripts de Home Assistant | `pills`, `cards` |
 | `launcher.row` | Las entradas HDMI en una fila y, debajo, las apps fijadas y "Todas las apps" | `tiles`, `icons` |

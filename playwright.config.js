@@ -13,7 +13,7 @@ export default defineConfig({
   projects: [
     {
       name: 'browser',
-      testMatch: ['browser.spec.ts', 'setup.spec.ts'],
+      testMatch: ['browser.spec.ts', 'setup.spec.ts', 'house.spec.ts', 'texts.spec.ts'],
       use: { baseURL: page('.dev/static/index.html') },
     },
     {

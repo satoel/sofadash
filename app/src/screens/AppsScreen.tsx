@@ -6,7 +6,7 @@ import { Card } from '../components/Card';
 import { Icon } from '../components/Icon';
 import { Screen } from '../navigation/Screen';
 import { useReveal } from '../navigation/useReveal';
-import { visibleApps } from '../services/dock';
+import { isHidden, visibleApps } from '../services/dock';
 import { useStore } from '../services/store';
 import { ScreenHeader } from './ScreenHeader';
 
@@ -29,7 +29,7 @@ export function AppsScreen() {
               key={app.id}
               app={app}
               from="apps"
-              dimmed={dock.hidden.indexOf(app.id) >= 0}
+              dimmed={isHidden(list, dock, app)}
               onFocus={reveal}
             />
           ))}

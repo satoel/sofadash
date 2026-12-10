@@ -25,7 +25,7 @@
             "children": [
               {
                 "widget": "weather",
-                "variant": "compact"
+                "variant": "detailed"
               },
               {
                 "widget": "ha.status",
@@ -60,7 +60,7 @@
                     "widget": "house.summary",
                     "variant": "grid",
                     "props": {
-                      "max": 4,
+                      "max": 6,
                       "title": "Casa"
                     }
                   },

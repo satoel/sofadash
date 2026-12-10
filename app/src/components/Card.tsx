@@ -14,12 +14,23 @@ interface CardProps {
   onHold?: () => void;
   onFocus?: (node: HTMLElement) => void;
   onBlur?: () => void;
+  /** An arrow while focused. True if it was for the card, and the focus has to stay. */
+  onArrow?: (direction: string) => boolean;
   children: ComponentChildren;
 }
 
-/** Anything that takes the focus and reacts to OK. */
+/**
+ * Anything that takes the focus and reacts to OK.
+ *
+ * One with another id is another card: when one shows up among others, Preact may hand it the
+ * place of its neighbor, and the navigation would not notice that they are not the same.
+ */
 export function Card(props: CardProps) {
-  const { id, className = '', onPress, onHold, onFocus, onBlur, children } = props;
+  return <CardBody key={props.id} {...props} />;
+}
+
+function CardBody(props: CardProps) {
+  const { id, className = '', onPress, onHold, onFocus, onBlur, onArrow, children } = props;
   const screen = useContext(ScreenContext).name;
   const [pressed, setPressed] = useState(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -49,6 +60,7 @@ export function Card(props: CardProps) {
         onPress();
       }
     },
+    onArrowPress: (direction) => !(onArrow && onArrow(direction)),
     onEnterRelease() {
       setPressed(false);
       // Also gets here when the key went down on another card: then there is no press pending.

@@ -4,6 +4,10 @@ export interface Dock {
   /** App ids in order, or null while the user has not chosen any. */
   pinned: string[] | null;
   hidden: string[];
+  /** Names of the icons picked for some apps, by app id. */
+  icons?: Record<string, string>;
+  /** Ids of apps shown even if there is another with the same name. */
+  kept?: string[];
 }
 
 /** Pinned until the user chooses, most wanted first. */
@@ -22,8 +26,28 @@ const MAX_SUGGESTED = 6;
 
 type Apps = ReadonlyArray<AppInfo>;
 
+/** The one that opens, of those with the same name that Samsung TVs list. */
+const PREFERRED = /^111299001912$|\.cobalt-yt$/;
+
+/** Whether another app with the same name is the one to show. */
+function isDuplicate(apps: Apps, dock: Dock, app: AppInfo): boolean {
+  const wanted = (dock.pinned || []).concat(dock.kept || []);
+  if (wanted.indexOf(app.id) >= 0) return false;
+  const name = app.name.trim().toLowerCase();
+  const twins = apps.filter((other) => other.name.trim().toLowerCase() === name);
+  if (twins.length < 2) return false;
+  const score = ({ id, iconPath }: AppInfo) =>
+    (wanted.indexOf(id) >= 0 ? 4 : 0) + (PREFERRED.test(id) ? 2 : 0) + (iconPath ? 1 : 0);
+  const best = twins.reduce((a, b) => (score(b) > score(a) ? b : a));
+  return best.id !== app.id;
+}
+
+export function isHidden(apps: Apps, dock: Dock, app: AppInfo): boolean {
+  return dock.hidden.indexOf(app.id) >= 0 || isDuplicate(apps, dock, app);
+}
+
 export function visibleApps(apps: Apps, dock: Dock): AppInfo[] {
-  return apps.filter((app) => dock.hidden.indexOf(app.id) < 0);
+  return apps.filter((app) => !isHidden(apps, dock, app));
 }
 
 function suggestedApps(apps: Apps): AppInfo[] {
@@ -76,6 +100,7 @@ export function movePinned(apps: Apps, dock: Dock, id: string, step: -1 | 1): Do
 /** Hiding an app also takes it off the home row. */
 export function setHidden(apps: Apps, dock: Dock, id: string, hidden: boolean): Dock {
   const others = dock.hidden.filter((other) => other !== id);
-  if (!hidden) return { ...dock, hidden: others };
-  return { ...setPinned(apps, dock, id, false), hidden: others.concat(id) };
+  const kept = (dock.kept || []).filter((other) => other !== id);
+  if (!hidden) return { ...dock, hidden: others, kept: kept.concat(id) };
+  return { ...setPinned(apps, dock, id, false), hidden: others.concat(id), kept };
 }

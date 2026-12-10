@@ -24,6 +24,12 @@ const APPS = [
   ['xvvl3S1bvH.TizenBrewStandalone', 'TizenBrew'],
 ] as const;
 
+/** As some TVs do, the same app more than once. */
+const TWINS = [
+  ['com.samsung.tv.cobalt', 'YouTube'],
+  ['com.samsung.tv.cobalt-yt', 'YouTube'],
+] as const;
+
 /** Browser stand-in for the TV, with the delays measured on the TU7100. */
 export function createMockPlatform(): PlatformAdapter {
   let muted = false;
@@ -60,12 +66,14 @@ export function createMockPlatform(): PlatformAdapter {
           { length: 32 },
           (_, i) => [`mock.app${i}`, `App ${i + 1}`] as const,
         );
-        return [...APPS, ...extra].map(([id, name]) => ({
-          id,
-          name,
-          show: true,
-          iconPath: null,
-        }));
+        return [...APPS, ...(/[?&]twins\b/.test(location.search) ? TWINS : []), ...extra].map(
+          ([id, name]) => ({
+            id,
+            name,
+            show: true,
+            iconPath: null,
+          }),
+        );
       },
       async launch(appId) {
         console.info('[mock] launch', appId);

@@ -55,6 +55,21 @@ Cada fila abre un selector: lista con casillas, OK marca o desmarca, mantener OK
 
 La cantidad de tarjetas que entra depende del tema: el widget muestra las primeras N de la lista ordenada.
 
+## Tarjetas del Inicio
+
+Lo que se ve de la casa es una lista de tarjetas (`app/src/services/home-assistant/tiles.ts`):
+
+```json
+{ "id": "m1x2", "entities": ["light.living", "switch.lampara"], "name": "Living", "place": "card" }
+```
+
+- Con más de una entidad es un grupo: OK apaga todo si hay algo prendido, y si no, prende todo.
+- `place`: `card` (tarjeta) o `chip` (al lado del clima).
+- `name` vacío usa el de la primera entidad.
+- `tiles: null` es automático: hasta 4 entre luces, climas, cerraduras y cámaras. Se vuelve lista propia con la primera edición.
+- OK hace lo obvio: prender, apagar, abrir o cerrar una persiana, ejecutar una escena. Lo que no se prende, o no conviene tocar por error (cerraduras), abre su panel. Mantener OK siempre abre el panel.
+- Para elegir no se muestran las entidades ocultas ni las de configuración o diagnóstico, según el registro de Home Assistant.
+
 ## Fuentes de avisos
 
 1. **Evento de automatización** (la más flexible). Cualquier automatización de Home Assistant dispara el evento y Sofadash lo recibe con `subscribe_events`:

@@ -1,64 +1,113 @@
 import { preferredLanguage } from '../../i18n';
-import { createStore } from '../store';
-import type { HomeAssistantService, HomeState } from '.';
+import { catalogFrom } from './catalog';
+import type { Connect } from './client';
+import type { EntitiesEvent, EntityState } from './states';
 
-/** Browser only, to work on the design without Home Assistant. */
-export function createSampleHome(): HomeAssistantService {
+type House = Record<string, EntityState>;
+
+function sampleStates(): House {
   const isSpanish = preferredLanguage() === 'es';
-  const store = createStore<HomeState>({
-    status: 'connected',
-    isLinked: true,
-    house: {
-      lightsOn: 3,
-      entities: [
-        {
-          id: 'light.a',
-          kind: 'light',
-          name: isSpanish ? 'Luces del living' : 'Living room lights',
-          state: 'on',
-          level: 60,
-          on: true,
-        },
-        {
-          id: 'climate.a',
-          kind: 'climate',
-          name: isSpanish ? 'Aire acondicionado' : 'Air conditioner',
-          state: 'cool',
-          level: 24,
-          on: true,
-        },
-        {
-          id: 'lock.a',
-          kind: 'lock',
-          name: isSpanish ? 'Puerta de entrada' : 'Front door',
-          state: 'locked',
-          level: null,
-          on: false,
-        },
-        {
-          id: 'camera.a',
-          kind: 'camera',
-          name: isSpanish ? 'Cámara de entrada' : 'Door camera',
-          state: 'idle',
-          level: null,
-          on: false,
-        },
-      ],
-      scenes: (isSpanish
-        ? ['Cine', 'Gaming', 'Cena', 'Apagar todo']
-        : ['Movie', 'Gaming', 'Dinner', 'All off']
-      ).map((name) => ({ id: name, name })),
-    },
+  const entity = (state: string, es: string, en: string, attributes = {}): EntityState => ({
+    state,
+    attributes: { friendly_name: isSpanish ? es : en, ...attributes },
   });
-  const log = (what: string) => (id?: string) => console.info('[sample home]', what, id);
+  const colors = { supported_color_modes: ['hs', 'color_temp'] };
   return {
-    store,
-    start() {},
-    signIn: async () => ({ status: 'wrong' }),
-    link: async () => {},
-    forget: log('forget'),
-    toggle: log('toggle'),
-    toggleLock: log('lock'),
-    runScene: log('scene'),
+    'light.living': entity('on', 'Luces del living', 'Living room lights', {
+      ...colors,
+      brightness: 153,
+      rgb_color: [255, 170, 80],
+    }),
+    'light.wall': entity('on', 'Cocina', 'Kitchen', { supported_color_modes: ['onoff'] }),
+    'light.strip': entity('on', 'Tira LED', 'LED strip', {
+      ...colors,
+      brightness: 200,
+      rgb_color: [80, 120, 255],
+    }),
+    'switch.fan': entity('off', 'Ventilador', 'Fan plug'),
+    'climate.living': entity('cool', 'Aire acondicionado', 'Air conditioner', {
+      temperature: 24,
+      current_temperature: 26.5,
+      hvac_modes: ['off', 'cool', 'heat', 'fan_only'],
+    }),
+    'cover.living': entity('open', 'Persiana del living', 'Living room blind', {
+      current_position: 70,
+    }),
+    'lock.door': entity('locked', 'Puerta de entrada', 'Front door'),
+    'camera.door': entity('idle', 'Cámara de entrada', 'Door camera'),
+    'sensor.temperature': entity('23.44', 'Temperatura interior', 'Indoor temperature', {
+      device_class: 'temperature',
+      unit_of_measurement: '°C',
+    }),
+    'sensor.humidity': entity('48', 'Humedad interior', 'Indoor humidity', {
+      device_class: 'humidity',
+      unit_of_measurement: '%',
+    }),
+    'binary_sensor.window': entity('off', 'Ventana del cuarto', 'Bedroom window', {
+      device_class: 'window',
+    }),
+    'scene.movie': entity('unknown', 'Cine', 'Movie'),
+    'scene.gaming': entity('unknown', 'Gaming', 'Gaming'),
+    'scene.dinner': entity('unknown', 'Cena', 'Dinner'),
+    'scene.off': entity('unknown', 'Apagar todo', 'All off'),
   };
 }
+
+const AREAS: Record<string, string> = { living: 'Living', kitchen: 'Cocina', door: 'Entrada' };
+
+/** Browser only: a house made up to work without Home Assistant. It does what it is told. */
+export const connectToSample: Connect = async (_url, _token, events) => {
+  const states = sampleStates();
+  const tell = (ids: string[]) => {
+    const a: EntitiesEvent['a'] = {};
+    for (const id of ids) {
+      const entity = states[id];
+      if (entity) a[id] = { s: entity.state, a: entity.attributes };
+    }
+    events.onEntities({ a });
+  };
+
+  function change(id: string, service: string, data: Record<string, unknown>): void {
+    const entity = states[id];
+    if (!entity) return;
+    const { attributes } = entity;
+    const action = service.split('.')[1];
+    let { state } = entity;
+    if (action === 'turn_off') state = 'off';
+    if (action === 'turn_on' && id.indexOf('scene.') < 0) {
+      state = id.indexOf('climate.') === 0 ? 'cool' : 'on';
+    }
+    if (action === 'open_cover') state = 'open';
+    if (action === 'close_cover') state = 'closed';
+    if (action === 'lock') state = 'locked';
+    if (action === 'unlock') state = 'unlocked';
+    if (action === 'set_hvac_mode') state = String(data.hvac_mode);
+    const brightness = data.brightness_pct;
+    states[id] = {
+      state,
+      attributes: {
+        ...attributes,
+        ...(typeof brightness === 'number' && { brightness: Math.round(brightness * 2.55) }),
+        ...(data.rgb_color !== undefined && { rgb_color: data.rgb_color }),
+        ...(data.temperature !== undefined && { temperature: data.temperature }),
+        ...(data.position !== undefined && { current_position: data.position }),
+      },
+    };
+  }
+
+  return {
+    states,
+    watch: async (ids) => tell(ids),
+    async catalog() {
+      const areas = Object.keys(AREAS).map((id) => ({ area_id: id, name: AREAS[id]! }));
+      const entities = Object.keys(states).map((id) => ({ ei: id, ai: id.split('.')[1]! }));
+      return catalogFrom(states, { areas, devices: [], entities });
+    },
+    async call(service, entities, data = {}) {
+      console.info('[sample home]', service, entities.join(), JSON.stringify(data));
+      entities.forEach((id) => change(id, service, data as Record<string, unknown>));
+      tell(entities);
+    },
+    close() {},
+  };
+};

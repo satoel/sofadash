@@ -6,7 +6,6 @@ import { APP_NAME } from './brand';
 import { watchDomReady } from './debug/boot';
 import { createPlatform } from './platform';
 import { createServices } from './services';
-import { createSampleHome } from './services/home-assistant/sample';
 import { watchTheme } from './themes/apply';
 
 const root = document.getElementById('app')!;
@@ -25,7 +24,7 @@ if (__DEV__) {
 
 const platform = createPlatform();
 const showSampleHouse = __DEV__ && !/[?&]no-house\b/.test(location.search);
-const services = createServices(platform, showSampleHouse ? createSampleHome() : null);
+const services = createServices(platform, showSampleHouse);
 
 watchTheme(services.settings);
 // Otherwise it misses the transforms that scroll the lists of cards.

@@ -16,6 +16,14 @@
   margin-top: 8px;
   font: var(--font-title) var(--font-family);
   letter-spacing: -1px;
+  /* Clear of the small picture. */
+  max-width: 1440px;
+  /* Room for what hangs below the line, which would be cut. */
+  padding-bottom: 12px;
+  margin-bottom: -12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .apps {

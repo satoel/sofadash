@@ -1,21 +1,30 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createSettings } from '../settings';
-import { type ClientEvents, RejectedError } from './client';
+import { type ClientEvents, type Connect, RejectedError } from './client';
+import type { States } from './states';
 import { createHomeAssistant } from '.';
 
 const RESULT = { url: 'http://ha.test:8123', token: 'secret-token' };
 
 function setup() {
   const settings = createSettings();
-  const client = { call: vi.fn(async () => {}), close: vi.fn() };
+  const states: States = {
+    'light.a': { state: 'off', attributes: {} },
+    'sensor.t': { state: '20', attributes: {} },
+  };
+  const client = {
+    states,
+    watch: vi.fn(async () => {}),
+    catalog: async () => [],
+    call: vi.fn(async () => {}),
+    close: vi.fn(),
+  };
   const connections: ClientEvents[] = [];
-  const connect = vi.fn(
-    async (_url: string, _token: string, _ids: unknown, events: ClientEvents) => {
-      connections.push(events);
-      return client;
-    },
-  );
-  const home = createHomeAssistant(settings, connect, async () => RESULT.token);
+  const connect = vi.fn<Connect>(async (_url, _token, events) => {
+    connections.push(events);
+    return client;
+  });
+  const home = createHomeAssistant(settings, { connect, exchange: async () => RESULT.token });
   home.start();
   const status = () => home.store.get().status;
   return { settings, client, connections, connect, home, status };
@@ -46,10 +55,13 @@ test('links, shows the house, and has it ready for the next start', async () => 
   expect(status()).toBe('connected');
   connections[0]!.onEntities({ a: { 'light.a': { s: 'on' } } });
   await flush();
-  expect(home.store.get().house!.entities[0]).toMatchObject({ id: 'light.a', on: true });
+  expect(home.store.get().house!.tiles[0]!.entities[0]).toMatchObject({
+    id: 'light.a',
+    isOn: true,
+  });
 
   const next = setup();
-  expect(next.home.store.get().house!.entities).toHaveLength(1);
+  expect(next.home.store.get().house!.tiles).toHaveLength(1);
   expect(next.connect).toHaveBeenCalledTimes(1);
 });
 
@@ -115,17 +127,37 @@ test('can be forgotten while it is off', async () => {
   expect(home.store.get().isLinked).toBe(false);
 });
 
-test('controls lights and locks', async () => {
-  const { home, client, connections } = setup();
+test('controls tiles', async () => {
+  const { home, client } = setup();
   await home.link(RESULT);
   await flush();
-  connections[0]!.onEntities({ a: { 'lock.door': { s: 'locked' } } });
-  home.toggle('light.a');
-  home.toggleLock('lock.door');
+  expect(home.press(home.store.get().house!.tiles[0]!)).toBe(true);
+  home.call('lock.unlock', ['lock.door']);
   home.runScene('scene.movie');
   expect(client.call.mock.calls).toEqual([
-    ['light.toggle', 'light.a'],
-    ['lock.unlock', 'lock.door'],
-    ['scene.turn_on', 'scene.movie'],
+    ['homeassistant.turn_on', ['light.a'], undefined],
+    ['lock.unlock', ['lock.door'], undefined],
+    ['scene.turn_on', ['scene.movie'], undefined],
   ]);
+});
+
+test('what the user chooses replaces what was there, and is what it hears about', async () => {
+  const { home, client, settings } = setup();
+  await home.link(RESULT);
+  await flush();
+  expect(client.watch.mock.calls).toEqual([[['light.a']]]);
+  home.editTiles((tiles) =>
+    tiles.concat({ id: 'mine', entities: ['sensor.t'], name: 'Adentro', place: 'chip' }),
+  );
+  await flush();
+  expect(home.store.get().house!.tiles.map(({ title }) => title)).toEqual(['light.a', 'Adentro']);
+  expect(client.watch).toHaveBeenLastCalledWith(['light.a', 'sensor.t']);
+  // Nothing new to hear about.
+  home.editTiles((tiles) => tiles.slice().reverse());
+  await flush();
+  expect(client.watch).toHaveBeenCalledTimes(2);
+  expect(home.store.get().house!.tiles.map(({ title }) => title)).toEqual(['Adentro', 'light.a']);
+
+  home.forget();
+  expect(settings.get().homeAssistant.tiles).toBe(null);
 });

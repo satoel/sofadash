@@ -9,10 +9,17 @@ import { listenRemoteKeys } from './input/remote-keys';
 import type { PlatformAdapter } from './platform';
 import { HOME, parentOf, type Route, type SettingsSection } from './routes';
 import { AppMenuScreen } from './screens/AppMenuScreen';
+import { AppIconScreen } from './screens/AppIconScreen';
 import { AppsScreen } from './screens/AppsScreen';
 import { CityScreen } from './screens/CityScreen';
 import { ColorKeyScreen } from './screens/ColorKeyScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { HouseEditorScreen } from './screens/HouseEditorScreen';
+import { HouseEditTileScreen } from './screens/HouseEditTileScreen';
+import { HousePickerScreen } from './screens/HousePickerScreen';
+import { HouseScenesScreen } from './screens/HouseScenesScreen';
+import { HouseTileNameScreen } from './screens/HouseTileNameScreen';
+import { HouseTileScreen } from './screens/HouseTileScreen';
 import { LinkScreen } from './screens/LinkScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -107,6 +114,20 @@ export function App({ platform, services }: AppProps) {
         return <OverlayScreen sourceId={route.sourceId} />;
       case 'city':
         return <CityScreen />;
+      case 'house-tile':
+        return <HouseTileScreen tileId={route.tileId} />;
+      case 'house-editor':
+        return <HouseEditorScreen />;
+      case 'house-edit-tile':
+        return <HouseEditTileScreen tileId={route.tileId} />;
+      case 'house-tile-name':
+        return <HouseTileNameScreen tileId={route.tileId} />;
+      case 'house-picker':
+        return <HousePickerScreen tileId={route.tileId} />;
+      case 'house-scenes':
+        return <HouseScenesScreen />;
+      case 'app-icon':
+        return <AppIconScreen appId={route.appId} from={route.from} />;
       case 'link':
         return <LinkScreen from={route.from} />;
       case 'sign-in':

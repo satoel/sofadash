@@ -20,9 +20,17 @@
   letter-spacing: -2px;
 }
 .weather__summary {
+  max-width: 360px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   margin-left: 16px;
   font-size: 22px;
   color: var(--color-text-muted);
+}
+
+.v-detailed .weather__summary {
+  max-width: 640px;
 }
 
 .sky {

@@ -1,9 +1,8 @@
-import { useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import type { AppInfo } from '../platform';
 import type { AppMenuOrigin } from '../routes';
+import { AppIcon } from './AppIcon';
 import { Card } from './Card';
-import { Icon } from './Icon';
 
 interface AppTileProps {
   app: AppInfo;
@@ -15,7 +14,6 @@ interface AppTileProps {
 
 export function AppTile({ app, from, dimmed, onFocus }: AppTileProps) {
   const { openApp, goTo } = useApp();
-  const [iconFailed, setIconFailed] = useState(false);
   return (
     <Card
       id={`app:${app.id}`}
@@ -24,11 +22,7 @@ export function AppTile({ app, from, dimmed, onFocus }: AppTileProps) {
       onHold={() => goTo({ name: 'app-menu', appId: app.id, from })}
       onFocus={onFocus}
     >
-      {app.iconPath && !iconFailed ? (
-        <img class="tile__icon" src={app.iconPath} onError={() => setIconFailed(true)} />
-      ) : (
-        <Icon name="app" size={48} />
-      )}
+      <AppIcon app={app} />
       <b class="tile__name">{app.name}</b>
     </Card>
   );

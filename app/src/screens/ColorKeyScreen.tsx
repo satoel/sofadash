@@ -1,7 +1,7 @@
 import { t, trail } from '../i18n';
 import { useApp } from '../app-context';
+import { ScrollArea } from '../components/ScrollArea';
 import { Screen } from '../navigation/Screen';
-import { useReveal } from '../navigation/useReveal';
 import { visibleApps } from '../services/dock';
 import { appShortcut, type ColorKey, SHORTCUTS } from '../services/shortcuts';
 import { useStore } from '../services/store';
@@ -13,7 +13,6 @@ export function ColorKeyScreen({ color }: { color: ColorKey }) {
   const { apps, settings, goTo } = useApp();
   const { keys, dock } = useStore(settings);
   const list = useStore(apps.store);
-  const { viewport, reveal, style } = useReveal('y', 24);
   const groups = [
     { title: t('Qué hace'), options: SHORTCUTS.map(({ id, title }) => ({ id, title: t(title) })) },
     {
@@ -31,9 +30,9 @@ export function ColorKeyScreen({ color }: { color: ColorKey }) {
         path={trail('Inicio', 'Ajustes', 'Teclas de colores')}
         title={t('Tecla {color}', { color: t(KEY_NAMES[color]).toLowerCase() })}
       />
-      <div class="shortcuts" ref={viewport}>
-        <div class="shortcuts__strip" style={style}>
-          {groups.map(({ title, options }) => (
+      <ScrollArea>
+        {(reveal) =>
+          groups.map(({ title, options }) => (
             <section key={title}>
               <h2 class="label settings__label">{title}</h2>
               <div class="names">
@@ -52,9 +51,9 @@ export function ColorKeyScreen({ color }: { color: ColorKey }) {
                 ))}
               </div>
             </section>
-          ))}
-        </div>
-      </div>
+          ))
+        }
+      </ScrollArea>
     </Screen>
   );
 }

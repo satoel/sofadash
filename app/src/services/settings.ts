@@ -1,6 +1,7 @@
 import { type Language, preferredLanguage } from '../i18n';
 import { defaultLayout } from '../layouts';
 import { defaultTheme } from '../themes';
+import type { Tile } from './home-assistant/tiles';
 import type { Dock } from './dock';
 import { type ColorKey, DEFAULT_SHORTCUTS, type Shortcut } from './shortcuts';
 import { readJson, writeJson } from './storage';
@@ -46,7 +47,18 @@ export interface Settings {
   /** What each color key does on the home. */
   keys: Record<ColorKey, Shortcut>;
   /** The token is kept apart. */
-  homeAssistant: { enabled: boolean; url: string };
+  homeAssistant: {
+    enabled: boolean;
+    url: string;
+    /** What is on the home, in order. Null until the user chooses. */
+    tiles: Tile[] | null;
+    /** Ids of the scenes on the home, in order. Null for the first ones there are. */
+    scenes: string[] | null;
+    showTiles: boolean;
+    showScenes: boolean;
+    showLightsOn: boolean;
+    showStatus: boolean;
+  };
 }
 
 type Section = Exclude<keyof Settings, 'configVersion'>;
@@ -71,7 +83,16 @@ export const DEFAULT_SETTINGS: Settings = {
   layout: { id: defaultLayout.id },
   background: { mode: 'animated' },
   keys: DEFAULT_SHORTCUTS,
-  homeAssistant: { enabled: true, url: '' },
+  homeAssistant: {
+    enabled: true,
+    url: '',
+    tiles: null,
+    scenes: null,
+    showTiles: true,
+    showScenes: true,
+    showLightsOn: true,
+    showStatus: true,
+  },
 };
 
 export interface SettingsService extends Pick<Store<Settings>, 'get' | 'subscribe' | 'set'> {

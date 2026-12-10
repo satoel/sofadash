@@ -6,6 +6,7 @@ import type { CatalogEntry } from './catalog';
 import { type Client, type Connect, connect as connectForReal, RejectedError } from './client';
 import { type House, houseFrom, idsToWatch } from './house';
 import { tokenFrom } from './link';
+import { applyNotices, type Notice } from './notices';
 import { signIn } from './sign-in';
 import { applyEvent, type States } from './states';
 import { callsFor, type Tile, tileOf, type TileView } from './tiles';
@@ -23,6 +24,8 @@ export interface HomeState {
   /** Null when there is nothing to show. The last one known while not connected. */
   house: House | null;
   isLinked: boolean;
+  /** Newest first. */
+  notices: Notice[];
 }
 
 export interface HomeAssistantService {
@@ -88,6 +91,7 @@ export function createHomeAssistant(
     status: isWanted() ? 'connecting' : 'off',
     house: isWanted() ? readJson<House | null>(HOUSE_KEY, null) : null,
     isLinked: isLinked(),
+    notices: [],
   });
 
   function update(change: Partial<HomeState>): void {
@@ -130,6 +134,8 @@ export function createHomeAssistant(
           states = applyEvent(states, event);
           drawSoon();
         },
+        onNotices: (event) =>
+          isCurrent() && update({ notices: applyNotices(store.get().notices, event) }),
         onUp: () => isCurrent() && update({ status: 'connected' }),
         onDown: () => isCurrent() && update({ status: 'offline' }),
         onRejected: () => isCurrent() && update({ status: 'rejected' }),
@@ -169,8 +175,8 @@ export function createHomeAssistant(
     }
     connectedWith = wanted;
     disconnect();
-    if (!wanted) return update({ status: 'off', house: null });
-    update({ status: 'connecting', house: readJson<House | null>(HOUSE_KEY, null) });
+    if (!wanted) return update({ status: 'off', house: null, notices: [] });
+    update({ status: 'connecting', notices: [], house: readJson<House | null>(HOUSE_KEY, null) });
     open(MIN_RETRY_MS);
   }
 

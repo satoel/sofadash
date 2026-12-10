@@ -291,4 +291,16 @@ export const en = {
   Ícono: 'Icon',
   'Elegí un ícono': 'Choose an icon',
   'El primero es el que trae la app.': "The first one is the app's own.",
+  'Protector de pantalla': 'Screensaver',
+  'Usar protector de pantalla': 'Use the screensaver',
+  'La hora, la temperatura y las notificaciones, y nada más':
+    'The time, the temperature and notifications, nothing else',
+  'Aparece sin tocar el control por': 'Shows up without touching the remote for',
+  '{n} min': '{n} min',
+  'El del tema': "The theme's",
+  'Si la entrada no tiene señal, se usa el del tema.':
+    "If the input has no signal, the theme's is used.",
+  Notificaciones: 'Notifications',
+  'Las de la campanita de Home Assistant': "The ones behind Home Assistant's bell",
+  'Probar ahora': 'Try it now',
 };

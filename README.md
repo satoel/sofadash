@@ -29,6 +29,7 @@ A minimalist launcher for Samsung Tizen TVs: your apps, live HDMI inputs and Hom
 | 🏠 **Home Assistant** | Lights, air conditioning, cameras, locks and scenes on the home screen. Choose, group and sort what you see. Link it with a QR code and your phone. Optional. |
 | 🎨 **Themes** | Eight of them, two with moving backgrounds. Pick the accent color too. |
 | 🧱 **Layouts** | Rows or grid. Any theme works with any layout. |
+| 💤 **Screensaver** | Time, temperature and Home Assistant notifications, over the theme or a live HDMI input. |
 | 🌤️ **Clock and weather** | Animated weather icons, Celsius or Fahrenheit, 12 or 24 hours. |
 | 🌍 **Six languages** | English, Spanish, Chinese, Japanese, German and Russian. |
 | ⚡ **Fast** | First paint in about one second on a 2020 budget TV. |

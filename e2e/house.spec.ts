@@ -192,7 +192,13 @@ test('a camera shows on its card, in its panel and full screen', async ({ remote
   await remote.press('Enter');
   const full = page.locator('.camera-screen .camera__image');
   await expect(full).toBeVisible();
-  expect(await full.boundingBox()).toEqual({ x: 0, y: 0, width: 1920, height: 1080 });
+  // Its frame: the picture itself is replaced all the time.
+  expect(await page.locator('.camera-screen__picture').boundingBox()).toEqual({
+    x: 0,
+    y: 0,
+    width: 1920,
+    height: 1080,
+  });
   await remote.press('Backspace');
   await remote.expectFocus('Cámara de entrada');
   await remote.hold('Enter');
@@ -203,4 +209,61 @@ test('a camera shows on its card, in its panel and full screen', async ({ remote
   await expect(full).toBeVisible();
   await remote.press('Backspace');
   await remote.expectTitle('Cámara de entrada');
+});
+
+test('the screensaver shows only the time, the temperature and the notifications', async ({
+  remote,
+  calls,
+  page,
+}) => {
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'sofadash:settings',
+      JSON.stringify({
+        screensaver: { minutes: 0.05 },
+        homeAssistant: {
+          tiles: [
+            { id: 'a', entities: ['light.living'], name: '', place: 'card' },
+            { id: 'b', entities: ['sensor.temperature'], name: 'Adentro', place: 'chip' },
+          ],
+        },
+      }),
+    ),
+  );
+  await page.reload();
+  await remote.goTo('Luces del living');
+  const saver = page.locator('.saver');
+  await expect(saver).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.card')).toHaveCount(0);
+  await expect(saver).toContainText('Adentro 23,4°C');
+  await expect(saver).toContainText('Terminó el lavarropas');
+  await page.waitForTimeout(1000);
+
+  // Waking it up does not turn off the light that had the focus.
+  await remote.hold('Enter');
+  await expect(saver).toHaveCount(0);
+  await remote.expectFocus('Luces del living');
+  expect(calls).toEqual([]);
+  // Nor does Back leave the app.
+  await expect(saver).toBeVisible({ timeout: 10000 });
+  await page.waitForTimeout(1000);
+  await remote.press('Backspace');
+  await expect(saver).toHaveCount(0);
+  await remote.expectFocus('Luces del living');
+});
+
+test('the screensaver can be tried, and turned off', async ({ remote, page }) => {
+  await remote.moveTo('Ajustes', 'ArrowDown');
+  await remote.press('Enter');
+  await remote.moveTo('Protector de pantalla', 'ArrowDown');
+  await remote.press('ArrowRight');
+  await remote.goTo('Probar ahora');
+  await remote.press('Enter');
+  await expect(page.locator('.saver')).toBeVisible();
+  await page.waitForTimeout(1000);
+  await remote.press('ArrowDown');
+  await remote.expectFocus('Probar ahora');
+  await remote.goTo('Usar protector de pantalla');
+  await remote.press('Enter');
+  await expect(page.locator('.settings__content')).not.toContainText('Probar ahora');
 });

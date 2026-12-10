@@ -31,6 +31,8 @@ export interface HdmiService {
   suspend(): void;
   resume(): void;
   openOverlay(sourceId: string): Promise<void>;
+  /** The same, only to look at: without sound, unless inputs are always heard. */
+  openBackground(sourceId: string): Promise<void>;
   closeOverlay(): void;
   openDirect(sourceId: string): Promise<void>;
 }
@@ -53,7 +55,7 @@ export function createHdmi(
   let mainId = readJson<string | null>('main-source', null);
   let focusedId: string | null = null;
   let attached: { id: string; rect: Rect } | null = null;
-  let overlayId: string | null = null;
+  let overlay: { id: string; isSilent: boolean } | null = null;
   let playing = false;
   let suspended = false;
   let soundTimer: ReturnType<typeof setTimeout> | undefined;
@@ -114,22 +116,29 @@ export function createHdmi(
     video.hide().catch(logError);
   }
 
-  async function showOverlay(id: string): Promise<void> {
+  async function showOverlay({ id, isSilent }: NonNullable<typeof overlay>): Promise<void> {
     stop();
     audio.restore();
+    // Before the picture shows up, so that it is never heard by surprise.
+    if (isSilent) audio.previewMuted(true);
     await video.showBehind(find(id));
+  }
+
+  function hideOverlay(): void {
+    if (overlay && overlay.isSilent) audio.restore();
+    video.hide().catch(logError);
   }
 
   function suspend(): void {
     suspended = true;
     stop();
-    if (overlayId) video.hide().catch(logError);
+    if (overlay) hideOverlay();
   }
 
   function resume(): void {
     suspended = false;
     play();
-    if (overlayId) showOverlay(overlayId).catch(logError);
+    if (overlay) showOverlay(overlay).catch(logError);
   }
 
   function rememberMain(id: string): void {
@@ -190,12 +199,16 @@ export function createHdmi(
     resume,
     async openOverlay(id) {
       rememberMain(id);
-      overlayId = id;
-      await showOverlay(id);
+      overlay = { id, isSilent: false };
+      await showOverlay(overlay);
+    },
+    async openBackground(id) {
+      overlay = { id, isSilent: settings.get().hdmi.sound !== 'always' };
+      await showOverlay(overlay);
     },
     closeOverlay() {
-      overlayId = null;
-      video.hide().catch(logError);
+      hideOverlay();
+      overlay = null;
     },
     async openDirect(id) {
       rememberMain(id);

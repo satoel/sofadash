@@ -293,4 +293,16 @@ export const de: Dictionary = {
   Ícono: 'Symbol',
   'Elegí un ícono': 'Wähle ein Symbol',
   'El primero es el que trae la app.': 'Das erste ist das der App selbst.',
+  'Protector de pantalla': 'Bildschirmschoner',
+  'Usar protector de pantalla': 'Bildschirmschoner verwenden',
+  'La hora, la temperatura y las notificaciones, y nada más':
+    'Uhrzeit, Temperatur und Benachrichtigungen, sonst nichts',
+  'Aparece sin tocar el control por': 'Erscheint ohne Fernbedienung nach',
+  '{n} min': '{n} Min.',
+  'El del tema': 'Das des Designs',
+  'Si la entrada no tiene señal, se usa el del tema.':
+    'Ohne Signal am Eingang wird der des Designs verwendet.',
+  Notificaciones: 'Benachrichtigungen',
+  'Las de la campanita de Home Assistant': 'Die hinter der Glocke von Home Assistant',
+  'Probar ahora': 'Jetzt ausprobieren',
 };

@@ -60,7 +60,7 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-17 | Avisos de Home Assistant (timbre, cámara) sobre el Inicio y sobre el HDMI en modo overlay | Debe | 0.5 |
 | RF-18 | En modo directo, interrupción para avisos prioritarios (Sofadash al frente con la cámara y la entrada en un recuadro) | Debería | 0.6 |
 | RF-19 | Instalar temas desde GitHub, URL o QR, con validación | Debe | 0.6 |
-| RF-20 | Modo ambiente tras un tiempo sin uso configurable | Debería | 0.6 |
+| RF-20 | Protector de pantalla (modo ambiente) tras un tiempo sin uso configurable: hora, temperatura y notificaciones, sobre el fondo del tema o una entrada HDMI | Debería | 0.4.5 |
 | RF-21 | Modo por entrada HDMI (pisa el general) | Podría | 1.1 |
 | RF-22 | "Ahora suena" (Spotify u otro `media_player`) con controles | Debería | 1.1 |
 | RF-23 | Botón "Encender PC y jugar" (Wake-on-LAN + Moonlight) | Podría | 1.2 |
@@ -128,7 +128,8 @@ La versión 0.4 (fase 2) también:
 | 0.4.2 | QR: servicio compatible con Node 4.4. Vincular desde la tele con usuario y contraseña | Hecha, probada en la tele |
 | 0.4.3 | Elegir, agrupar y ordenar qué se ve de la casa en el Inicio (RF-29), panel de luces, aire y persianas (parte de RF-15), íconos de apps, revisión de textos | Hecha, a probar en la tele |
 | 0.4.4 | Vista previa de las cámaras | Hecha, a probar en la tele |
-| 0.4.5 | Pantalla Casa con ambientes (RF-15) | Pendiente |
+| 0.4.5 | Protector de pantalla (RF-20) | Hecha, a probar en la tele |
+| 0.4.6 | Pantalla Casa con ambientes (RF-15) | Pendiente |
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

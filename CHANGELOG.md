@@ -2,6 +2,10 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.4.5 · 2026-12-10
+
+- Protector de pantalla con la hora, la temperatura y las notificaciones de Home Assistant. En Ajustes › Protector de pantalla se apaga, se elige cuándo aparece y su fondo: el del tema o una entrada HDMI.
+
 ## 0.4.4 · 2026-12-10
 
 - Cámaras: miniatura en la tarjeta del Inicio, en grande en su panel y a pantalla completa con OK.

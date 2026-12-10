@@ -8,11 +8,14 @@ import {
 } from 'home-assistant-js-websocket';
 import { catalogFrom, type CatalogEntry, EMPTY_REGISTRY, type Registry } from './catalog';
 import { isSupported } from './entities';
+import type { NoticesEvent } from './notices';
 import type { EntitiesEvent, States } from './states';
 
 export interface ClientEvents {
   /** Once for every entity being watched, and then every time something changes. */
   onEntities(event: EntitiesEvent): void;
+  /** What is behind the bell. */
+  onNotices(event: NoticesEvent): void;
   onUp(): void;
   onDown(): void;
   /** The token stopped working: there is no point in going on. */
@@ -83,6 +86,10 @@ export const connect: Connect = async (url, token, events) => {
   connection.addEventListener('ready', events.onUp);
   connection.addEventListener('disconnected', events.onDown);
   connection.addEventListener('reconnect-error', events.onRejected);
+
+  connection
+    .subscribeMessage<NoticesEvent>(events.onNotices, { type: 'persistent_notification/subscribe' })
+    .catch((error) => console.warn('Home Assistant does not tell about its notices', error));
 
   let stopWatching: (() => Promise<void>) | null = null;
   return {

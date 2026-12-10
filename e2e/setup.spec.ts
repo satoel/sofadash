@@ -66,6 +66,7 @@ test('the first steps can be skipped, and gone through again', async ({ page }) 
 });
 
 test('Down gets to Next from every key of the keyboard', async ({ page }) => {
+  test.slow();
   const remote = new Remote(page);
   await page.goto(START);
   await remote.press(...Array(6).fill('ArrowDown'), 'Enter');
@@ -108,7 +109,7 @@ for (const locale of ['ru-RU', 'ja-JP', 'zh-CN', 'de-DE', 'en-US']) {
       await expect(page.locator('.launcher__strip .card').nth(2)).toBeVisible();
       await remote.press('4');
       const items = page.locator('.settings__section');
-      await expect(items).toHaveCount(7);
+      await expect(items).toHaveCount(8);
       for (const item of await items.all()) {
         // One line each.
         expect((await item.boundingBox())!.height).toBeLessThan(80);

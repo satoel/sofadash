@@ -4,6 +4,7 @@ import { Backdrop } from './components/Backdrop';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { debugPanel } from './debug/panel';
 import { DEBUG_COMBO, listenCombo, RESET_LOOKS_COMBO } from './input/combos';
+import { createScreensaver } from './input/screensaver';
 import { setLanguage } from './i18n';
 import { listenRemoteKeys } from './input/remote-keys';
 import type { PlatformAdapter } from './platform';
@@ -23,6 +24,7 @@ import { HouseTileNameScreen } from './screens/HouseTileNameScreen';
 import { HouseTileScreen } from './screens/HouseTileScreen';
 import { LinkScreen } from './screens/LinkScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
+import { ScreensaverScreen } from './screens/ScreensaverScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SetupScreen } from './screens/SetupScreen';
 import { SignInScreen } from './screens/SignInScreen';
@@ -33,6 +35,19 @@ import { resetLooks } from './services/settings';
 import { appIdOf, type Shortcut } from './services/shortcuts';
 import { useStore } from './services/store';
 import { startUp } from './startup';
+
+/** Where nobody is watching something, nor in the middle of writing. */
+const RESTFUL: Array<Route['name']> = [
+  'home',
+  'apps',
+  'settings',
+  'app-menu',
+  'source-menu',
+  'color-key',
+  'house-tile',
+  'house-editor',
+  'house-scenes',
+];
 
 interface AppProps {
   platform: PlatformAdapter;
@@ -54,11 +69,25 @@ export function App({ platform, services }: AppProps) {
   const lastSection = useRef<SettingsSection>('appearance');
   if (route.name === 'settings') lastSection.current = route.section;
 
+  const saver = useMemo(
+    () =>
+      createScreensaver({
+        timeoutMs() {
+          const { enabled, minutes } = services.settings.get().screensaver;
+          return enabled ? minutes * 60000 : null;
+        },
+        isAllowed: () => RESTFUL.indexOf(currentRoute.current.name) >= 0,
+      }),
+    [],
+  );
+  const isResting = useStore(saver.store);
+
   const context = useMemo<AppContextValue>(() => {
     const { apps, hdmi, settings } = services;
     return {
       ...services,
       goTo: setRoute,
+      showScreensaver: saver.show,
       openApp(appId) {
         hdmi.suspend();
         apps.launch(appId).catch((error) => {
@@ -78,6 +107,7 @@ export function App({ platform, services }: AppProps) {
 
   useEffect(() => {
     startUp(platform, services);
+    saver.start();
     listenCombo(DEBUG_COMBO, () => debugPanel.set(!debugPanel.get()));
     // The way out of a theme or a layout that cannot be used.
     listenCombo(RESET_LOOKS_COMBO, () => resetLooks(services.settings));
@@ -151,7 +181,7 @@ export function App({ platform, services }: AppProps) {
   return (
     <AppContext.Provider value={context}>
       <Backdrop />
-      {renderScreen()}
+      {isResting ? <ScreensaverScreen /> : renderScreen()}
       {showDebug && <DebugOverlay />}
     </AppContext.Provider>
   );

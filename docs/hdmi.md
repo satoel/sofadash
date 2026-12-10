@@ -25,6 +25,10 @@ Reglas:
 - Las entradas van en su propia fila, arriba de la cinta de apps: así la imagen no tapa ni corta ninguna tarjeta.
 - Ajustes › Entradas HDMI › "Imagen en vivo" la apaga en todas las pantallas; "Imagen flotante", solo fuera del Inicio. "Sonido de la vista previa" elige cuándo se escucha: **al enfocar la entrada** (por defecto), **siempre** o **nunca**. La tabla describe el valor por defecto.
 
+## De fondo en el protector de pantalla
+
+Ajustes › Protector de pantalla › Fondo. La entrada se ve a pantalla completa detrás de la página, igual que en overlay, pero **sin sonido**, salvo con "Sonido de la vista previa" en "Siempre". Si no tiene señal, queda el fondo del tema. El protector nunca aparece mirando una entrada o una cámara, ni al escribir.
+
 ## Sonido
 
 El mute de la tele es global. Máquina de estados de `AudioService`:

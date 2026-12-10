@@ -99,6 +99,18 @@ export const connectToSample: Connect = async (_url, _token, events) => {
     };
   }
 
+  events.onNotices({
+    type: 'current',
+    notifications: {
+      washer: {
+        notification_id: 'washer',
+        title: preferredLanguage() === 'es' ? 'Terminó el lavarropas' : 'The washer is done',
+        message: preferredLanguage() === 'es' ? 'Ciclo de 58 minutos' : 'A 58-minute cycle',
+        created_at: '2026-01-01',
+      },
+    },
+  });
+
   return {
     states,
     watch: async (ids) => tell(ids),

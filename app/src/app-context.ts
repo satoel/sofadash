@@ -7,6 +7,7 @@ export interface AppContextValue extends Services {
   goTo(route: Route): void;
   openApp(appId: string): void;
   openSource(sourceId: string): void;
+  showScreensaver(): void;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);

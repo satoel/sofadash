@@ -82,6 +82,10 @@ Se ven de a una imagen fija por vez (`/api/camera_proxy`), no como video: la tel
 
 La dirección de la imagen la da Home Assistant en `entity_picture`, con una clave propia de la cámara que cambia cada pocos minutos. Esa clave no se guarda. Con Sofadash en segundo plano no se piden imágenes.
 
+## Notificaciones del protector de pantalla
+
+Son las de la campanita de Home Assistant (`persistent_notification/subscribe`), hasta 3 y las más nuevas primero. Una automatización las crea con la acción `persistent_notification.create`. Los avisos emergentes sobre la imagen llegan en la 0.5.
+
 ## Fuentes de avisos
 
 1. **Evento de automatización** (la más flexible). Cualquier automatización de Home Assistant dispara el evento y Sofadash lo recibe con `subscribe_events`:

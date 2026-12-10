@@ -290,4 +290,15 @@ export const ja: Dictionary = {
   Ícono: 'アイコン',
   'Elegí un ícono': 'アイコンを選ぶ',
   'El primero es el que trae la app.': '最初のものはアプリ本来のアイコンです。',
+  'Protector de pantalla': 'スクリーンセーバー',
+  'Usar protector de pantalla': 'スクリーンセーバーを使う',
+  'La hora, la temperatura y las notificaciones, y nada más': '時刻・気温・通知だけを表示',
+  'Aparece sin tocar el control por': 'リモコンを操作しないで表示するまで',
+  '{n} min': '{n}分',
+  'El del tema': 'テーマの背景',
+  'Si la entrada no tiene señal, se usa el del tema.':
+    '入力に信号がないときはテーマの背景になります。',
+  Notificaciones: '通知',
+  'Las de la campanita de Home Assistant': 'Home Assistant のベルの通知',
+  'Probar ahora': '今すぐ試す',
 };

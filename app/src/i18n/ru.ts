@@ -291,4 +291,15 @@ export const ru: Dictionary = {
   Ícono: 'Значок',
   'Elegí un ícono': 'Выберите значок',
   'El primero es el que trae la app.': 'Первый — собственный значок приложения.',
+  'Protector de pantalla': 'Заставка',
+  'Usar protector de pantalla': 'Включить заставку',
+  'La hora, la temperatura y las notificaciones, y nada más':
+    'Время, температура и уведомления, больше ничего',
+  'Aparece sin tocar el control por': 'Появляется без нажатий через',
+  '{n} min': '{n} мин',
+  'El del tema': 'Из темы',
+  'Si la entrada no tiene señal, se usa el del tema.': 'Если сигнала нет, используется фон темы.',
+  Notificaciones: 'Уведомления',
+  'Las de la campanita de Home Assistant': 'Те, что за колокольчиком Home Assistant',
+  'Probar ahora': 'Попробовать сейчас',
 };

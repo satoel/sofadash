@@ -1,7 +1,7 @@
 import type { ColorKey } from './services/shortcuts';
 
 export type SettingsSection =
-  'appearance' | 'hdmi' | 'house' | 'modules' | 'clock' | 'keys' | 'system';
+  'appearance' | 'hdmi' | 'house' | 'modules' | 'clock' | 'screensaver' | 'keys' | 'system';
 
 /** Where an app's menu was opened from. */
 export type AppMenuOrigin = 'home' | 'apps';

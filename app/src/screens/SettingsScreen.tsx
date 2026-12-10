@@ -13,6 +13,7 @@ import { HdmiSection } from './settings/HdmiSection';
 import { HouseSection } from './settings/HouseSection';
 import { KeysSection } from './settings/KeysSection';
 import { ModulesSection } from './settings/ModulesSection';
+import { ScreensaverSection } from './settings/ScreensaverSection';
 import { SystemSection } from './settings/SystemSection';
 
 const SECTIONS = {
@@ -21,6 +22,7 @@ const SECTIONS = {
   house: { title: 'Home Assistant', component: HouseSection },
   modules: { title: 'Módulos de TizenBrew', component: ModulesSection },
   clock: { title: 'Reloj y clima', component: ClockSection },
+  screensaver: { title: 'Protector de pantalla', component: ScreensaverSection },
   keys: { title: 'Teclas de colores', component: KeysSection },
   system: { title: 'Idioma y sistema', component: SystemSection },
 };
@@ -31,6 +33,7 @@ const IDS: SettingsSection[] = [
   'house',
   'modules',
   'clock',
+  'screensaver',
   'keys',
   'system',
 ];

@@ -211,3 +211,59 @@ test('the moving picture gets out of the way of a full-screen input', async ({ r
   await pressBack(page);
   await expect(page.locator('.backdrop')).toBeVisible();
 });
+
+test('an input can be the background of the screensaver, without sound', async ({
+  remote,
+  page,
+}) => {
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'sofadash:settings',
+      JSON.stringify({ screensaver: { minutes: 0.05, background: 'HDMI2' } }),
+    ),
+  );
+  await reopen(page);
+  await expect(page.locator('.source')).toContainText('En vivo');
+  await remote.moveTo('HDMI 2', 'ArrowUp');
+  await expect.poll(() => isMuted(page)).toBe(false);
+  await expect(page.locator('.saver--video')).toBeVisible({ timeout: 10000 });
+  const fullScreen = 'show ["0px","0px","1920px","1080px"] "MAIN" "BEHIND"';
+  await expect.poll(() => calls(page)).toContain(fullScreen);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  expect(await isMuted(page)).toBe(true);
+
+  // Leaving for another app gives the sound back.
+  await page.evaluate(() => window.tv.setVisible(false));
+  expect(await isMuted(page)).toBe(false);
+  await page.evaluate(() => window.tv.setVisible(true));
+  await expect(page.locator('.saver')).toHaveCount(0);
+  await remote.expectFocus('HDMI 2');
+  await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('the screensaver stays away while an input is being watched', async ({ remote, page }) => {
+  await page.evaluate(() =>
+    localStorage.setItem('sofadash:settings', JSON.stringify({ screensaver: { minutes: 0.05 } })),
+  );
+  await reopen(page);
+  await expect(page.locator('.source')).toContainText('En vivo');
+  await remote.moveTo('HDMI 2', 'ArrowUp');
+  await remote.press('Enter');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.waitForTimeout(6000);
+  await expect(page.locator('.saver')).toHaveCount(0);
+});
+
+test('an input without signal leaves the screensaver with the theme', async ({ remote, page }) => {
+  void remote;
+  await page.addInitScript(() => (window.tv.signal = false));
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'sofadash:settings',
+      JSON.stringify({ screensaver: { minutes: 0.05, background: 'HDMI2' } }),
+    ),
+  );
+  await reopen(page);
+  await expect(page.locator('.saver')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.saver--video')).toHaveCount(0);
+});

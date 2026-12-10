@@ -1,0 +1,97 @@
+.saver {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+/* Over video, whatever it may be: dark enough to read, where there is something to read. */
+.saver--video {
+  background: linear-gradient(
+    75deg,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.45) 45%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+.saver__moving {
+  position: absolute;
+  left: 120px;
+  right: 120px;
+  top: 90px;
+  bottom: 120px;
+  transition: transform 2s var(--motion-easing);
+}
+.saver__time {
+  margin-left: -10px;
+  font: var(--font-clock) var(--font-family);
+  font-size: 240px;
+  letter-spacing: -8px;
+}
+.saver__period {
+  margin-left: 24px;
+  font-size: 72px;
+  letter-spacing: 0;
+}
+.saver__date {
+  margin-top: 8px;
+  font-size: 40px;
+  color: var(--color-text-soft);
+}
+.saver__weather {
+  margin-top: 48px;
+}
+.saver__outside {
+  display: flex;
+  align-items: center;
+}
+.saver__degrees {
+  font-size: 72px;
+  font-weight: 300;
+}
+.saver__condition {
+  margin-left: 24px;
+  font-size: 32px;
+  color: var(--color-text-soft);
+}
+.saver__inside {
+  margin-top: 16px;
+  font-size: 32px;
+  color: var(--color-text-soft);
+}
+.saver__inside b {
+  margin-left: 8px;
+  color: var(--color-text);
+}
+.saver__notices {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 620px;
+}
+.saver__notice {
+  margin-top: 16px;
+  padding: 20px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  background: rgba(15, 17, 22, 0.82);
+  color: #f3f4f6;
+  text-shadow: none;
+}
+.saver__notice b {
+  display: block;
+  overflow: hidden;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.saver__notice p {
+  display: -webkit-box;
+  overflow: hidden;
+  max-height: 90px;
+  font-size: 22px;
+  line-height: 30px;
+  color: #c9cdd3;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}

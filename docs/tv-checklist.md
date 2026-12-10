@@ -16,6 +16,14 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.4.5 · Protector de pantalla
+
+- [ ] Ajustes › Protector de pantalla › Probar ahora. ¿Se lee bien a 3 m?
+- [ ] Con una entrada HDMI de fondo: ¿se ve la imagen detrás, sin sonido? ¿Se lee la hora encima?
+- [ ] Dejarlo aparecer solo. Con OK y con Back se va, y no abre ni cierra nada.
+- [ ] **¿Aparece antes el protector de Samsung?** Si tapa al de Sofadash, anotar a los cuántos minutos.
+- [ ] Dejarlo una hora: ¿sigue ahí, con la hora al día?
+
 ## 0.4.4 · Cámaras
 
 - [ ] La tarjeta de una cámara muestra su miniatura. ¿Cuánto tarda en aparecer?

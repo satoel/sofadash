@@ -44,6 +44,14 @@ export interface Settings {
   layout: { id: string };
   /** For themes with a moving picture behind. */
   background: { mode: 'animated' | 'still' | 'plain' };
+  screensaver: {
+    enabled: boolean;
+    /** Without touching the remote. */
+    minutes: number;
+    /** 'theme', or the id of an input. */
+    background: string;
+    showNotices: boolean;
+  };
   /** What each color key does on the home. */
   keys: Record<ColorKey, Shortcut>;
   /** The token is kept apart. */
@@ -82,6 +90,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: { id: defaultTheme.manifest.id, options: {} },
   layout: { id: defaultLayout.id },
   background: { mode: 'animated' },
+  screensaver: { enabled: true, minutes: 5, background: 'theme', showNotices: true },
   keys: DEFAULT_SHORTCUTS,
   homeAssistant: {
     enabled: true,
@@ -136,6 +145,7 @@ export function createSettings(): SettingsService {
     weather: { ...DEFAULT_SETTINGS.weather, ...stored.weather },
     ...readLooks(stored),
     background: { ...DEFAULT_SETTINGS.background, ...stored.background },
+    screensaver: { ...DEFAULT_SETTINGS.screensaver, ...stored.screensaver },
     keys: { ...DEFAULT_SETTINGS.keys, ...stored.keys },
     homeAssistant: { ...DEFAULT_SETTINGS.homeAssistant, ...stored.homeAssistant },
   });

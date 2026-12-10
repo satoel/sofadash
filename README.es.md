@@ -29,6 +29,7 @@ Un launcher minimalista para teles Samsung Tizen: tus apps, las entradas HDMI en
 | 🏠 **Home Assistant** | Luces, aire, cámaras, cerraduras y escenas en el Inicio. Elegís, agrupás y ordenás lo que se ve. Se vincula con un QR y el celular. Es opcional. |
 | 🎨 **Temas** | Ocho, dos de ellos con fondo en movimiento. También elegís el color de acento. |
 | 🧱 **Layouts** | Filas o grilla. Cualquier tema va con cualquier layout. |
+| 💤 **Protector de pantalla** | Hora, temperatura y notificaciones de Home Assistant, sobre el tema o una entrada HDMI en vivo. |
 | 🌤️ **Reloj y clima** | Íconos del clima animados, Celsius o Fahrenheit, 12 o 24 horas. |
 | 🌍 **Seis idiomas** | Español, inglés, chino, japonés, alemán y ruso. |
 | ⚡ **Rápido** | Primera imagen en cerca de un segundo, en una tele económica de 2020. |

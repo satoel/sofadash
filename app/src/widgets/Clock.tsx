@@ -1,22 +1,13 @@
-import { useEffect, useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { useStore } from '../services/store';
 import type { WidgetProps } from '../layouts/Layout';
 import { clockText } from './clock-text';
-
-const minuteOf = (date: Date) => Math.floor(date.getTime() / 60000);
+import { useNow } from './useNow';
 
 export function Clock({ props }: WidgetProps) {
   const { settings } = useApp();
   const { format } = useStore(settings).clock;
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const next = new Date();
-      setNow((old) => (minuteOf(old) === minuteOf(next) ? old : next));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const now = useNow();
   const text = clockText(now, format);
   return (
     <div>

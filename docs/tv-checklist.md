@@ -16,6 +16,15 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.3.0 · Apps fijadas y entradas
+
+- [ ] **Mantener OK** sobre una app abre su menú; apretar y soltar la abre. Es la primera vez que se usa mantener OK en la tele.
+- [ ] Fijar, quitar, mover y ocultar se ven en el Inicio y quedan guardados al reabrir.
+- [ ] Con más apps fijadas de las que entran, la fila se desplaza y el video no se mueve.
+- [ ] Mantener OK sobre la entrada permite ponerle "PS5".
+- [ ] **Apagar la PS5** con Sofadash abierto y esperar 30 segundos: ¿la tarjeta se achica y dice "Sin señal"? Si queda grande y negra, mantener rojo y sacar una foto: el panel dice qué informa la tele de cada HDMI.
+- [ ] Lo mismo con la PS5 en modo reposo.
+
 ## 0.2.1 · Reloj y clima
 
 - [ ] Azul › Reloj y clima: cambiar entre 24 y 12 horas se ve en el Inicio.

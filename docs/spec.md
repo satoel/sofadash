@@ -70,6 +70,7 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-30 | Avisos desde cualquier automatización de Home Assistant con el evento `<slug>_notify` (título, texto, imagen, prioridad, duración, tag) | Debe | 0.5 |
 | RF-31 | Temperatura actual, estado, máxima y mínima de la ciudad elegida en el Inicio, en Celsius o Fahrenheit, sin Home Assistant | Debe | 0.2.1 |
 | RF-32 | Reloj de 12 o 24 horas | Debe | 0.2.1 |
+| RF-33 | Una entrada sin imagen para mostrar (sin señal o con la vista previa apagada) ocupa lo mismo que una app; crece solo cuando hay video | Debe | 0.3.0 |
 
 ## Requerimientos no funcionales
 
@@ -102,6 +103,14 @@ Misma numeración que el documento técnico. RNF-15 y RNF-16 se sumaron con las 
 - Conventional Commits; `CHANGELOG.md` generado.
 
 ## Fases
+
+La versión 0.3 se reparte en entregas chicas:
+
+| Versión | Qué trae | Estado |
+|---|---|---|
+| 0.3.0 | Fijar, mover y ocultar apps (RF-03), entradas chicas sin imagen (RF-33), nombres de entradas (RF-07) | Hecha, a probar en la tele |
+| 0.3.1 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Pendiente |
+| 0.3.2 | Módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Pendiente |
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

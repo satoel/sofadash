@@ -9,7 +9,7 @@ Las entradas HDMI son ciudadanas de primera en Sofadash: aparecen en el Inicio c
 | Hay una entrada con señal y el foco está en otro lado | En vivo, en la tarjeta de la entrada principal | Silenciado |
 | El foco entra a la tarjeta de una entrada | En vivo, esa entrada | **Activado** tras 300 ms de foco estable |
 | El foco sale de la tarjeta | Sigue en vivo | Silenciado de inmediato |
-| La entrada no tiene señal | Sin video: nombre y "Sin señal" | — |
+| La entrada no tiene señal | Tarjeta chica, sin video: nombre y "Sin señal" | — |
 | Se abre una app, Ajustes u otra pantalla de Sofadash que tape la tarjeta | Se oculta la ventana de TV | Estado del usuario restaurado |
 | Sofadash pasa a segundo plano | Se oculta la ventana de TV | Estado del usuario restaurado |
 
@@ -94,13 +94,14 @@ Reglas:
 ## Nombres de las entradas
 
 - `editName` llega vacío en la TU7100: el nombre lo pone el usuario.
-- La primera vez que aparece una entrada con señal sin nombre, Sofadash ofrece ponerle uno, con atajos: PlayStation, Xbox, Nintendo Switch, PC, Chromecast, Apple TV y "Otro".
+- Se pone manteniendo OK sobre la tarjeta o desde Ajustes › Entradas HDMI, con atajos: PlayStation, Xbox, Nintendo Switch, PC, Chromecast, Apple TV y "Otro".
 - Si `editName` trae algo útil en otra tele, se usa como sugerencia. Los nombres genéricos ("HDMI 1", "Dispositivo desconocido") se ignoran (expresión regular en la sonda).
 - Extra (después de la fase 2): si Home Assistant sabe qué pasa en el dispositivo, la tarjeta lo puede mostrar. Por ejemplo, con la integración de PlayStation Network: "PS5 · Stellar Blade".
 
 ## Entradas sin señal
 
-- Se ocultan del Inicio por defecto y siguen visibles en Ajustes.
+- Una entrada que alguna vez tuvo señal queda en el Inicio como una tarjeta del tamaño de una app, con "Sin señal". Lo mismo si tiene señal pero no es la que está en vivo. Solo crece cuando muestra video.
+- Una entrada que nunca tuvo señal no aparece en el Inicio: es un puerto sin uso. Todas se ven en Ajustes › Entradas HDMI, donde se pueden nombrar y ocultar.
 - `VIDEOSOURCE` no avisa cuando aparece señal: Sofadash vuelve a consultar al volver a primer plano y cada 30 s mientras el Inicio está visible. Es liviano (164 ms medidos).
 
 ## Al prender la tele

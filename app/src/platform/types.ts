@@ -34,6 +34,16 @@ export interface Rect {
 
 export type RemoteKey = 'back' | 'red' | 'green' | 'yellow' | 'blue';
 
+/** What the user entered on the phone: a token, or the code of a sign-in to trade for one. */
+export type LinkResult =
+  { url: string; token: string } | { url: string; code: string; clientId: string };
+
+export interface LinkPoll {
+  status: 'waiting' | 'opened' | 'done' | 'gone';
+  /** Once, when done. */
+  result?: LinkResult;
+}
+
 export interface PlatformAdapter {
   readonly kind: 'tizen' | 'mock';
   apps: {
@@ -65,6 +75,13 @@ export interface PlatformAdapter {
     readonly codes: Readonly<Record<number, RemoteKey>>;
     /** Asks the TV to send the color keys to the app. */
     register(): void;
+  };
+  /** Lets a phone in the same network link Home Assistant. */
+  linker: {
+    /** Resolves to the address that the phone has to open. The secret is for the other calls. */
+    start(pin: string, secret: string): Promise<string>;
+    poll(secret: string): Promise<LinkPoll>;
+    stop(secret: string): Promise<void>;
   };
   lifecycle: {
     isVisible(): boolean;

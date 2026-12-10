@@ -109,6 +109,14 @@ export function createMockPlatform(): PlatformAdapter {
       codes: { 8: 'back', 49: 'red', 50: 'green', 51: 'yellow', 52: 'blue' },
       register() {},
     },
+    linker: {
+      async start() {
+        await wait(600);
+        return 'http://192.168.0.24:8099';
+      },
+      poll: async () => ({ status: 'waiting' }),
+      async stop() {},
+    },
     lifecycle: {
       ...documentVisibility,
       exit() {

@@ -1,0 +1,115 @@
+// @vitest-environment node
+import http from 'node:http';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import service from './index.js';
+
+const SECRET = 'a-long-enough-secret';
+const PIN = '4821';
+let base;
+let houseUrl;
+let link;
+let house;
+let isLocal = true;
+
+const listen = (server) =>
+  new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
+const app = async (path, body) =>
+  (await fetch(`${base}/app/${path}`, { method: 'POST', body: JSON.stringify(body) })).json();
+const form = (fields) =>
+  fetch(`${base}/link`, {
+    method: 'POST',
+    redirect: 'manual',
+    body: new URLSearchParams({ pin: PIN, url: houseUrl, ...fields }),
+  });
+const poll = () => app('poll', { secret: SECRET });
+
+beforeEach(async () => {
+  isLocal = true;
+  house = http.createServer((request, response) => {
+    response.statusCode = request.url === '/auth/providers' ? 200 : 404;
+    response.end('[]');
+  });
+  houseUrl = `http://127.0.0.1:${await listen(house)}`;
+  link = service.createLinkServer({
+    port: 0,
+    findAddress: (callback) => callback('192.168.0.24'),
+    isLocal: () => isLocal,
+  });
+  await new Promise((resolve) => {
+    const server = link.listen(() => {
+      base = `http://127.0.0.1:${server.address().port}`;
+      resolve();
+    });
+  });
+});
+afterEach(() => {
+  link.close();
+  house.close();
+});
+
+test.each([
+  ['192.168.0.10:8123', 'http://192.168.0.10:8123'],
+  [' https://casa.example/lovelace/0 ', 'https://casa.example'],
+  ['', null],
+  ['http://', null],
+  ['javascript:alert(1)', null],
+])('reads the address %s', (text, url) => expect(service.normalizeUrl(text)).toBe(url));
+
+test('shows nothing until the TV asks for a link', async () => {
+  expect((await fetch(base)).status).toBe(410);
+  expect((await form({})).status).toBe(410);
+});
+
+test('signs in through Home Assistant and hands over the code, once', async () => {
+  const { origin } = await app('start', { pin: PIN, secret: SECRET });
+  expect(origin).toMatch(/^http:\/\/192\.168\.0\.24:\d+$/);
+  expect(await poll()).toEqual({ status: 'waiting' });
+  expect(await (await fetch(base)).text()).toContain('Conectá tu Home Assistant');
+  expect((await poll()).status).toBe('opened');
+
+  const target = new URL((await form({})).headers.get('location'));
+  expect(target.origin + target.pathname).toBe(`${houseUrl}/auth/authorize`);
+  expect(target.searchParams.get('client_id')).toBe(`${origin}/`);
+  expect(target.searchParams.get('redirect_uri')).toBe(`${origin}/callback`);
+
+  expect((await fetch(`${base}/callback?code=stolen&state=guess`)).status).toBe(400);
+  const state = target.searchParams.get('state');
+  expect((await fetch(`${base}/callback?code=good&state=${state}`)).status).toBe(200);
+  expect(await app('poll', { secret: 'somebody else here' })).toEqual({ status: 'gone' });
+  expect(await poll()).toEqual({
+    status: 'done',
+    result: { url: houseUrl, code: 'good', clientId: `${origin}/` },
+  });
+  expect(await poll()).toEqual({ status: 'gone' });
+});
+
+test('takes a pasted token instead', async () => {
+  await app('start', { pin: PIN, secret: SECRET });
+  expect((await form({ token: ' abc ' })).status).toBe(200);
+  expect((await poll()).result).toEqual({ url: houseUrl, token: 'abc' });
+});
+
+test('says so when there is no Home Assistant there', async () => {
+  await app('start', { pin: PIN, secret: SECRET });
+  house.close();
+  const response = await form({ url: `${houseUrl}"><script>` });
+  expect(response.status).toBe(400);
+  expect(await response.text()).not.toContain('"><script>');
+  expect((await form({})).status).toBe(502);
+});
+
+test('gives up after a few wrong codes', async () => {
+  await app('start', { pin: PIN, secret: SECRET });
+  for (let i = 0; i < 4; i++) expect((await form({ pin: '0000' })).status).toBe(403);
+  expect((await form({ pin: '0000' })).status).toBe(410);
+  expect((await form({})).status).toBe(410);
+});
+
+test('only this TV can talk to the app side', async () => {
+  isLocal = false;
+  const response = await fetch(`${base}/app/start`, {
+    method: 'POST',
+    body: JSON.stringify({ pin: PIN, secret: SECRET }),
+  });
+  expect(response.status).toBe(403);
+});

@@ -1,8 +1,11 @@
+import { createLinker } from './linker';
 import { documentVisibility, FULL_SCREEN, setPageTransparent, sortSources } from './shared';
 import { listTizenBrewModules } from './tizenbrew';
 import type { TizenApi, TizenVideoSource } from './tizen-api';
 import type { PlatformAdapter, Rect, VideoSource } from './types';
 
+/** As in tizen/config.xml, after the id of the package. */
+const LINK_SERVICE = '.LinkService';
 const TV_VIEWER = 'org.tizen.tv-viewer';
 
 /** Turns a Tizen success/error callback pair into a promise. Sync throws reject too. */
@@ -151,6 +154,19 @@ export function createTizenPlatform(tizen: TizenApi): PlatformAdapter {
         }
       },
     },
+
+    linker: createLinker(() =>
+      call((ok, fail) => {
+        const application = need(tizen.application, 'application');
+        const current = need(application.getCurrentApplication, 'getCurrentApplication').call(
+          application,
+        );
+        const Control = need(tizen.ApplicationControl, 'ApplicationControl');
+        const control = new Control('http://tizen.org/appcontrol/operation/service');
+        const { packageId } = need(current.appInfo, 'appInfo');
+        application.launchAppControl(control, packageId + LINK_SERVICE, ok, fail);
+      }),
+    ),
 
     lifecycle: {
       ...documentVisibility,

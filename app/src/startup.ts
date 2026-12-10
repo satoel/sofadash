@@ -5,12 +5,21 @@ import type { Services } from './services';
 const APP_LIST_DELAY_MS = 500;
 
 /** Everything that has to happen once the first screen is drawn, and never before. */
-export function startUp(platform: PlatformAdapter, { apps, audio, hdmi, weather }: Services): void {
+export function startUp(
+  platform: PlatformAdapter,
+  { apps, audio, hdmi, home, weather }: Services,
+): void {
   markAfterPaint('firstRender');
   markBoot('focusReady');
   platform.keys.register();
   hdmi.start();
   weather.start();
+  const stopWatching = home.store.subscribe(() => {
+    if (home.store.get().status !== 'connected') return;
+    markBoot('house');
+    stopWatching();
+  });
+  home.start();
   hdmi
     .refresh()
     .then(() => markBoot('sources'))

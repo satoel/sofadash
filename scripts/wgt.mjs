@@ -7,6 +7,7 @@ const files = {};
 for (const name of await readdir(`${root}dist/app`)) {
   files[name] = await readFile(`${root}dist/app/${name}`);
 }
+files['service/index.js'] = await readFile(`${root}service/index.js`);
 files['icon.png'] = await readFile(`${root}tizen/icon.png`);
 const config = await readFile(`${root}tizen/config.xml`, 'utf8');
 files['config.xml'] = Buffer.from(config.replace('version="{{version}}"', `version="${version}"`));

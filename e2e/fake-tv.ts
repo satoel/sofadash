@@ -53,7 +53,10 @@ export async function installFakeTv(page: Page): Promise<void> {
             ]),
           launchAppControl: record('launchAppControl'),
           launch: record('launch'),
-          getCurrentApplication: () => ({ exit: record('exit') }),
+          getCurrentApplication: () => ({
+            exit: record('exit'),
+            appInfo: { packageId: 'SofadashTV' },
+          }),
         },
         systeminfo: {
           getPropertyValue: (_: string, ok: (info: object) => void) =>

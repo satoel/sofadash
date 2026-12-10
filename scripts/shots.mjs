@@ -9,6 +9,13 @@ await mkdir(`${root}shots`, { recursive: true });
 // The mock needs a few seconds to list apps, like the TV does.
 const SETTLE_MS = 5000;
 const SHOTS = [
+  {
+    name: 'link',
+    url: page,
+    keys: ['4', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'Enter'],
+  },
+  { name: 'settings-house', url: page, keys: ['4', 'ArrowDown', 'ArrowDown'] },
+  { name: 'grid-with-house', url: page, layout: 'grid' },
   { name: 'home', url: `${page}?no-house` },
   { name: 'home-with-house', url: page },
   { name: 'home-no-signal', url: `${page}?no-house&no-signal` },

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 
-export type BootMark = 'domReady' | 'firstRender' | 'focusReady' | 'sources' | 'apps';
+export type BootMark = 'domReady' | 'firstRender' | 'focusReady' | 'sources' | 'apps' | 'house';
 export type BootMarks = Readonly<Partial<Record<BootMark, number>>>;
 
 let marks: BootMarks = {};

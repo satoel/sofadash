@@ -23,6 +23,25 @@ export default tseslint.config(
     },
   },
   {
+    files: ['service/**'],
+    languageOptions: {
+      globals: {
+        ...Object.fromEntries(
+          ['console', 'fetch', 'URL', 'URLSearchParams', 'setTimeout', 'clearTimeout'].map(
+            (name) => [name, 'readonly'],
+          ),
+        ),
+        module: 'writable',
+        require: 'readonly',
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+      // Old Node versions do not take a catch without it.
+      '@typescript-eslint/no-unused-vars': ['error', { caughtErrors: 'none' }],
+    },
+  },
+  {
     files: ['app/src/**'],
     ignores: ['app/src/platform/**'],
     rules: { 'no-restricted-syntax': ['error', tizenOutsidePlatform] },

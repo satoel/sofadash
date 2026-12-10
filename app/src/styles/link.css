@@ -1,0 +1,48 @@
+.link {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 56px;
+}
+.link__steps {
+  width: 900px;
+}
+.link__intro {
+  font-size: 28px;
+  color: var(--color-text-muted);
+}
+.link ol {
+  margin: 40px 0;
+  padding-left: 36px;
+}
+.link li {
+  padding: 12px 0 12px 16px;
+  font-size: 28px;
+}
+.link__status {
+  margin-bottom: 32px;
+  color: var(--color-accent);
+}
+.link__status.is-error {
+  color: var(--color-text);
+}
+.link__code {
+  width: 420px;
+  text-align: center;
+}
+.link__code .label {
+  margin: 24px 0 0;
+}
+.qr {
+  display: block;
+  width: 420px;
+  height: 420px;
+  margin-bottom: 24px;
+  border-radius: 24px;
+  background: #fff;
+}
+.link__pin {
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: 16px;
+  text-indent: 16px;
+}

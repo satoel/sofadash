@@ -54,7 +54,7 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-35 | La imagen de la entrada no corta la cinta de apps y sigue a la vista, en chico, en las demás pantallas (se apaga con "Imagen flotante") | Debe | 0.3.2 |
 | RF-36 | Íconos animados del clima (sol, luna, nubes, niebla, llovizna, lluvia, lluvia helada, nieve, tormenta y granizo) | Debe | 0.3.2 |
 | RF-13 | Vincular Home Assistant a mano (URL + token) y validar con `auth_ok` | Debe | 0.4 |
-| RF-14 | Vincular Home Assistant por QR desde el celular | Debe | 0.5 |
+| RF-14 | Vincular Home Assistant por QR desde el celular | Debe | 0.4 |
 | RF-15 | Ambientes y entidades de Home Assistant en vivo; controlar luces, clima, persianas y escenas | Debe | 0.4 |
 | RF-16 | Reconectar solo con Home Assistant y avisar si se cae; el launcher sigue andando sin él | Debe | 0.4 |
 | RF-17 | Avisos de Home Assistant (timbre, cámara) sobre el Inicio y sobre el HDMI en modo overlay | Debe | 0.5 |
@@ -119,7 +119,12 @@ La versión 0.3 se reparte en entregas chicas:
 | 0.3.5 | Cinco temas, layout aparte del tema (ADR-011), módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Hecha, a probar en la tele |
 | 0.3.6 | Fondos animados en los temas: Ondas y Campo | Hecha, a probar en la tele |
 
-Para la fase 2: con la imagen en su propia fila, el bloque Casa ya no entra encima (los datos de ejemplo de `npm run dev` se pasan del alto). Va en el espacio libre a la derecha de la imagen.
+La versión 0.4 (fase 2) también:
+
+| Versión | Qué trae | Estado |
+|---|---|---|
+| 0.4.0 | Vincular por QR (RF-14) o pegando el token en el celular (RF-13), Casa en el Inicio y escenas (parte de RF-15), reconexión (RF-16) | Hecha, a probar en la tele |
+| 0.4.1 | Pantalla Casa con ambientes (RF-15), elegir y ordenar qué se muestra (RF-29) | Pendiente |
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

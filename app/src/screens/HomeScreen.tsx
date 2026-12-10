@@ -10,9 +10,14 @@ import { ThemeBoundary } from '../themes/ThemeBoundary';
 import { createWidgets } from '../widgets';
 
 export function HomeScreen() {
-  const { house, settings, weather } = useApp();
+  const { home, settings, weather } = useApp();
+  const { house, status } = useStore(home.store);
+  const hasHome = status !== 'off';
   const hasWeather = useStore(weather.store) !== null;
-  const widgets = useMemo(() => createWidgets(house, hasWeather), [house, hasWeather]);
+  const widgets = useMemo(
+    () => createWidgets(house, hasHome, hasWeather),
+    [house, hasHome, hasWeather],
+  );
   const looks = useStore(settings);
   const { id } = findTheme(looks.theme.id).manifest;
   const layout = findLayout(looks.layout.id);

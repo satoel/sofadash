@@ -14,6 +14,10 @@ export default defineConfig({
       testMatch: 'browser.spec.ts',
       use: { baseURL: page('.dev/static/index.html') },
     },
-    { name: 'tv', testMatch: 'tv.spec.ts', use: { baseURL: page('dist/app/index.html') } },
+    {
+      name: 'tv',
+      testMatch: ['tv.spec.ts', 'home-assistant.spec.ts'],
+      use: { baseURL: page('dist/app/index.html') },
+    },
   ],
 });

@@ -2,6 +2,13 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.4.0 · 2026-12-10
+
+- Home Assistant: se vincula con un código QR y el celular, en Ajustes › Home Assistant.
+- Casa en el Inicio: luces, aire, cerraduras y cámaras en vivo. OK prende o apaga; las cerraduras piden mantener OK.
+- Escenas en el Inicio.
+- Si Home Assistant se cae, Sofadash sigue andando y se reconecta solo. Se puede apagar u olvidar.
+
 ## 0.3.6 · 2026-12-10
 
 - Dos temas con fondo animado: Ondas y Campo.

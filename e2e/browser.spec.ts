@@ -7,7 +7,7 @@ const test = base.extend<{ remote: Remote }>({
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('?fast&no-house');
     // The last card of the list that comes from the (mock) TV.
-    await expect(page.locator('.launcher')).toContainText('Disney+');
+    await expect(page.locator('.screen--home')).toContainText('Disney+');
     await use(new Remote(page));
     expect(errors).toEqual([]);
   },

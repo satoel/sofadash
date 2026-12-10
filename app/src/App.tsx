@@ -12,6 +12,7 @@ import { AppsScreen } from './screens/AppsScreen';
 import { CityScreen } from './screens/CityScreen';
 import { ColorKeyScreen } from './screens/ColorKeyScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { LinkScreen } from './screens/LinkScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SourceMenuScreen } from './screens/SourceMenuScreen';
@@ -98,6 +99,8 @@ export function App({ platform, services }: AppProps) {
         return <OverlayScreen sourceId={route.sourceId} />;
       case 'city':
         return <CityScreen />;
+      case 'link':
+        return <LinkScreen />;
       case 'color-key':
         return <ColorKeyScreen color={route.color} />;
       case 'app-menu':

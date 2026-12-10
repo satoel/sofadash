@@ -114,6 +114,18 @@ La lista de módulos se le pide al servicio de TizenBrew por WebSocket en `ws://
 
 TizenBrew viene con TizenTube (`npm/@foxreis/tizentube`) de fábrica.
 
+## Servicio propio (sin probar en la tele)
+
+La 0.4.0 declara un `tizen:service` en `config.xml`, copiado de cómo lo hace TizenBrew 2.0.5. Se arranca desde la página:
+
+```js
+tizen.application.launchAppControl(
+  new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/service'),
+  tizen.application.getCurrentApplication().appInfo.packageId + '.LinkService', onOk, onError);
+```
+
+El servicio exporta `onStart`, `onRequest` y `onStop`. La página le habla por `http://127.0.0.1:8099`.
+
 ## Entradas HDMI
 
 ### Listar fuentes

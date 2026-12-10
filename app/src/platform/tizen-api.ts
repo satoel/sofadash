@@ -18,7 +18,7 @@ export interface TizenApi {
     launch(id: string, ok: Ok, fail: Fail): void;
     launchAppControl(control: unknown, id: string, ok: Ok, fail: Fail): void;
     /** Not verified on the TV yet: see docs/tv-checklist.md. */
-    getCurrentApplication?(): { exit(): void };
+    getCurrentApplication?(): { exit(): void; appInfo?: { packageId: string } };
   };
   ApplicationControl?: new (
     operation: string,

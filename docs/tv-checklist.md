@@ -16,6 +16,18 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.4.0 · Home Assistant
+
+- [ ] La app se instala y abre igual que antes. Es la primera versión con un servicio adentro (`tizen:service`).
+- [ ] **Ajustes › Home Assistant › Vincular:** ¿aparece el QR? ¿Cuánto tarda? Si dice que la tele no pudo mostrar el código, anotarlo: el servicio no arrancó o no respondió.
+- [ ] El celular abre la página del QR (mismo Wi-Fi).
+- [ ] Poner la dirección de Home Assistant con IP y puerto. "Entrar con Home Assistant" lleva al login y vuelve a "Listo".
+- [ ] La tele queda en "Conectado". En el Inicio aparecen luces, aire, cerraduras o cámaras.
+- [ ] OK sobre una luz la prende en menos de 1 segundo. Un cambio hecho desde el celular se ve en la tele.
+- [ ] Reiniciar Home Assistant: la tele avisa "sin conexión" y se reconecta sola.
+- [ ] Cerrar y abrir Sofadash: la casa aparece enseguida. En el panel de diagnóstico, anotar el tiempo de Home Assistant (objetivo: 4 s).
+- [ ] Apagar "Usar Home Assistant": el Inicio queda sin huecos.
+
 ## 0.3.6 · Fondos animados
 
 - [ ] Temas Ondas y Campo: ¿el movimiento es fluido? ¿El foco se siente más lento que con el tema Sofadash, en Filas y en Grilla?

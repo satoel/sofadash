@@ -11,7 +11,7 @@ const test = base.extend<{ remote: Remote }>({
     page.on('pageerror', (error) => errors.push(error.message));
     await installFakeTv(page);
     await page.goto('?tv');
-    await expect(page.locator('.launcher')).toContainText('Moonlight');
+    await expect(page.locator('.screen--home')).toContainText('Moonlight');
     await expect(page.locator('.source')).toContainText('En vivo');
     await use(new Remote(page));
     expect(errors).toEqual([]);
@@ -154,7 +154,7 @@ test('an input that loses its signal shrinks, and grows back', async ({ remote, 
     }, signal);
   await refresh(false);
   await expect.poll(width).toBe(264);
-  await expect(page.locator('.launcher')).toContainText('Sin señal');
+  await expect(page.locator('.screen--home')).toContainText('Sin señal');
   expect(await isMuted(page)).toBe(false);
   await refresh(true);
   await expect.poll(width).toBe(436);
@@ -172,7 +172,7 @@ test('the next start draws the saved apps and inputs before asking the TV', asyn
   });
   await page.reload();
   await remote.expectFocus('Moonlight');
-  await expect(page.locator('.launcher')).toContainText('HDMI 2');
+  await expect(page.locator('.screen--home')).toContainText('HDMI 2');
 });
 
 test('the grid shows the picture at its own size', async ({ remote, page }) => {

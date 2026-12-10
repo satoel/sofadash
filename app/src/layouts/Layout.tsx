@@ -61,7 +61,10 @@ function childStyle(parent: ContainerNode, child: LayoutNode, index: number): JS
   const style: JSX.CSSProperties = {};
   if ('type' in child) {
     if (child.type === 'spacer') style.flexGrow = 1;
-    if (child.grow !== undefined) style.flexGrow = child.grow;
+    if (child.grow !== undefined) {
+      style.flexGrow = child.grow;
+      style.minWidth = 0;
+    }
   }
   if (parent.type === 'stack') style.gridArea = '1 / 1';
   if (parent.gap !== undefined && index > 0) {

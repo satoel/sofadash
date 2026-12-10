@@ -10,6 +10,7 @@ const TIMES: Array<{ mark: BootMark; label: string; target?: number }> = [
   { mark: 'focusReady', label: 'Foco listo', target: 3500 },
   { mark: 'sources', label: 'Entradas' },
   { mark: 'apps', label: 'Lista de apps' },
+  { mark: 'house', label: 'Home Assistant', target: 4000 },
 ];
 
 function Row({ label, value, status = '' }: { label: string; value: string; status?: string }) {

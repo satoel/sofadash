@@ -6,7 +6,7 @@ import type { LayoutNode } from './types';
 import { validateHome, validateLayout } from './validate';
 import { defaultLayout, findLayout, layouts } from '.';
 
-const widgets = Object.keys(createWidgets(null, false));
+const widgets = Object.keys(createWidgets(null, false, false));
 
 test.each(layouts.map((layout) => [layout.name, layout] as const))(
   '%s is valid',

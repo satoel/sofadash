@@ -96,3 +96,10 @@
 .launcher__strip > * + * {
   margin-left: 24px;
 }
+
+.dot--muted {
+  background: var(--color-text-muted);
+}
+.dot--alert {
+  background: var(--color-alert);
+}

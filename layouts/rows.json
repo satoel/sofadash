@@ -40,26 +40,49 @@
         "gap": "lg",
         "children": [
           {
-            "widget": "house.summary",
-            "variant": "cards",
-            "props": {
-              "max": 4,
-              "title": "Casa"
-            }
+            "type": "row",
+            "gap": 40,
+            "children": [
+              {
+                "widget": "launcher.row",
+                "variant": "tiles",
+                "props": {
+                  "title": "Entradas",
+                  "sources": ["hdmi"]
+                }
+              },
+              {
+                "type": "column",
+                "grow": 1,
+                "gap": "md",
+                "children": [
+                  {
+                    "widget": "house.summary",
+                    "variant": "grid",
+                    "props": {
+                      "max": 4,
+                      "title": "Casa"
+                    }
+                  },
+                  {
+                    "widget": "scenes",
+                    "variant": "pills",
+                    "props": {
+                      "max": 4
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
-            "widget": "scenes",
-            "variant": "pills"
+            "widget": "launcher.row",
+            "variant": "tiles",
+            "props": {
+              "sources": ["pinned", "allApps"]
+            }
           }
         ]
-      },
-      {
-        "widget": "launcher.row",
-        "variant": "tiles",
-        "props": {
-          "title": "Entradas y apps",
-          "sources": ["hdmi", "pinned", "allApps"]
-        }
       },
       {
         "widget": "keyhints",

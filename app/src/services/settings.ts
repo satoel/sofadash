@@ -41,6 +41,8 @@ export interface Settings {
   background: { mode: 'animated' | 'still' | 'plain' };
   /** What each color key does on the home. */
   keys: Record<ColorKey, Shortcut>;
+  /** The token is kept apart. */
+  homeAssistant: { enabled: boolean; url: string };
 }
 
 type Section = Exclude<keyof Settings, 'configVersion'>;
@@ -62,6 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   layout: { id: defaultLayout.id },
   background: { mode: 'animated' },
   keys: DEFAULT_SHORTCUTS,
+  homeAssistant: { enabled: true, url: '' },
 };
 
 export interface SettingsService extends Pick<Store<Settings>, 'get' | 'subscribe' | 'set'> {
@@ -100,6 +103,7 @@ export function createSettings(): SettingsService {
     ...readLooks(stored),
     background: { ...DEFAULT_SETTINGS.background, ...stored.background },
     keys: { ...DEFAULT_SETTINGS.keys, ...stored.keys },
+    homeAssistant: { ...DEFAULT_SETTINGS.homeAssistant, ...stored.homeAssistant },
   });
   store.subscribe(() => writeJson('settings', store.get()));
   return {

@@ -137,3 +137,31 @@
   font-weight: 500;
   line-height: 60px;
 }
+
+.entities-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 16px;
+}
+.entities-grid .entity {
+  height: 112px;
+}
+/* Flex and grid items do not shrink below their text unless told to. */
+.entity,
+.entity__text {
+  min-width: 0;
+}
+.entity__text b,
+.entity__text span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Wide: at the usual scale it would cover its neighbor. */
+.entities-grid .entity.is-focused {
+  transform: scale(1.02);
+}
+.entities-grid .entity.is-pressed {
+  transform: scale(var(--focus-pressed-scale));
+}

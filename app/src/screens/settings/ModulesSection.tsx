@@ -1,3 +1,4 @@
+import { t, type Text } from '../../i18n';
 import { useState } from 'preact/hooks';
 import { useApp } from '../../app-context';
 import { isModuleId } from '../../services/modules';
@@ -6,7 +7,7 @@ import { Action } from './controls';
 
 type Search = 'idle' | 'searching' | 'done' | 'failed';
 
-const RESULT: Record<Search, string | undefined> = {
+const RESULT: Record<Search, Text | undefined> = {
   idle: undefined,
   searching: 'Buscando…',
   done: 'Lista actualizada',
@@ -18,6 +19,8 @@ export function ModulesSection() {
   const { apps, openApp } = useApp();
   const list = useStore(apps.store);
   const [search, setSearch] = useState<Search>('idle');
+
+  const result = RESULT[search];
 
   function find(): void {
     if (search === 'searching') return;
@@ -33,23 +36,25 @@ export function ModulesSection() {
 
   return (
     <>
-      <h2 class="label">Módulos</h2>
+      <h2 class="label">{t('Módulos')}</h2>
       {list
         .filter(({ id }) => isModuleId(id))
         .map(({ id, name }) => (
-          <Action key={id} id={id} title={name} value="Abrir" onPress={() => openApp(id)} />
+          <Action key={id} id={id} title={name} value={t('Abrir')} onPress={() => openApp(id)} />
         ))}
       <Action
         id="find"
-        title="Buscar módulos"
-        text="Le pide la lista a TizenBrew"
-        value={RESULT[search]}
+        title={t('Buscar módulos')}
+        text={t('Le pide la lista a TizenBrew')}
+        value={result && t(result)}
         onPress={find}
       />
       <p class="settings__note">
         {search === 'failed'
-          ? 'Abrí TizenBrew una vez desde Todas las apps, volvé y probá de nuevo.'
-          : 'Aparecen en Todas las apps. Mantené OK sobre uno para fijarlo en el Inicio u ocultarlo.'}
+          ? t('Abrí TizenBrew una vez desde Todas las apps, volvé y probá de nuevo.')
+          : t(
+              'Aparecen en Todas las apps. Mantené OK sobre uno para fijarlo en el Inicio u ocultarlo.',
+            )}
       </p>
     </>
   );

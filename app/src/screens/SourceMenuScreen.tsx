@@ -1,3 +1,4 @@
+import { t, trail } from '../i18n';
 import { useApp } from '../app-context';
 import { Screen } from '../navigation/Screen';
 import type { SourceMenuOrigin } from '../routes';
@@ -20,11 +21,11 @@ export function SourceMenuScreen({ sourceId, from }: { sourceId: string; from: S
   return (
     <Screen name="source-menu" startsOver>
       <ScreenHeader
-        path={from === 'home' ? 'Inicio' : 'Inicio / Ajustes / Entradas HDMI'}
+        path={from === 'home' ? t('Inicio') : trail('Inicio', 'Ajustes', 'Entradas HDMI')}
         title={sourceName(source, names)}
       />
       <div class="menu menu--wide">
-        <h2 class="label">Nombre</h2>
+        <h2 class="label">{t('Nombre')}</h2>
         <div class="names">
           {NAME_SHORTCUTS.map((shortcut) => (
             <Choice
@@ -38,16 +39,16 @@ export function SourceMenuScreen({ sourceId, from }: { sourceId: string; from: S
         </div>
         <Action
           id="custom"
-          title="Otro nombre"
+          title={t('Otro nombre')}
           value={name && NAME_SHORTCUTS.indexOf(name) < 0 ? name : undefined}
           onPress={() => goTo({ name: 'source-name', sourceId, from })}
         />
-        <Action id="reset" title="Sin nombre" onPress={() => setName('')} />
-        <h2 class="label settings__label">Inicio</h2>
+        <Action id="reset" title={t('Sin nombre')} onPress={() => setName('')} />
+        <h2 class="label settings__label">{t('Inicio')}</h2>
         <Toggle
           id="visible"
-          title="Mostrar en el Inicio"
-          text="Aparece desde la primera vez que tiene señal"
+          title={t('Mostrar en el Inicio')}
+          text={t('Aparece desde la primera vez que tiene señal')}
           on={!isHidden}
           onPress={() =>
             settings.update('hdmi', {

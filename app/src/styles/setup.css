@@ -1,0 +1,19 @@
+.setup {
+  margin-top: 40px;
+}
+.setup__note {
+  margin-bottom: 24px;
+  color: var(--color-text-muted);
+}
+.setup .typing {
+  margin-top: 0;
+}
+.setup__buttons {
+  position: absolute;
+  left: var(--space-safe-x);
+  right: var(--space-safe-x);
+  bottom: var(--space-safe-y);
+}
+.setup__gap {
+  flex: 1;
+}

@@ -1,3 +1,4 @@
+import { currentLanguage } from '../i18n';
 /** Open-Meteo: free, no account and no key (docs/decisions.md, ADR-010). */
 const TIMEOUT_MS = 10000;
 
@@ -58,7 +59,7 @@ const roundCoordinate = (n: number) => Math.round(n * 100) / 100;
 export const openMeteo: WeatherApi = {
   async searchCities(name) {
     const { results } = await getJson<SearchResponse>(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=5&language=es&format=json`,
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=5&language=${currentLanguage()}&format=json`,
     );
     return (results || []).map((city) => ({
       name: city.name,

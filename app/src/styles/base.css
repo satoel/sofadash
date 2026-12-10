@@ -45,6 +45,7 @@ b {
 .screen--city,
 .screen--color-key,
 .screen--link,
+[class*='screen--setup'],
 .screen--app-menu,
 .screen--source-menu,
 .screen--source-name {

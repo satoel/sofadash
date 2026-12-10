@@ -4,9 +4,10 @@ import { Backdrop } from './components/Backdrop';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { debugPanel } from './debug/panel';
 import { DEBUG_COMBO, listenCombo, RESET_LOOKS_COMBO } from './input/combos';
+import { setLanguage } from './i18n';
 import { listenRemoteKeys } from './input/remote-keys';
 import type { PlatformAdapter } from './platform';
-import { HOME, parentOf, type SettingsSection } from './routes';
+import { HOME, parentOf, type Route, type SettingsSection } from './routes';
 import { AppMenuScreen } from './screens/AppMenuScreen';
 import { AppsScreen } from './screens/AppsScreen';
 import { CityScreen } from './screens/CityScreen';
@@ -15,6 +16,7 @@ import { HomeScreen } from './screens/HomeScreen';
 import { LinkScreen } from './screens/LinkScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { SetupScreen } from './screens/SetupScreen';
 import { SourceMenuScreen } from './screens/SourceMenuScreen';
 import { SourceNameScreen } from './screens/SourceNameScreen';
 import type { Services } from './services';
@@ -29,7 +31,12 @@ interface AppProps {
 }
 
 export function App({ platform, services }: AppProps) {
-  const [route, setRoute] = useState(HOME);
+  const { language, setup } = useStore(services.settings);
+  // Before anything below is drawn. A change of language renders everything again from here.
+  setLanguage(language.id);
+  const [route, setRoute] = useState<Route>(() =>
+    setup.done ? HOME : { name: 'setup', step: 'language' },
+  );
   const showDebug = useStore(debugPanel);
 
   // For the key listeners, which outlive every render.
@@ -100,7 +107,9 @@ export function App({ platform, services }: AppProps) {
       case 'city':
         return <CityScreen />;
       case 'link':
-        return <LinkScreen />;
+        return <LinkScreen from={route.from} />;
+      case 'setup':
+        return <SetupScreen key={route.step} step={route.step} />;
       case 'color-key':
         return <ColorKeyScreen color={route.color} />;
       case 'app-menu':

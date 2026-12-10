@@ -1,10 +1,11 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import { Remote } from './remote';
+import { Remote, skipSetup } from './remote';
 
 const test = base.extend<{ remote: Remote }>({
   remote: async ({ page }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    await skipSetup(page);
     await page.goto('?fast&no-house');
     // The last card of the list that comes from the (mock) TV.
     await expect(page.locator('.screen--home')).toContainText('Disney+');
@@ -64,12 +65,13 @@ test('reopens on the card that had the focus', async ({ remote, page }) => {
 
 test('everything is within reach without color keys', async ({ remote }) => {
   await openSettings(remote);
-  await remote.moveTo('Sistema', 'ArrowDown');
-  await remote.expectTitle('Sistema');
+  await remote.moveTo('Idioma y sistema', 'ArrowDown');
+  await remote.expectTitle('Idioma y sistema');
   await remote.press('ArrowRight');
-  await remote.expectFocus('Panel de diagnóstico');
+  await remote.expectFocus('Español');
+  await remote.moveTo('Panel de diagnóstico', 'ArrowDown');
   await remote.press('ArrowLeft');
-  await remote.expectFocus('Sistema');
+  await remote.expectFocus('Idioma y sistema');
 });
 
 test('a long Back goes up one level only', async ({ remote, page }) => {
@@ -290,7 +292,7 @@ test('every card of the grid is within reach and in full view', async ({ remote,
   await remote.press('ArrowRight');
   await expect(remote.focused()).not.toContainText('HDMI 2');
   await remote.moveTo('Todas las apps', 'ArrowDown');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(1000);
   await remote.press('ArrowDown');
   await remote.expectFocus('Ajustes');
 });

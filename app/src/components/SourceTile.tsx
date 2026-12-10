@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect } from 'preact/hooks';
 import { useApp } from '../app-context';
 import type { VideoSource } from '../platform';
@@ -38,7 +39,7 @@ export function SourceTile({ source }: { source: VideoSource }) {
           <div class="source__strip">
             <div class="source__text">
               <b class="source__name">{name}</b>
-              <span class="source__state">En vivo</span>
+              <span class="source__state">{t('En vivo')}</span>
             </div>
             {soundOn && <Icon name="sound" size={32} />}
           </div>
@@ -48,7 +49,7 @@ export function SourceTile({ source }: { source: VideoSource }) {
           <Icon name="input" size={48} />
           <div>
             <b class="tile__name">{name}</b>
-            <span class="tile__state">{source.hasSignal ? 'Con señal' : 'Sin señal'}</span>
+            <span class="tile__state">{source.hasSignal ? t('Con señal') : t('Sin señal')}</span>
           </div>
         </>
       )}

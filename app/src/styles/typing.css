@@ -36,9 +36,13 @@
   text-transform: uppercase;
 }
 .keyboard__key--wide {
-  grid-column: span 3;
+  grid-column: 1 / span 3;
   font-size: 24px;
   text-transform: none;
+}
+/* Up to the edge: Down gets to it from the last column, whatever the row above holds. */
+.keyboard__key--wide:last-child {
+  grid-column: 4 / span 4;
 }
 .typing__side {
   flex: 1;

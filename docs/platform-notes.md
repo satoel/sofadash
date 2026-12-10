@@ -26,6 +26,23 @@ Tele: Samsung TU7100 (2020), Tizen 5.5, Chromium M69. Pruebas del 8 y 9 de dicie
 
 Se instaló en la TU7100 el 9 de diciembre de 2026 y se confirmó que funciona todo como se esperaba. Confirma que Preact 10, la navegación espacial y el bundle `chrome69` andan en la tele. No se anotaron los tiempos de arranque ni las preguntas puntuales de `docs/tv-checklist.md`.
 
+## Sofadash 0.4.0
+
+Medido en la TU7100 el 10 de diciembre de 2026 con el panel de diagnóstico, con el tema Ondas:
+
+| Qué | Tiempo | Objetivo |
+|---|---|---|
+| DOM listo | 642 ms | 600 |
+| Primer pintado | 1004 ms | 1500 |
+| Foco listo | 782 ms | 3500 |
+| Entradas | 1003 ms | |
+| Lista de apps (34) | 5024 ms | |
+
+- El fondo animado se dibuja bien, con la imagen del HDMI en vivo a la vez.
+- `VIDEOSOURCE` trae `signal: null` en las dos entradas: la señal se sabe por estar en `connected` o `disconnected`.
+- El User-Agent no nombra a Chrome.
+- La app con `tizen:service` se instala y abre. El servicio no respondió (la causa no se vio: la 0.4.0 no mostraba el error).
+
 ## Restricciones del motor web (Chromium M69)
 
 Fuente: [especificaciones del motor web de Samsung](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html).

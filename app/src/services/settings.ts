@@ -1,3 +1,4 @@
+import { type Language, preferredLanguage } from '../i18n';
 import { defaultLayout } from '../layouts';
 import { defaultTheme } from '../themes';
 import type { Dock } from './dock';
@@ -15,6 +16,9 @@ export interface ThemeChoices {
 
 export interface Settings {
   configVersion: 1;
+  language: { id: Language };
+  /** Whether the user has been through the first steps, or chose not to. */
+  setup: { done: boolean };
   hdmi: {
     openMode: 'overlay' | 'direct';
     livePreview: boolean;
@@ -49,6 +53,9 @@ type Section = Exclude<keyof Settings, 'configVersion'>;
 
 export const DEFAULT_SETTINGS: Settings = {
   configVersion: 1,
+  // Every version before there were languages, and first steps, was in Spanish.
+  language: { id: 'es' },
+  setup: { done: true },
   hdmi: {
     openMode: 'overlay',
     livePreview: true,
@@ -93,9 +100,15 @@ function readLooks({ theme, layout }: StoredSettings): Pick<Settings, 'theme' | 
 }
 
 export function createSettings(): SettingsService {
-  const stored = readJson<StoredSettings | null>('settings', null) || {};
+  const saved = readJson<StoredSettings | null>('settings', null);
+  const stored: StoredSettings = saved || {
+    language: { id: preferredLanguage() },
+    setup: { done: false },
+  };
   const store = createStore<Settings>({
     configVersion: 1,
+    language: { ...DEFAULT_SETTINGS.language, ...stored.language },
+    setup: { ...DEFAULT_SETTINGS.setup, ...stored.setup },
     hdmi: readHdmi(stored.hdmi),
     dock: { ...DEFAULT_SETTINGS.dock, ...stored.dock },
     clock: { ...DEFAULT_SETTINGS.clock, ...stored.clock },

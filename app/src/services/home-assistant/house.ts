@@ -6,7 +6,10 @@ export interface HouseEntity {
   id: string;
   kind: EntityKind;
   name: string;
+  /** As Home Assistant says it. */
   state: string;
+  /** Percent of brightness, or degrees. */
+  level: number | null;
   on: boolean;
 }
 
@@ -25,56 +28,18 @@ export const DOMAINS: string[] = [...KINDS, 'scene'];
 const MAX_ENTITIES = 4;
 const MAX_SCENES = 6;
 
-const CLIMATE_MODES: Record<string, string> = {
-  cool: 'Frío',
-  heat: 'Calor',
-  heat_cool: 'Automático',
-  auto: 'Automático',
-  dry: 'Seco',
-  fan_only: 'Ventilación',
-};
-const LOCK_STATES: Record<string, string> = {
-  locked: 'Cerrada',
-  unlocked: 'Abierta',
-  open: 'Abierta',
-  locking: 'Cerrando…',
-  unlocking: 'Abriendo…',
-  opening: 'Abriendo…',
-  jammed: 'Trabada',
-};
-const CAMERA_STATES: Record<string, string> = {
-  idle: 'En espera',
-  recording: 'Grabando',
-  streaming: 'En vivo',
-};
-
 export function domainOf(id: string): string {
   return id.slice(0, id.indexOf('.'));
 }
 
 const isMissing = ({ state }: EntityState) => state === 'unavailable' || state === 'unknown';
 
-function stateText(kind: EntityKind, entity: EntityState): string {
-  const { state, attributes } = entity;
-  if (isMissing(entity)) return 'No disponible';
-  switch (kind) {
-    case 'light': {
-      if (state !== 'on') return 'Apagada';
-      const { brightness } = attributes;
-      if (typeof brightness !== 'number') return 'Encendida';
-      return `Encendida · ${Math.max(1, Math.round((brightness / 255) * 100))}%`;
-    }
-    case 'climate': {
-      if (state === 'off') return 'Apagado';
-      const mode = CLIMATE_MODES[state] || state;
-      const { temperature } = attributes;
-      return typeof temperature === 'number' ? `${mode} · ${temperature}°` : mode;
-    }
-    case 'lock':
-      return LOCK_STATES[state] || state;
-    case 'camera':
-      return CAMERA_STATES[state] || state;
-  }
+/** The brightness of a light or the temperature asked of a climate, if any. */
+function levelOf(kind: EntityKind, { state, attributes }: EntityState): number | null {
+  const { brightness, temperature } = attributes;
+  if (kind === 'climate') return typeof temperature === 'number' ? temperature : null;
+  if (kind !== 'light' || state !== 'on' || typeof brightness !== 'number') return null;
+  return Math.max(1, Math.round((brightness / 255) * 100));
 }
 
 function isOn(kind: EntityKind, entity: EntityState): boolean {
@@ -122,7 +87,8 @@ export function houseFrom(states: States): House {
         id,
         kind,
         name: nameOf(id, entity),
-        state: stateText(kind, entity),
+        state: entity.state,
+        level: levelOf(kind, entity),
         on: isOn(kind, entity),
       };
     }),

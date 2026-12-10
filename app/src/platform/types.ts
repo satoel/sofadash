@@ -79,7 +79,7 @@ export interface PlatformAdapter {
   /** Lets a phone in the same network link Home Assistant. */
   linker: {
     /** Resolves to the address that the phone has to open. The secret is for the other calls. */
-    start(pin: string, secret: string): Promise<string>;
+    start(pin: string, secret: string, language: string): Promise<string>;
     poll(secret: string): Promise<LinkPoll>;
     stop(secret: string): Promise<void>;
   };

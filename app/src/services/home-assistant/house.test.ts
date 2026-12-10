@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { entityText } from '../../widgets/entity-text';
 import { houseFrom } from './house';
 import { applyEvent, type States } from './states';
 
@@ -28,7 +29,9 @@ test.each([
   ['camera.a', 'idle', {}, 'En espera', false],
   ['lock.a', 'unavailable', {}, 'No disponible', false],
 ])('%s %s', (id, state, attributes, text, on) => {
-  expect(only(id, state, attributes)).toMatchObject({ state: text, on });
+  const entity = only(id, state, attributes);
+  expect(entityText(entity)).toBe(text);
+  expect(entity.on).toBe(on);
 });
 
 test('counts lights and lists scenes', () => {

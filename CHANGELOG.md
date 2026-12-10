@@ -2,6 +2,13 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.4.1 · 2026-12-10
+
+- Idiomas: español, inglés, chino, japonés, alemán y ruso, en Ajustes › Idioma y sistema.
+- Configuración inicial en siete pasos la primera vez: idioma, ciudad, hora y temperatura, tema, layout, entradas y Home Assistant.
+- Vincular Home Assistant: corregida la causa más probable de que no apareciera el QR. Si falla, la pantalla dice por qué.
+- El panel de diagnóstico muestra la versión del motor.
+
 ## 0.4.0 · 2026-12-10
 
 - Home Assistant: se vincula con un código QR y el celular, en Ajustes › Home Assistant.

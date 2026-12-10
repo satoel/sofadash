@@ -8,7 +8,25 @@ await mkdir(`${root}shots`, { recursive: true });
 
 // The mock needs a few seconds to list apps, like the TV does.
 const SETTLE_MS = 5000;
+const NEXT = [...Array(8).fill('ArrowDown'), 'Enter'];
 const SHOTS = [
+  ...[0, 1, 2, 3, 4, 5, 6].map((step) => ({
+    name: `setup-${step + 1}`,
+    url: `${page}?no-house`,
+    setup: true,
+    keys: Array(step).fill(NEXT).flat(),
+  })),
+  ...['en', 'de', 'ru', 'ja', 'zh'].map((language) => ({
+    name: `home-${language}`,
+    url: page,
+    language,
+  })),
+  ...['de', 'ru', 'ja'].map((language) => ({
+    name: `hdmi-${language}`,
+    url: page,
+    language,
+    keys: ['4', 'ArrowDown'],
+  })),
   {
     name: 'link',
     url: page,
@@ -39,7 +57,7 @@ const SHOTS = [
 ];
 
 /** Runs in the page: the theme, and fresh saved weather so that no shot depends on the internet. */
-function seed({ theme, layout }) {
+function seed({ theme, layout, setup, language = 'es' }) {
   const city = {
     name: 'Madrid',
     region: 'Madrid, España',
@@ -49,7 +67,13 @@ function seed({ theme, layout }) {
   const weather = { celsius: 24, minCelsius: 18, maxCelsius: 29, code: 0 };
   localStorage.setItem(
     'sofadash:settings',
-    JSON.stringify({ weather: { city }, theme: { id: theme }, layout: { id: layout } }),
+    JSON.stringify({
+      weather: { city },
+      setup: { done: !setup },
+      language: { id: language },
+      theme: { id: theme },
+      layout: { id: layout },
+    }),
   );
   localStorage.setItem('sofadash:sources-seen', JSON.stringify(['HDMI2']));
   localStorage.setItem(
@@ -59,19 +83,26 @@ function seed({ theme, layout }) {
 }
 
 const browser = await chromium.launch();
-await Promise.all(
-  SHOTS.map(async ({ name, url, keys = [], theme, layout }) => {
-    const tab = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-    await tab.addInitScript(seed, { theme, layout });
-    await tab.goto(url);
-    await tab.waitForTimeout(SETTLE_MS);
-    for (const key of keys) {
-      await tab.keyboard.press(key);
-      await tab.waitForTimeout(300);
-    }
-    await tab.waitForTimeout(500);
-    await tab.screenshot({ path: `${root}shots/${name}.png` });
-  }),
-);
+const pending = SHOTS.slice();
+async function shoot() {
+  for (let shot = pending.shift(); shot; shot = pending.shift()) await take(shot);
+}
+
+async function take({ name, url, keys = [], theme, layout, setup, language }) {
+  const tab = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  await tab.addInitScript(seed, { theme, layout, setup, language });
+  await tab.goto(url);
+  await tab.waitForTimeout(SETTLE_MS);
+  for (const key of keys) {
+    await tab.keyboard.press(key);
+    await tab.waitForTimeout(300);
+  }
+  await tab.waitForTimeout(500);
+  await tab.screenshot({ path: `${root}shots/${name}.png` });
+  await tab.close();
+}
+
+// All at once would be too much for the machine.
+await Promise.all([shoot(), shoot(), shoot(), shoot()]);
 await browser.close();
 console.log('Saved in shots/');

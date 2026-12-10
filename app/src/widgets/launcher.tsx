@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
 import { Icon } from '../components/Icon';
@@ -28,7 +29,7 @@ export function AllAppsTile({ onFocus }: { onFocus: (node: HTMLElement) => void 
   return (
     <Card id="all-apps" className="tile" onPress={() => goTo({ name: 'apps' })} onFocus={onFocus}>
       <Icon name="apps" size={48} />
-      <b class="tile__name">Todas las apps</b>
+      <b class="tile__name">{t('Todas las apps')}</b>
     </Card>
   );
 }

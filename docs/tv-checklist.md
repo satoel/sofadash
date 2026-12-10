@@ -16,6 +16,12 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.4.1 · Vinculación, idiomas y configuración inicial
+
+- [ ] **Vincular Home Assistant:** ¿aparece el QR? Si no, sacarle una foto al texto gris que sale debajo de "La tele no pudo mostrar el código". Dice en qué paso falló.
+- [ ] Ajustes › Idioma y sistema: probar chino, japonés y ruso. ¿Se ven todas las letras, o aparecen cuadraditos?
+- [ ] Ajustes › Idioma y sistema › Volver a hacerla paso a paso: recorrer los siete pasos.
+
 ## 0.4.0 · Home Assistant
 
 - [ ] La app se instala y abre igual que antes. Es la primera versión con un servicio adentro (`tizen:service`).

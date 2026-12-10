@@ -9,13 +9,26 @@ export type AppMenuOrigin = 'home' | 'apps';
 /** Where an input's menu was opened from. */
 export type SourceMenuOrigin = 'home' | 'settings';
 
+/** The first steps, in order. */
+export const SETUP_STEPS = [
+  'language',
+  'city',
+  'clock',
+  'theme',
+  'layout',
+  'inputs',
+  'house',
+] as const;
+export type SetupStep = (typeof SETUP_STEPS)[number];
+
 export type Route =
   | { name: 'home' }
   | { name: 'apps' }
   | { name: 'settings'; section: SettingsSection }
   | { name: 'overlay'; sourceId: string }
   | { name: 'city' }
-  | { name: 'link' }
+  | { name: 'link'; from: 'settings' | 'setup' }
+  | { name: 'setup'; step: SetupStep }
   | { name: 'color-key'; color: ColorKey }
   | { name: 'app-menu'; appId: string; from: AppMenuOrigin }
   | { name: 'source-menu'; sourceId: string; from: SourceMenuOrigin }
@@ -30,8 +43,14 @@ export function parentOf(route: Route): Route | null {
       return null;
     case 'city':
       return { name: 'settings', section: 'clock' };
+    case 'setup': {
+      const previous = SETUP_STEPS[SETUP_STEPS.indexOf(route.step) - 1];
+      return previous ? { name: 'setup', step: previous } : null;
+    }
     case 'link':
-      return { name: 'settings', section: 'house' };
+      return route.from === 'setup'
+        ? { name: 'setup', step: 'house' }
+        : { name: 'settings', section: 'house' };
     case 'color-key':
       return { name: 'settings', section: 'keys' };
     case 'app-menu':

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useApp } from '../app-context';
 import { WeatherIcon } from '../components/WeatherIcon';
 import { useStore } from '../services/store';
@@ -26,7 +27,10 @@ export function Weather() {
           </span>
         </div>
         <p class="weather__range">
-          Máx {degrees(reading.maxCelsius, unit)} · Mín {degrees(reading.minCelsius, unit)}
+          {t('Máx {max} · Mín {min}', {
+            max: degrees(reading.maxCelsius, unit),
+            min: degrees(reading.minCelsius, unit),
+          })}
         </p>
       </div>
     </div>

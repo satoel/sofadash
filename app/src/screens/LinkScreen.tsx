@@ -1,15 +1,17 @@
+import { currentLanguage, t, trail, type Text } from '../i18n';
 import { useEffect, useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
 import { QrCode } from '../components/QrCode';
 import { Screen } from '../navigation/Screen';
+import { parentOf } from '../routes';
 import { ScreenHeader } from './ScreenHeader';
 
 const POLL_MS = 1500;
 
 type Stage = 'starting' | 'waiting' | 'opened' | 'connecting' | 'expired' | 'no-service' | 'failed';
 
-const TEXTS: Record<Stage, string> = {
+const TEXTS: Record<Stage, Text> = {
   starting: 'Preparando el código…',
   waiting: 'Esperando el celular…',
   opened: 'Seguí en el celular…',
@@ -34,8 +36,10 @@ const newSecret = () =>
     .map((value) => value.toString(16).padStart(2, '0'))
     .join('');
 
-export function LinkScreen() {
+export function LinkScreen({ from }: { from: 'settings' | 'setup' }) {
   const { home, linker, goTo } = useApp();
+  const back = parentOf({ name: 'link', from })!;
+  const [problem, setProblem] = useState('');
   const [round, setRound] = useState(0);
   const [pin, setPin] = useState('');
   const [origin, setOrigin] = useState('');
@@ -49,10 +53,13 @@ export function LinkScreen() {
     setPin(freshPin);
     setOrigin('');
     setStage('starting');
+    setProblem('');
 
     function fail(how: Stage, error: unknown): void {
       console.error('Could not link Home Assistant', error);
-      if (current) setStage(how);
+      if (!current) return;
+      setStage(how);
+      setProblem(error instanceof Error ? error.message : String(error));
     }
 
     async function poll(): Promise<void> {
@@ -66,7 +73,7 @@ export function LinkScreen() {
         } catch (error) {
           return fail('failed', error);
         }
-        if (current) goTo({ name: 'settings', section: 'house' });
+        if (current) goTo(back);
         return;
       }
       setStage(status === 'opened' ? 'opened' : 'waiting');
@@ -76,7 +83,7 @@ export function LinkScreen() {
     const pollAgain = () => void poll().catch((error) => fail('expired', error));
 
     linker
-      .start(freshPin, secret)
+      .start(freshPin, secret, currentLanguage())
       .then((url) => {
         if (!current) return;
         setOrigin(url);
@@ -94,38 +101,38 @@ export function LinkScreen() {
   const showsCode = origin !== '' && !isOver(stage) && stage !== 'connecting';
   return (
     <Screen name="link" startsOver>
-      <ScreenHeader path="Inicio / Ajustes / Home Assistant" title="Conectá tu Home Assistant" />
+      <ScreenHeader
+        path={trail('Inicio', 'Ajustes', 'Home Assistant')}
+        title={t('Conectá tu Home Assistant')}
+      />
       <div class="link">
         <div class="link__steps">
-          <p class="link__intro">La tele no te pide escribir nada: hacelo desde el celular.</p>
+          <p class="link__intro">
+            {t('La tele no te pide escribir nada: hacelo desde el celular.')}
+          </p>
           <ol>
-            <li>Escaneá el código, con el celular en el mismo Wi-Fi.</li>
-            <li>Poné la dirección de tu Home Assistant.</li>
-            <li>Entrá con tu usuario, como siempre.</li>
+            <li>{t('Escaneá el código, con el celular en el mismo Wi-Fi.')}</li>
+            <li>{t('Poné la dirección de tu Home Assistant.')}</li>
+            <li>{t('Entrá con tu usuario, como siempre.')}</li>
           </ol>
-          <p class={`link__status${isOver(stage) ? ' is-error' : ''}`}>{TEXTS[stage]}</p>
+          <p class={`link__status${isOver(stage) ? ' is-error' : ''}`}>{t(TEXTS[stage])}</p>
+          {problem && <p class="link__problem">{problem}</p>}
           <div class="row row--pills">
             {isOver(stage) && (
               <Card id="retry" className="pill" onPress={() => setRound((old) => old + 1)}>
-                Probar de nuevo
+                {t('Probar de nuevo')}
               </Card>
             )}
-            <Card
-              id="cancel"
-              className="pill"
-              onPress={() => goTo({ name: 'settings', section: 'house' })}
-            >
-              Cancelar
+            <Card id="cancel" className="pill" onPress={() => goTo(back)}>
+              {t('Cancelar')}
             </Card>
           </div>
         </div>
         {showsCode && (
           <div class="link__code">
             <QrCode text={`${origin}/#${pin}`} />
-            <p>
-              o abrí <b>{origin.replace('http://', '')}</b>
-            </p>
-            <p class="label">Código</p>
+            <p>{t('o abrí {url}', { url: origin.replace('http://', '') })}</p>
+            <p class="label">{t('Código')}</p>
             <p class="link__pin">{pin}</p>
           </div>
         )}

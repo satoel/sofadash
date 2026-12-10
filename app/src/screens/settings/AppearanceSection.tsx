@@ -1,3 +1,4 @@
+import { t, tName } from '../../i18n';
 import type { ComponentChildren } from 'preact';
 import { useApp } from '../../app-context';
 import { Card } from '../../components/Card';
@@ -16,13 +17,23 @@ const BACKGROUNDS = [
 ] as const;
 
 export function AppearanceSection() {
-  const { settings } = useApp();
-  const { theme: choices, layout } = useStore(settings);
-  const currentTheme = findTheme(choices.id);
-  const currentLayout = findLayout(layout.id);
   return (
     <>
-      <h2 class="label">Tema</h2>
+      <h2 class="label">{t('Tema')}</h2>
+      <ThemePicker />
+      <h2 class="label settings__label">{t('Layout del Inicio')}</h2>
+      <LayoutPicker />
+    </>
+  );
+}
+
+/** The themes, and the settings of the chosen one. */
+export function ThemePicker() {
+  const { settings } = useApp();
+  const { theme: choices } = useStore(settings);
+  const current = findTheme(choices.id);
+  return (
+    <>
       <div class="themes">
         {themes.map((theme) => (
           <PickCard
@@ -30,33 +41,39 @@ export function AppearanceSection() {
             id={`theme:${theme.manifest.id}`}
             className="theme-card"
             name={theme.manifest.name}
-            on={theme === currentTheme}
+            on={theme === current}
             onPress={() => settings.update('theme', { id: theme.manifest.id })}
           >
             <ThemeSample theme={theme} choices={choices} />
           </PickCard>
         ))}
       </div>
-      <div class="theme-settings" key={currentTheme.manifest.id}>
-        <ThemeSettings theme={currentTheme} />
-        {currentTheme.manifest.background && <BackgroundSetting />}
-      </div>
-      <h2 class="label settings__label">Layout del Inicio</h2>
-      <div class="layouts">
-        {layouts.map((one) => (
-          <PickCard
-            key={one.id}
-            id={`layout:${one.id}`}
-            className="layout-card"
-            name={one.name}
-            on={one === currentLayout}
-            onPress={() => settings.update('layout', { id: one.id })}
-          >
-            <LayoutPreview layout={one} />
-          </PickCard>
-        ))}
+      <div class="theme-settings" key={current.manifest.id}>
+        <ThemeSettings theme={current} />
+        {current.manifest.background && <BackgroundSetting />}
       </div>
     </>
+  );
+}
+
+export function LayoutPicker() {
+  const { settings } = useApp();
+  const current = findLayout(useStore(settings).layout.id);
+  return (
+    <div class="layouts">
+      {layouts.map((layout) => (
+        <PickCard
+          key={layout.id}
+          id={`layout:${layout.id}`}
+          className="layout-card"
+          name={layout.name}
+          on={layout === current}
+          onPress={() => settings.update('layout', { id: layout.id })}
+        >
+          <LayoutPreview layout={layout} />
+        </PickCard>
+      ))}
+    </div>
   );
 }
 
@@ -74,7 +91,7 @@ function PickCard({ id, className, name, on, onPress, children }: PickCardProps)
     <Card id={id} className={className} onPress={onPress}>
       {children}
       <div class="theme-card__text">
-        <b>{name}</b>
+        <b>{tName(name)}</b>
         {on && <Icon name="check" size={36} />}
       </div>
     </Card>
@@ -110,7 +127,7 @@ function ThemeSettings({ theme }: { theme: Theme }) {
     <>
       {options.map((setting) => (
         <div class="swatches" key={setting.id}>
-          <span>{setting.label}</span>
+          <span>{tName(setting.label)}</span>
           {setting.options.map((color) => (
             <Card
               key={color}
@@ -134,7 +151,7 @@ function BackgroundSetting() {
   const { mode: current } = useStore(settings).background;
   return (
     <div class="swatches">
-      <span>Fondo</span>
+      <span>{t('Fondo')}</span>
       {BACKGROUNDS.map(({ mode, title }) => (
         <Card
           key={mode}
@@ -142,7 +159,7 @@ function BackgroundSetting() {
           className={`pill background-mode${mode === current ? ' is-on' : ''}`}
           onPress={() => settings.update('background', { mode })}
         >
-          {title}
+          {t(title)}
         </Card>
       ))}
     </div>

@@ -1,3 +1,4 @@
+import { t, trail } from '../i18n';
 import { useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { AppTile } from '../components/AppTile';
@@ -20,7 +21,7 @@ export function AppsScreen() {
 
   return (
     <Screen name="apps">
-      <ScreenHeader path="Inicio" title="Todas las apps" />
+      <ScreenHeader path={trail('Inicio')} title={t('Todas las apps')} />
       <div class="apps" ref={viewport}>
         <div class="apps__grid" style={style}>
           {shown.map((app) => (
@@ -41,12 +42,14 @@ export function AppsScreen() {
             >
               <Icon name="apps" size={48} />
               <b class="tile__name">
-                {showHidden ? 'No mostrar' : 'Mostrar'} ocultas ({hiddenCount})
+                {t(showHidden ? 'No mostrar ocultas ({n})' : 'Mostrar ocultas ({n})', {
+                  n: hiddenCount,
+                })}
               </b>
             </Card>
           )}
         </div>
-        {!list.length && <p class="apps__empty">Buscando las apps de la tele…</p>}
+        {!list.length && <p class="apps__empty">{t('Buscando las apps de la tele…')}</p>}
       </div>
     </Screen>
   );

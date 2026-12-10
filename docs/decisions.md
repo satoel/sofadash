@@ -99,3 +99,15 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
   - El tamaño de la imagen en vivo es del layout, no del tema.
   - Queda por decidir en la fase 3 si la comunidad puede compartir layouts además de temas.
   - Lo demás de ADR-004 sigue: sin JavaScript, datos validados, CSS acotado.
+
+## ADR-012 · Textos en varios idiomas, con el español como clave
+
+- **Fecha:** 2026-12-10. **Estado:** aceptada.
+- **Contexto:** Se pidió la interfaz en inglés, chino, japonés, alemán y ruso. Estaba prevista para la 1.0.
+- **Decisión:** `t('Todas las apps')`: el texto en español es la clave, y cada idioma es un archivo en `app/src/i18n/`. TypeScript no compila si a un idioma le falta un texto. Sin librería.
+- **Consecuencias:**
+  - El código se lee igual que antes, y el español no se traduce dos veces.
+  - Cambiar un texto en español obliga a tocar los otros cinco idiomas.
+  - Las tablas fuera de los componentes guardan el texto sin traducir (`Text`) y lo pasan por `t()` al dibujar: si no, no cambiarían con el idioma.
+  - Chino y japonés usan las fuentes de la tele. El ruso suma unos 40 KB de fuente a la `.wgt`.
+  - La primera vez se usa el idioma de la tele, o inglés si no está. Quien ya usaba Sofadash sigue en español.

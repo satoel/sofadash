@@ -1,3 +1,4 @@
+import { tName } from '../i18n';
 import { AppTile } from '../components/AppTile';
 import { SourceTile } from '../components/SourceTile';
 import { useReveal } from '../navigation/useReveal';
@@ -10,7 +11,7 @@ export function LauncherRow({ props }: WidgetProps) {
   const isEmpty = !inputs.length && !pinned.length && !hasAllApps;
   return (
     <section>
-      {typeof props.title === 'string' && !isEmpty && <h2 class="label">{props.title}</h2>}
+      {typeof props.title === 'string' && !isEmpty && <h2 class="label">{tName(props.title)}</h2>}
       <div class="launcher">
         {inputs.length > 0 && (
           <div class="launcher__inputs">

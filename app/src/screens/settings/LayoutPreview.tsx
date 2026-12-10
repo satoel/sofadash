@@ -21,12 +21,15 @@ const BLOCKS: WidgetCatalog = {
   clock: { component: () => <Block width={380} height={130} /> },
   weather: { component: () => <Block width={300} height={80} soft /> },
   'launcher.row': {
-    component: () => (
-      <div class="blocks">
-        <Block width={436} height={326} />
-        <Tiles columns={6} rows={1} height={168} />
-      </div>
-    ),
+    component: ({ props }) => {
+      const sources = Array.isArray(props.sources) ? props.sources : ['hdmi', 'pinned'];
+      return (
+        <div class="blocks">
+          {sources.indexOf('hdmi') >= 0 && <Block width={436} height={326} />}
+          {sources.indexOf('pinned') >= 0 && <Tiles columns={6} rows={1} height={168} />}
+        </div>
+      );
+    },
   },
   'launcher.grid': {
     component: () => (

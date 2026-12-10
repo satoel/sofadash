@@ -1,3 +1,4 @@
+import { tName, trail } from '../i18n';
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
 import { FocusGroup } from '../navigation/FocusGroup';
@@ -21,7 +22,7 @@ const SECTIONS = {
   modules: { title: 'Módulos de TizenBrew', component: ModulesSection },
   clock: { title: 'Reloj y clima', component: ClockSection },
   keys: { title: 'Teclas de colores', component: KeysSection },
-  system: { title: 'Sistema', component: SystemSection },
+  system: { title: 'Idioma y sistema', component: SystemSection },
 };
 
 const IDS: SettingsSection[] = [
@@ -41,7 +42,7 @@ export function SettingsScreen({ section }: { section: SettingsSection }) {
   const { title, component: Section } = SECTIONS[section];
   return (
     <Screen name="settings">
-      <ScreenHeader path="Inicio / Ajustes" title={title} />
+      <ScreenHeader path={trail('Inicio', 'Ajustes')} title={tName(title)} />
       <div class="settings">
         <FocusGroup focusKey="settings:menu" className="settings__menu">
           {shown.map((id) => (
@@ -51,7 +52,7 @@ export function SettingsScreen({ section }: { section: SettingsSection }) {
               className={`settings__section${id === section ? ' is-current' : ''}`}
               onFocus={() => goTo({ name: 'settings', section: id })}
             >
-              {SECTIONS[id].title}
+              {tName(SECTIONS[id].title)}
             </Card>
           ))}
         </FocusGroup>

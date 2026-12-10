@@ -54,6 +54,15 @@ test('settings survive a restart and broken storage', () => {
   createSettings().update('hdmi', { openMode: 'direct' });
   expect(createSettings().get().hdmi).toEqual({ ...DEFAULT_SETTINGS.hdmi, openMode: 'direct' });
   localStorage.setItem('sofadash:settings', '{oops');
+  expect(createSettings().get()).toEqual({
+    ...DEFAULT_SETTINGS,
+    language: { id: 'en' },
+    setup: { done: false },
+  });
+});
+
+test('whoever comes from a version without languages keeps Spanish, and no first steps', () => {
+  localStorage.setItem('sofadash:settings', '{}');
   expect(createSettings().get()).toEqual(DEFAULT_SETTINGS);
 });
 

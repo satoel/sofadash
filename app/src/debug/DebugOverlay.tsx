@@ -1,10 +1,11 @@
+import { t, tName, type Text } from '../i18n';
 import { useEffect, useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { useStore } from '../services/store';
 import { type BootMark, useBootMarks } from './boot';
 
 /** Targets come from docs/spec.md (RNF-01 and phase 0). */
-const TIMES: Array<{ mark: BootMark; label: string; target?: number }> = [
+const TIMES: Array<{ mark: BootMark; label: Text | 'Home Assistant'; target?: number }> = [
   { mark: 'domReady', label: 'DOM listo', target: 600 },
   { mark: 'firstRender', label: 'Primer pintado', target: 1500 },
   { mark: 'focusReady', label: 'Foco listo', target: 3500 },
@@ -38,18 +39,18 @@ export function DebugOverlay() {
   const lastKey = useLastKey();
   const appCount = useStore(apps.store).length;
   const { sources } = useStore(hdmi.store);
-  const engine = /Chrom(?:e|ium)\/\d+/.exec(navigator.userAgent);
+  const engine = /(?:Chrom(?:e|ium)|Tizen)[/ ][\d.]+/.exec(navigator.userAgent);
 
   return (
     <div class="debug">
-      <Row label="Versión" value={__VERSION__} />
+      <Row label={t('Versión')} value={__VERSION__} />
       {TIMES.map(({ mark, label, target }) => {
         const ms = marks[mark];
         const status = ms === undefined || !target ? '' : ms <= target ? 'is-ok' : 'is-bad';
         return (
           <Row
             key={mark}
-            label={label + (target ? ` (≤ ${target})` : '')}
+            label={tName(label) + (target ? ` (≤ ${target})` : '')}
             value={ms === undefined ? '—' : `${ms} ms`}
             status={status}
           />
@@ -58,9 +59,9 @@ export function DebugOverlay() {
       {sources.map(({ id, reported }) => (
         <Row key={id} label={id} value={reported} />
       ))}
-      <Row label="Apps" value={String(appCount)} />
-      <Row label="Última tecla" value={lastKey} />
-      <Row label="Motor" value={engine ? engine[0] : '?'} />
+      <Row label={t('Apps')} value={String(appCount)} />
+      <Row label={t('Última tecla')} value={lastKey} />
+      <Row label={t('Motor')} value={engine ? engine[0] : '?'} />
     </div>
   );
 }

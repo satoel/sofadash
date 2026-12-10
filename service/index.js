@@ -19,10 +19,122 @@ const PROBE_MS = 6000;
 const MAX_WRONG_PINS = 5;
 const MAX_BODY = 8192;
 
+const TEXTS = {
+  es: {
+    title: 'Conectá tu Home Assistant',
+    pin: 'Código que muestra la tele',
+    url: 'Dirección de Home Assistant',
+    go: 'Entrar con Home Assistant',
+    paste: 'Prefiero pegar un token',
+    where: 'En Home Assistant: tu perfil › Seguridad › Tokens de acceso de larga duración.',
+    use: 'Usar el token',
+    done: 'Listo',
+    look: 'Ya podés soltar el celular y mirar la tele.',
+    closed: 'El código venció',
+    again: 'Pedí otro en la tele.',
+    badPin: 'Ese no es el código de la tele.',
+    badUrl: 'Esa dirección no es válida.',
+    notFound:
+      'La tele no encuentra un Home Assistant en {url}. Si usaste un nombre, probá con la IP.',
+    wrong: 'Algo salió mal. Probá de nuevo.',
+  },
+  en: {
+    title: 'Connect your Home Assistant',
+    pin: 'Code shown on the TV',
+    url: 'Home Assistant address',
+    go: 'Sign in with Home Assistant',
+    paste: 'I would rather paste a token',
+    where: 'In Home Assistant: your profile › Security › Long-lived access tokens.',
+    use: 'Use the token',
+    done: 'Done',
+    look: 'You can put the phone down and look at the TV.',
+    closed: 'The code has expired',
+    again: 'Get another one on the TV.',
+    badPin: 'That is not the code on the TV.',
+    badUrl: 'That address is not valid.',
+    notFound: 'The TV cannot find a Home Assistant at {url}. If you used a name, try the IP.',
+    wrong: 'Something went wrong. Try again.',
+  },
+  de: {
+    title: 'Verbinde dein Home Assistant',
+    pin: 'Code auf dem Fernseher',
+    url: 'Adresse von Home Assistant',
+    go: 'Mit Home Assistant anmelden',
+    paste: 'Lieber ein Token einfügen',
+    where: 'In Home Assistant: dein Profil › Sicherheit › Langlebige Zugriffstoken.',
+    use: 'Token verwenden',
+    done: 'Fertig',
+    look: 'Du kannst das Handy weglegen und auf den Fernseher schauen.',
+    closed: 'Der Code ist abgelaufen',
+    again: 'Hol dir am Fernseher einen neuen.',
+    badPin: 'Das ist nicht der Code vom Fernseher.',
+    badUrl: 'Diese Adresse ist ungültig.',
+    notFound:
+      'Der Fernseher findet unter {url} kein Home Assistant. Versuch es mit der IP statt mit einem Namen.',
+    wrong: 'Etwas ist schiefgelaufen. Versuch es noch mal.',
+  },
+  ru: {
+    title: 'Подключите Home Assistant',
+    pin: 'Код на экране телевизора',
+    url: 'Адрес Home Assistant',
+    go: 'Войти через Home Assistant',
+    paste: 'Вставить токен вручную',
+    where: 'В Home Assistant: ваш профиль › Безопасность › Долгосрочные токены доступа.',
+    use: 'Использовать токен',
+    done: 'Готово',
+    look: 'Можно отложить телефон и посмотреть на телевизор.',
+    closed: 'Срок действия кода истёк',
+    again: 'Получите новый на телевизоре.',
+    badPin: 'Это не код с телевизора.',
+    badUrl: 'Неверный адрес.',
+    notFound:
+      'Телевизор не находит Home Assistant по адресу {url}. Если указали имя, попробуйте IP.',
+    wrong: 'Что-то пошло не так. Попробуйте снова.',
+  },
+  ja: {
+    title: 'Home Assistant に接続',
+    pin: 'テレビに表示されたコード',
+    url: 'Home Assistant のアドレス',
+    go: 'Home Assistant でログイン',
+    paste: 'トークンを貼り付ける',
+    where: 'Home Assistant:プロフィール › セキュリティ › 長期アクセストークン',
+    use: 'トークンを使う',
+    done: '完了',
+    look: 'テレビの画面をご覧ください。',
+    closed: 'コードの有効期限が切れました',
+    again: 'テレビで新しいコードを表示してください。',
+    badPin: 'テレビのコードと一致しません。',
+    badUrl: 'アドレスが正しくありません。',
+    notFound:
+      'テレビから {url} の Home Assistant が見つかりません。名前の代わりにIPアドレスをお試しください。',
+    wrong: '問題が発生しました。もう一度お試しください。',
+  },
+  zh: {
+    title: '连接你的 Home Assistant',
+    pin: '电视上显示的验证码',
+    url: 'Home Assistant 地址',
+    go: '用 Home Assistant 登录',
+    paste: '我想粘贴令牌',
+    where: '在 Home Assistant 中:个人资料 › 安全 › 长期访问令牌。',
+    use: '使用令牌',
+    done: '完成',
+    look: '可以放下手机,看电视了。',
+    closed: '验证码已过期',
+    again: '请在电视上重新获取。',
+    badPin: '与电视上的验证码不符。',
+    badUrl: '该地址无效。',
+    notFound: '电视在 {url} 找不到 Home Assistant。如果用的是名称,请改用 IP。',
+    wrong: '出了点问题,请重试。',
+  },
+};
+
+/** Of whoever is linking: there is only one at a time. */
+let texts = TEXTS.es;
+
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 function page(content) {
-  return `<!doctype html><html lang="es"><meta charset="utf-8">
+  return `<!doctype html><html><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>Sofadash</title><style>
 body{margin:0;padding:24px;background:#0B0C0E;color:#F3F4F6;font:18px/1.5 system-ui,sans-serif}
@@ -37,22 +149,22 @@ details{margin-top:32px}summary{color:#9AA0A8}.error{padding:14px;border-radius:
 function formPage(values, error) {
   const url = escapeHtml(values.url || '');
   const pin = escapeHtml(values.pin || '');
-  return page(`<h1>Conectá tu Home Assistant</h1>
+  return page(`<h1>${texts.title}</h1>
 ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
 <form method="post" action="/link" autocomplete="off">
-<label for="pin">Código que muestra la tele</label>
+<label for="pin">${texts.pin}</label>
 <input id="pin" name="pin" inputmode="numeric" maxlength="4" required value="${pin}">
-<label for="url">Dirección de Home Assistant</label>
+<label for="url">${texts.url}</label>
 <input id="url" name="url" inputmode="url" autocapitalize="off" required placeholder="192.168.0.10:8123" value="${url}">
-<button>Entrar con Home Assistant</button>
-<details><summary>Prefiero pegar un token</summary>
-<p>En Home Assistant: tu perfil › Seguridad › Tokens de acceso de larga duración.</p>
+<button>${texts.go}</button>
+<details><summary>${texts.paste}</summary>
+<p>${texts.where}</p>
 <textarea name="token" rows="4" autocapitalize="off"></textarea>
-<button>Usar el token</button></details></form>
+<button>${texts.use}</button></details></form>
 <script>if(/^#\\d{4}$/.test(location.hash))document.getElementById('pin').value=location.hash.slice(1)</script>`);
 }
 
-const donePage = () => page('<h1>Listo</h1><p>Ya podés soltar el celular y mirar la tele.</p>');
+const donePage = () => page(`<h1>${texts.done}</h1><p>${texts.look}</p>`);
 const closedPage = () =>
   page(
     '<h1>El código venció</h1><p>Pedí otro en la tele: Ajustes › Home Assistant › Vincular.</p>',
@@ -90,7 +202,13 @@ function probeHomeAssistant(url, callback) {
 /** The TV's address in the house. Wi-Fi and cable first, over any virtual interface. */
 function findAddress(callback) {
   const found = [];
-  const interfaces = os.networkInterfaces();
+  let interfaces = {};
+  try {
+    interfaces = os.networkInterfaces();
+  } catch (error) {
+    // Apps may not be allowed to look: some sandboxes answer with an exception.
+    console.warn('Could not list the network interfaces', error);
+  }
   for (const name of Object.keys(interfaces)) {
     for (const { family, internal, address } of interfaces[name]) {
       if ((family === 'IPv4' || family === 4) && !internal) {
@@ -186,9 +304,10 @@ function createLinkServer(options) {
 
   /** What the app on this same TV asks for. */
   function handleApp(path, body, response) {
-    const { pin, secret } = parseJson(body);
+    const { pin, secret, language } = parseJson(body);
     if (path === '/app/start') {
       if (!/^\d{4}$/.test(pin) || String(secret).length < 16) return json(response, {}, 400);
+      texts = TEXTS[language] || TEXTS.es;
       settings.findAddress((address) => {
         if (!address) return json(response, { error: 'no-address' }, 500);
         const origin = `http://${address}:${server.address().port}`;
@@ -222,17 +341,17 @@ function createLinkServer(options) {
         session = null;
         return html(response, closedPage(), 410);
       }
-      return html(response, formPage({ url: typedUrl }, 'Ese no es el código de la tele.'), 403);
+      return html(response, formPage({ url: typedUrl }, texts.badPin), 403);
     }
     const url = normalizeUrl(typedUrl);
-    if (!url) return html(response, formPage(values, 'Esa dirección no es válida.'), 400);
+    if (!url) return html(response, formPage(values, texts.badUrl), 400);
 
     const asked = session;
     asked.status = 'opened';
     probeHomeAssistant(url, (isThere) => {
       if (session !== asked) return html(response, closedPage(), 410);
       if (!isThere) {
-        const hint = `La tele no encuentra un Home Assistant en ${url}. Si usaste un nombre, probá con la IP.`;
+        const hint = texts.notFound.replace('{url}', url);
         return html(response, formPage(values, hint), 502);
       }
       if (token && token.trim()) return finish(response, { url, token: token.trim() });
@@ -251,7 +370,7 @@ function createLinkServer(options) {
     try {
       url = new URL(request.url, 'http://tv');
     } catch (error) {
-      return html(response, page('<h1>No existe</h1>'), 404);
+      return html(response, page('<h1>404</h1>'), 404);
     }
     const { pathname, searchParams } = url;
     if (pathname.indexOf('/app/') === 0) {
@@ -267,7 +386,7 @@ function createLinkServer(options) {
     if (pathname === '/callback') {
       const code = searchParams.get('code');
       if (!session.url || !code || searchParams.get('state') !== session.state) {
-        return html(response, formPage({}, 'Algo salió mal. Probá de nuevo.'), 400);
+        return html(response, formPage({}, texts.wrong), 400);
       }
       return finish(response, { url: session.url, code, clientId: `${session.origin}/` });
     }
@@ -276,7 +395,7 @@ function createLinkServer(options) {
       session.status = 'opened';
       return html(response, formPage({}));
     }
-    html(response, page('<h1>No existe</h1>'), 404);
+    html(response, page('<h1>404</h1>'), 404);
   }
 
   return {
@@ -308,11 +427,17 @@ function ensureRunning() {
   });
 }
 
+/** Only on the TV, where nobody else would hear about it. */
+function start() {
+  process.on('uncaughtException', (error) => console.error('Link service error', error));
+  ensureRunning();
+}
+
 module.exports = {
   createLinkServer,
   normalizeUrl,
   // Called by Tizen. Launching a service that already runs is a request.
-  onStart: ensureRunning,
+  onStart: start,
   onRequest: ensureRunning,
   onStop() {
     if (running) running.close();

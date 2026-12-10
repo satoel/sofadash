@@ -1,9 +1,10 @@
+import { t, type Text } from '../../i18n';
 import { useApp } from '../../app-context';
 import { COLOR_KEYS, type ColorKey, shortcutTitle } from '../../services/shortcuts';
 import { useStore } from '../../services/store';
 import { Action } from './controls';
 
-export const KEY_NAMES: Record<ColorKey, string> = {
+export const KEY_NAMES: Record<ColorKey, Text> = {
   red: 'Roja',
   green: 'Verde',
   yellow: 'Amarilla',
@@ -16,18 +17,20 @@ export function KeysSection() {
   const list = useStore(apps.store);
   return (
     <>
-      <h2 class="label">En el Inicio</h2>
+      <h2 class="label">{t('En el Inicio')}</h2>
       {COLOR_KEYS.map((color) => (
         <div class={`color-key color-key--${color}`} key={color}>
           <Action
             id={`key:${color}`}
-            title={KEY_NAMES[color]}
+            title={t(KEY_NAMES[color])}
             value={shortcutTitle(keys[color], list)}
             onPress={() => goTo({ name: 'color-key', color })}
           />
         </div>
       ))}
-      <p class="settings__note">Son atajos: todo se puede hacer también con flechas, OK y Back.</p>
+      <p class="settings__note">
+        {t('Son atajos: todo se puede hacer también con flechas, OK y Back.')}
+      </p>
     </>
   );
 }

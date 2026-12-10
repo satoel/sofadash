@@ -1,3 +1,4 @@
+import { t, trail } from '../i18n';
 import { useApp } from '../app-context';
 import { Screen } from '../navigation/Screen';
 import { useReveal } from '../navigation/useReveal';
@@ -14,9 +15,9 @@ export function ColorKeyScreen({ color }: { color: ColorKey }) {
   const list = useStore(apps.store);
   const { viewport, reveal, style } = useReveal('y', 24);
   const groups = [
-    { title: 'Qué hace', options: SHORTCUTS },
+    { title: t('Qué hace'), options: SHORTCUTS.map(({ id, title }) => ({ id, title: t(title) })) },
     {
-      title: 'Abrir una app',
+      title: t('Abrir una app'),
       options: visibleApps(list, dock).map(({ id, name }) => ({
         id: appShortcut(id),
         title: name,
@@ -27,8 +28,8 @@ export function ColorKeyScreen({ color }: { color: ColorKey }) {
   return (
     <Screen name="color-key" startsOver>
       <ScreenHeader
-        path="Inicio / Ajustes / Teclas de colores"
-        title={`Tecla ${KEY_NAMES[color].toLowerCase()}`}
+        path={trail('Inicio', 'Ajustes', 'Teclas de colores')}
+        title={t('Tecla {color}', { color: t(KEY_NAMES[color]).toLowerCase() })}
       />
       <div class="shortcuts" ref={viewport}>
         <div class="shortcuts__strip" style={style}>

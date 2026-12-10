@@ -27,9 +27,15 @@ export default tseslint.config(
     languageOptions: {
       globals: {
         ...Object.fromEntries(
-          ['console', 'fetch', 'URL', 'URLSearchParams', 'setTimeout', 'clearTimeout'].map(
-            (name) => [name, 'readonly'],
-          ),
+          [
+            'console',
+            'process',
+            'fetch',
+            'URL',
+            'URLSearchParams',
+            'setTimeout',
+            'clearTimeout',
+          ].map((name) => [name, 'readonly']),
         ),
         module: 'writable',
         require: 'readonly',

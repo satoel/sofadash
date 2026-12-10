@@ -42,3 +42,12 @@ export class Remote {
     await expect(this.page.locator('h1')).toHaveText(text);
   }
 }
+
+/** Starts past the first steps, and in Spanish. */
+export async function skipSetup(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('sofadash:settings')) {
+      localStorage.setItem('sofadash:settings', '{}');
+    }
+  });
+}

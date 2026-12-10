@@ -1,3 +1,4 @@
+import { t, type Text } from '../i18n';
 import type { AppInfo } from '../platform';
 
 /** Color keys are shortcuts only: some remotes bury them behind another button. */
@@ -7,7 +8,7 @@ export type ColorKey = (typeof COLOR_KEYS)[number];
 /** What a color key does on the home: one of SHORTCUTS, or `app:` and the id of an app. */
 export type Shortcut = string;
 
-export const SHORTCUTS: ReadonlyArray<{ id: Shortcut; title: string }> = [
+export const SHORTCUTS: ReadonlyArray<{ id: Shortcut; title: Text }> = [
   { id: 'none', title: 'Nada' },
   { id: 'apps', title: 'Todas las apps' },
   { id: 'settings', title: 'Ajustes' },
@@ -37,5 +38,5 @@ export function shortcutTitle(shortcut: Shortcut, apps: ReadonlyArray<AppInfo>):
   const app = apps.filter(({ id }) => id === appId)[0];
   if (app) return app.name;
   const known = SHORTCUTS.filter(({ id }) => id === shortcut)[0];
-  return known ? known.title : 'App que ya no está';
+  return t(known ? known.title : 'App que ya no está');
 }

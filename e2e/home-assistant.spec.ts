@@ -1,6 +1,6 @@
 import { test as base, expect, type Page, type WebSocketRoute } from '@playwright/test';
 import { installFakeTv } from './fake-tv';
-import { Remote } from './remote';
+import { Remote, skipSetup } from './remote';
 
 const HOUSE = 'http://ha.test:8123';
 const STATES = {
@@ -80,6 +80,7 @@ const test = base.extend<{ house: FakeHouse; remote: Remote }>({
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await installFakeTv(page);
+    await skipSetup(page);
     await page.goto('?tv');
     await expect(page.locator('.screen--home')).toContainText('Moonlight');
     await use(new Remote(page));

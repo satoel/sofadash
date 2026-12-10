@@ -7,11 +7,11 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  use: { viewport: { width: 1920, height: 1080 }, trace: 'retain-on-failure' },
+  use: { viewport: { width: 1920, height: 1080 }, locale: 'es-AR', trace: 'retain-on-failure' },
   projects: [
     {
       name: 'browser',
-      testMatch: 'browser.spec.ts',
+      testMatch: ['browser.spec.ts', 'setup.spec.ts'],
       use: { baseURL: page('.dev/static/index.html') },
     },
     {

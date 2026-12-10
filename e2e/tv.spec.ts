@@ -1,6 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import { installFakeTv } from './fake-tv';
-import { Remote } from './remote';
+import { Remote, skipSetup } from './remote';
 
 const BACK = 10009;
 
@@ -10,6 +10,7 @@ const test = base.extend<{ remote: Remote }>({
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await installFakeTv(page);
+    await skipSetup(page);
     await page.goto('?tv');
     await expect(page.locator('.screen--home')).toContainText('Moonlight');
     await expect(page.locator('.source')).toContainText('En vivo');

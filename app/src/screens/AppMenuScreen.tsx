@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useApp } from '../app-context';
 import { Screen } from '../navigation/Screen';
 import type { AppMenuOrigin } from '../routes';
@@ -21,37 +22,41 @@ export function AppMenuScreen({ appId, from }: { appId: string; from: AppMenuOri
   return (
     <Screen name="app-menu" startsOver>
       <ScreenHeader
-        path={from === 'home' ? 'Inicio' : 'Todas las apps'}
+        path={from === 'home' ? t('Inicio') : t('Todas las apps')}
         title={app ? app.name : appId}
       />
       <div class="menu">
-        <Action id="open" title="Abrir" onPress={() => openApp(appId)} />
+        <Action id="open" title={t('Abrir')} onPress={() => openApp(appId)} />
         {!isHidden && (
           <Action
             id="pin"
-            title={isPinned ? 'Quitar del Inicio' : 'Fijar en el Inicio'}
-            value={isPinned ? `Lugar ${position + 1} de ${pinned.length}` : undefined}
+            title={isPinned ? t('Quitar del Inicio') : t('Fijar en el Inicio')}
+            value={
+              isPinned
+                ? t('Lugar {n} de {total}', { n: position + 1, total: pinned.length })
+                : undefined
+            }
             onPress={() => save(setPinned(list, dock, appId, !isPinned))}
           />
         )}
         {isPinned && position > 0 && (
           <Action
             id="left"
-            title="Mover a la izquierda"
+            title={t('Mover a la izquierda')}
             onPress={() => save(movePinned(list, dock, appId, -1))}
           />
         )}
         {isPinned && position < pinned.length - 1 && (
           <Action
             id="right"
-            title="Mover a la derecha"
+            title={t('Mover a la derecha')}
             onPress={() => save(movePinned(list, dock, appId, 1))}
           />
         )}
         <Action
           id="hide"
-          title={isHidden ? 'Volver a mostrar' : 'Ocultar'}
-          text={isHidden ? undefined : 'La podés volver a mostrar desde Todas las apps'}
+          title={isHidden ? t('Volver a mostrar') : t('Ocultar')}
+          text={isHidden ? undefined : t('La podés volver a mostrar desde Todas las apps')}
           onPress={() => {
             save(setHidden(list, dock, appId, !isHidden));
             goTo({ name: from });

@@ -16,6 +16,13 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (Host P
 - [ ] **Aviso semitransparente sobre el video:** en modo overlay, un aviso con fondo `rgba(…, .7)`, ¿se mezcla con la imagen de la PS5 o se ve negro?
 - [ ] **Sonido del aviso:** en la prueba de la sonda el aviso no sonó. ¿Se puede reproducir un sonido corto (`<audio>`) sobre el audio del HDMI? Si se puede, se suma como opción en Ajustes › Avisos.
 
+## 0.3.2 · Vista previa, sonido y clima
+
+- [ ] En el Inicio, recorrer la fila de apps hasta el final: ninguna tarjeta se corta y la imagen de la entrada no se mueve. ↑ llega a la entrada.
+- [ ] Al entrar a Todas las apps y a Ajustes, la imagen pasa a chico arriba a la derecha. ¿Se ve un corte negro o se escucha un golpe de sonido al pasar?
+- [ ] Ajustes › Entradas HDMI › Sonido de la vista previa: "Siempre" se escucha en todas las pantallas; "Al enfocar" y "Nunca", como dicen. Con "Siempre", abrir una app y volver.
+- [ ] El ícono del clima se mueve fluido y el foco no se siente más lento que antes.
+
 ## 0.3.1 · Sin teclas de colores
 
 - [ ] ↓ desde la fila del Inicio llega a Ajustes.

@@ -7,10 +7,11 @@ Las entradas HDMI son ciudadanas de primera en Sofadash: aparecen en el Inicio c
 | Situación | Imagen | Sonido |
 |---|---|---|
 | Hay una entrada con señal y el foco está en otro lado | En vivo, en la tarjeta de la entrada principal | Silenciado |
-| El foco entra a la tarjeta de una entrada | En vivo, esa entrada | **Activado** tras 300 ms de foco estable |
+| El foco entra a la tarjeta de una entrada | En vivo, esa entrada | **Activado** tras 300 ms de foco estable (con "Al enfocar") |
 | El foco sale de la tarjeta | Sigue en vivo | Silenciado de inmediato |
 | La entrada no tiene señal | Tarjeta chica, sin video: nombre y "Sin señal" | — |
-| Se abre una app, Ajustes u otra pantalla de Sofadash que tape la tarjeta | Se oculta la ventana de TV | Estado del usuario restaurado |
+| Se abre Ajustes, Todas las apps u otra pantalla de Sofadash | Sigue en vivo, en chico (240 × 135), arriba a la derecha | Silenciado, salvo con "Siempre" |
+| Se abre una app | Se oculta la ventana de TV | Estado del usuario restaurado |
 | Sofadash pasa a segundo plano | Se oculta la ventana de TV | Estado del usuario restaurado |
 
 Reglas:
@@ -21,7 +22,8 @@ Reglas:
 - Por lo mismo, **nada se dibuja sobre el video**: el nombre de la entrada, "En vivo" y el ícono de sonido van en una franja debajo. Difiere de `design/screens/01-inicio.png`, que los muestra encima.
 - Los avisos del Inicio no se dibujan sobre el rectángulo del video (en la vista previa el video va delante de la página).
 - Si el layout del tema mueve la tarjeta (scroll, cambio de tema, animación), se vuelve a pedir `show()` con el rectángulo nuevo al terminar el movimiento.
-- Ajustes › Entradas HDMI › "Imagen en vivo en la tarjeta" y "Sonido al enfocar la tarjeta" permiten apagar cada cosa.
+- Las entradas van en su propia fila, arriba de la cinta de apps: así la imagen no tapa ni corta ninguna tarjeta.
+- Ajustes › Entradas HDMI › "Imagen en vivo" la apaga en todas las pantallas. "Sonido de la vista previa" elige cuándo se escucha: **al enfocar la entrada** (por defecto), **siempre** o **nunca**. La tabla describe el valor por defecto.
 
 ## Sonido
 

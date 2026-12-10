@@ -42,15 +42,17 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-02 | Listar las apps instaladas con el filtro de sistema de `docs/platform-notes.md` y abrirlas con OK | Debe | 0.2 |
 | RF-03 | Fijar, ordenar y ocultar apps del dock (mantener OK para editar) | Debe | 0.3 |
 | RF-04 | Mostrar las entradas HDMI con señal en el Inicio, con imagen en vivo | Debe | 0.2 |
-| RF-05 | Sonido de la entrada solo mientras el foco está sobre su tarjeta; restaurar siempre el mute del usuario | Debe | 0.2 |
+| RF-05 | Sonido de la entrada al enfocarla, siempre o nunca, según Ajustes; restaurar siempre el mute del usuario | Debe | 0.2 |
 | RF-06 | Abrir una entrada en modo **overlay** (dentro de Sofadash, con avisos encima) o **directo** (visor nativo), según Ajustes; overlay por defecto | Debe | 0.2 |
 | RF-07 | Nombrar las entradas (atajos: PlayStation, Xbox, Switch, PC, Chromecast, Apple TV, Otro) | Debe | 0.3 |
 | RF-08 | Sistema de temas: tokens, layouts declarativos, CSS acotado; el tema Sofadash es el primero hecho con el sistema | Debe | 0.2 |
 | RF-09 | Cambiar de tema en vivo desde Ajustes; volver al tema Sofadash si uno falla o con Back sostenido 5 s | Debe | 0.3 |
 | RF-10 | Listar y abrir módulos de TizenBrew directo (appControl) | Debe | 0.3 |
 | RF-11 | Volver al último elemento en foco al regresar a Sofadash | Debe | 0.2 |
-| RF-12 | Teclas de colores como atajos opcionales y configurables. Algunos controles las tienen detrás de otro botón: todo se alcanza también con flechas, OK y Back | Podría | 0.3.3 |
+| RF-12 | Teclas de colores como atajos opcionales y configurables. Algunos controles las tienen detrás de otro botón: todo se alcanza también con flechas, OK y Back | Podría | 0.3.4 |
 | RF-34 | Panel de diagnóstico (tiempos de arranque, HDMI, teclas) con ↑ ↑ ↓ ↓ ← → ← → o desde Ajustes › Sistema | Debe | 0.3.1 |
+| RF-35 | La imagen de la entrada no corta la cinta de apps y sigue a la vista, en chico, en las demás pantallas | Debe | 0.3.2 |
+| RF-36 | Íconos animados del clima (sol, luna, nubes, niebla, llovizna, lluvia, lluvia helada, nieve, tormenta y granizo) | Debe | 0.3.2 |
 | RF-13 | Vincular Home Assistant a mano (URL + token) y validar con `auth_ok` | Debe | 0.4 |
 | RF-14 | Vincular Home Assistant por QR desde el celular | Debe | 0.5 |
 | RF-15 | Ambientes y entidades de Home Assistant en vivo; controlar luces, clima, persianas y escenas | Debe | 0.4 |
@@ -109,10 +111,13 @@ La versión 0.3 se reparte en entregas chicas:
 
 | Versión | Qué trae | Estado |
 |---|---|---|
-| 0.3.0 | Fijar, mover y ocultar apps (RF-03), entradas chicas sin imagen (RF-33), nombres de entradas (RF-07) | Hecha, a probar en la tele |
-| 0.3.1 | Limpieza del código, tests de punta a punta y uso sin teclas de colores (RF-34) | Hecha, a probar en la tele |
-| 0.3.2 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Pendiente |
-| 0.3.3 | Módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Pendiente |
+| 0.3.0 | Fijar, mover y ocultar apps (RF-03), entradas chicas sin imagen (RF-33), nombres de entradas (RF-07) | Hecha, probada en la tele |
+| 0.3.1 | Limpieza del código, tests de punta a punta y uso sin teclas de colores (RF-34) | Hecha, probada en la tele |
+| 0.3.2 | Vista previa en todas las pantallas (RF-35), sonido a elección (RF-05), íconos del clima (RF-36) | Hecha, a probar en la tele |
+| 0.3.3 | Temas: Grilla, selector en Ajustes y `theme.css` (RF-09) | Pendiente |
+| 0.3.4 | Módulos de TizenBrew (RF-10) y teclas de colores configurables (RF-12) | Pendiente |
+
+Para la fase 2: con la imagen en su propia fila, el bloque Casa ya no entra encima (los datos de ejemplo de `npm run dev` se pasan del alto). Va en el espacio libre a la derecha de la imagen.
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

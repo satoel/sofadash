@@ -102,7 +102,7 @@ Límites: profundidad máxima 8, hasta 60 nodos por layout.
 | `house.summary` | Entidades destacadas | `cards`, `list`, `icons` |
 | `house.rooms` | Ambientes y sus entidades (pantalla Casa) | `rail-grid`, `tabs` |
 | `scenes` | Escenas y scripts de Home Assistant | `pills`, `cards` |
-| `launcher.row` | Entradas HDMI, apps fijadas y "Todas las apps" en una fila | `tiles`, `icons` |
+| `launcher.row` | Las entradas HDMI en una fila y, debajo, las apps fijadas y "Todas las apps" | `tiles`, `icons` |
 | `launcher.grid` | Lo mismo en grilla | `tiles`, `posters` |
 | `hdmi.live` | Una entrada en vivo, suelta (para layouts que la quieren grande) | `tile`, `hero` |
 | `tizenbrew.modules` | Módulos de TizenBrew | `tiles`, `list` |

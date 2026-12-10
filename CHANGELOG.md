@@ -2,6 +2,13 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.3.2 · 2026-12-10
+
+- La imagen de la entrada va arriba y la cinta de apps ocupa todo el ancho: ninguna tarjeta queda cortada.
+- La imagen sigue a la vista, en chico, en Todas las apps, Ajustes y el resto de las pantallas.
+- Sonido de la vista previa a elección: al enfocar la entrada, siempre o nunca.
+- Íconos animados del clima, con versión de día y de noche.
+
 ## 0.3.1 · 2026-12-09
 
 - Todo se puede usar sin las teclas de colores: Ajustes está al pie del Inicio.

@@ -2,8 +2,10 @@
 @import './base.css';
 @import './cards.css';
 @import './home.css';
+@import './launcher-grid.css';
 @import './weather.css';
 @import './screens.css';
 @import './settings.css';
+@import './themes.css';
 @import './typing.css';
 @import './debug.css';

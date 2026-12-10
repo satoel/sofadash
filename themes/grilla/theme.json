@@ -1,0 +1,21 @@
+{
+  "id": "sofadash.grid",
+  "name": "Grilla",
+  "version": "1.0.0",
+  "author": "satoel",
+  "description": "Tarjetas grandes en grilla",
+  "sofadashApi": "^1.0",
+  "tokens": "tokens.json",
+  "layouts": { "home": "layouts/home.json" },
+  "styles": ["theme.css"],
+  "settings": [
+    {
+      "id": "accent",
+      "label": "Acento",
+      "type": "color",
+      "default": "#7CC4FF",
+      "options": ["#7CC4FF", "#F5B95B", "#8FD9A8", "#F28CB1"],
+      "token": "color.accent"
+    }
+  ]
+}

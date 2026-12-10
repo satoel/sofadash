@@ -21,9 +21,3 @@ export function tokensToCss(tokens: TokenTree, prefix = '-'): Record<string, str
   }
   return css;
 }
-
-/** Tokens missing from a theme fall back to the base ones. */
-export function applyTokens(element: HTMLElement, base: TokenTree, tokens: TokenTree): void {
-  const css = { ...tokensToCss(base), ...tokensToCss(tokens) };
-  for (const name of Object.keys(css)) element.style.setProperty(name, css[name]!);
-}

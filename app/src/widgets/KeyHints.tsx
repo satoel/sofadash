@@ -9,7 +9,7 @@ export function KeyHints() {
       <Card
         id="settings"
         className="footer__button"
-        onPress={() => goTo({ name: 'settings', section: 'hdmi' })}
+        onPress={() => goTo({ name: 'settings', section: 'appearance' })}
       >
         Ajustes
       </Card>

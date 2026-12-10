@@ -68,3 +68,7 @@ b {
 .row--pills > * + * {
   margin-left: 16px;
 }
+
+.themed {
+  height: 100%;
+}

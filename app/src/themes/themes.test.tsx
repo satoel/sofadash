@@ -1,22 +1,68 @@
 import { render } from 'preact';
 import { expect, test } from 'vitest';
 import { createWidgets } from '../widgets';
+import { settingValue, themeVariables } from './apply';
+import { scopeCss, validateCss } from './css';
 import { isNodeVisible, Layout, type WidgetCatalog } from './Layout';
 import { ThemeBoundary } from './ThemeBoundary';
 import { tokensToCss } from './tokens';
 import type { LayoutNode } from './types';
-import { validateLayout } from './validate';
-import { defaultTheme } from '.';
+import { validateLayout, validateTheme } from './validate';
+import { defaultTheme, findTheme, themes } from '.';
 
 const catalog: WidgetCatalog = {
   shown: { component: () => <b>shown</b> },
   hidden: { component: () => <b>hidden</b>, isVisible: () => false },
 };
 
-test('the default theme is valid', () => {
-  expect(
-    validateLayout(defaultTheme.layouts.home, Object.keys(createWidgets(null, false))),
-  ).toEqual([]);
+const widgets = Object.keys(createWidgets(null, false));
+
+test.each(themes.map((theme) => [theme.manifest.name, theme]))('%s is valid', (_name, theme) => {
+  expect(validateTheme(theme, widgets)).toEqual([]);
+});
+
+test('a theme without a way into Settings is not valid', () => {
+  const trap = { ...defaultTheme, layouts: { home: { widget: 'clock' } } };
+  expect(validateTheme(trap, widgets)).toEqual(['The home needs the "keyhints" widget']);
+});
+
+test('an unknown theme is the default one', () => {
+  expect(findTheme('nobody.nothing')).toBe(defaultTheme);
+  expect(findTheme('sofadash.grid').manifest.name).toBe('Grilla');
+});
+
+test('a theme takes what it lacks from the default one, and its settings win', () => {
+  const grid = findTheme('sofadash.grid');
+  const accent = grid.manifest.settings![0]!;
+  const pick = (color: string) => ({
+    id: 'sofadash.grid',
+    options: { 'sofadash.grid': { accent: color } },
+  });
+  const variables = themeVariables(grid, pick('#8FD9A8'));
+  expect(variables['--color-bg']).toBe('#0D1117');
+  expect(variables['--color-text']).toBe('#F3F4F6');
+  expect(variables['--color-accent']).toBe('#8FD9A8');
+  expect(settingValue(grid, accent, pick('red'))).toBe(accent.default);
+});
+
+test.each([
+  "@import 'x.css';",
+  '.a { background: url(//evil.example) }',
+  '.a { position : fixed }',
+  '.a { position:/**/fixed }',
+  '.a { color: red ! important }',
+  '.a { position: f\\69xed }',
+])('rejects the CSS %s', (css) => expect(validateCss(css)).toHaveLength(1));
+
+test('the CSS of a theme only reaches inside the theme', () => {
+  const css = scopeCss(
+    '.a, html .b:not([x=","]) { color: red } @media screen { .c { color: red } } @font-face { font-family: x }',
+    'me.mine',
+  );
+  expect(css.replace(/\s+/g, ' ').replace(/; }/g, ' }').trim()).toBe(
+    '[data-theme="me.mine"] .a, [data-theme="me.mine"] html .b:not([x=","]) { color: red } ' +
+      '@media screen { [data-theme="me.mine"] .c { color: red } }',
+  );
 });
 
 test('rejects unknown widgets, containers and oversized layouts', () => {

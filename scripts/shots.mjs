@@ -13,12 +13,16 @@ const SHOTS = [
   { name: 'home-with-house', url: page },
   { name: 'home-no-signal', url: `${page}?no-house&no-signal` },
   { name: 'apps', url: page, keys: ['3'] },
-  { name: 'settings-hdmi', url: page, keys: ['4'] },
-  { name: 'settings-clock', url: page, keys: ['4', 'ArrowDown'] },
+  { name: 'settings-themes', url: page, keys: ['4'] },
+  { name: 'settings-hdmi', url: page, keys: ['4', 'ArrowDown'] },
+  { name: 'settings-clock', url: page, keys: ['4', 'ArrowDown', 'ArrowDown'] },
+  { name: 'grid', url: `${page}?no-house`, theme: 'sofadash.grid' },
+  { name: 'grid-no-signal', url: `${page}?no-house&no-signal`, theme: 'sofadash.grid' },
+  { name: 'grid-with-house', url: page, theme: 'sofadash.grid' },
 ];
 
-/** Runs in the page: fresh saved weather, so that no shot depends on the internet. */
-function seedWeather() {
+/** Runs in the page: the theme, and fresh saved weather so that no shot depends on the internet. */
+function seed(themeId) {
   const city = {
     name: 'Madrid',
     region: 'Madrid, España',
@@ -26,7 +30,10 @@ function seedWeather() {
     longitude: -3.7,
   };
   const weather = { celsius: 24, minCelsius: 18, maxCelsius: 29, code: 0 };
-  localStorage.setItem('sofadash:settings', JSON.stringify({ weather: { city } }));
+  localStorage.setItem(
+    'sofadash:settings',
+    JSON.stringify({ weather: { city }, theme: { id: themeId } }),
+  );
   localStorage.setItem('sofadash:sources-seen', JSON.stringify(['HDMI2']));
   localStorage.setItem(
     'sofadash:weather',
@@ -36,9 +43,9 @@ function seedWeather() {
 
 const browser = await chromium.launch();
 await Promise.all(
-  SHOTS.map(async ({ name, url, keys = [] }) => {
+  SHOTS.map(async ({ name, url, keys = [], theme }) => {
     const tab = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-    await tab.addInitScript(seedWeather);
+    await tab.addInitScript(seed, theme);
     await tab.goto(url);
     await tab.waitForTimeout(SETTLE_MS);
     for (const key of keys) {

@@ -28,6 +28,15 @@ async function pressBack(page: Page) {
   }, BACK);
 }
 
+async function openHdmiSettings(remote: Remote) {
+  await remote.moveTo('Ajustes', 'ArrowDown');
+  await remote.press('Enter');
+  await expect(remote.page.locator('h1')).not.toHaveText(/:/);
+  await remote.press('ArrowLeft');
+  await remote.moveTo('Entradas HDMI', 'ArrowDown');
+  await remote.expectTitle('Entradas HDMI');
+}
+
 test('the input is heard only while its card has the focus', async ({ remote, page }) => {
   await remote.moveTo('Moonlight', 'ArrowLeft');
   expect(await isMuted(page)).toBe(true);
@@ -76,8 +85,8 @@ test('the input goes on playing, in small and silent, on the other screens', asy
 });
 
 test('the floating picture can be turned off, and that is remembered', async ({ remote, page }) => {
-  await remote.moveTo('Ajustes', 'ArrowDown');
-  await remote.press('Enter', 'ArrowRight');
+  await openHdmiSettings(remote);
+  await remote.press('ArrowRight');
   await expect(page.locator('.mini-preview')).toHaveCount(1);
   await remote.moveTo('Imagen en vivo', 'ArrowDown');
   await remote.moveTo('Imagen flotante', 'ArrowRight');
@@ -91,15 +100,13 @@ test('the floating picture can be turned off, and that is remembered', async ({ 
   await expect.poll(async () => (await calls(page)).join()).toContain('"416px","234px"');
   await page.reload();
   await expect(page.locator('.source')).toContainText('En vivo');
-  await remote.moveTo('Ajustes', 'ArrowDown');
-  await remote.press('Enter');
-  await remote.expectTitle('Entradas HDMI');
+  await openHdmiSettings(remote);
   await expect(page.locator('.mini-preview')).toHaveCount(0);
 });
 
 test('the sound of the input can be left always on', async ({ remote, page }) => {
-  await remote.moveTo('Ajustes', 'ArrowDown');
-  await remote.press('Enter', 'ArrowRight');
+  await openHdmiSettings(remote);
+  await remote.press('ArrowRight');
   await remote.moveTo('Al enfocar', 'ArrowDown');
   await remote.moveTo('Siempre', 'ArrowRight');
   expect(await isMuted(page)).toBe(true);
@@ -166,4 +173,15 @@ test('the next start draws the saved apps and inputs before asking the TV', asyn
   await page.reload();
   await remote.expectFocus('Moonlight');
   await expect(page.locator('.launcher')).toContainText('HDMI 2');
+});
+
+test('the grid shows the picture at its own size', async ({ remote, page }) => {
+  await page.evaluate(() =>
+    localStorage.setItem('sofadash:settings', JSON.stringify({ theme: { id: 'sofadash.grid' } })),
+  );
+  await page.reload();
+  await expect(page.locator('.launcher-grid .source')).toContainText('En vivo');
+  await expect.poll(async () => (await calls(page)).join()).toContain('"624px","351px"');
+  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  await expect.poll(() => isMuted(page)).toBe(false);
 });

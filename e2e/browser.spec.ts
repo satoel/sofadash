@@ -24,7 +24,14 @@ async function openApps(remote: Remote) {
 async function openSettings(remote: Remote) {
   await remote.moveTo('Ajustes', 'ArrowDown');
   await remote.press('Enter');
-  await remote.expectTitle('Entradas HDMI');
+  await remote.expectTitle('Apariencia y temas');
+}
+
+async function pickTheme(remote: Remote, name: string) {
+  await openSettings(remote);
+  await remote.press('ArrowRight');
+  await remote.moveTo(name, 'ArrowRight');
+  await remote.press('Enter', 'Backspace');
 }
 
 test('every screen takes the focus, and gives it back to the card that opened it', async ({
@@ -217,4 +224,80 @@ test('the arrow combo toggles the debug panel', async ({ remote, page }) => {
   await expect(page.locator('.debug')).toContainText('Versión');
   await remote.press(...combo);
   await expect(page.locator('.debug')).toHaveCount(0);
+});
+
+test('changes theme on the spot, and for good', async ({ remote, page }) => {
+  await openSettings(remote);
+  await remote.press('ArrowRight');
+  await remote.moveTo('Grilla', 'ArrowRight');
+  await remote.press('Enter');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(13, 17, 23)');
+  await remote.expectFocus('Grilla');
+  await remote.press('Backspace');
+  await remote.expectFocus('Ajustes');
+  await expect(page.locator('.launcher-grid')).toBeVisible();
+  // Its theme.css applies to its home...
+  await expect(page.locator('.tile').first()).toHaveCSS('text-align', 'center');
+  await page.reload();
+  await expect(page.locator('.launcher-grid')).toBeVisible();
+  await remote.press('ArrowUp', 'ArrowLeft');
+  await remote.moveTo('Todas las apps', 'ArrowDown', 1);
+  await remote.press('Enter');
+  await remote.expectTitle('Todas las apps');
+  // ...and nowhere else.
+  await expect(page.locator('.tile').first()).not.toHaveCSS('text-align', 'center');
+});
+
+test('every card of the grid is within reach and in full view', async ({ remote, page }) => {
+  const ids = Array.from({ length: 15 }, (_, i) => `mock.app${i}`);
+  await page.evaluate(
+    (pinned) =>
+      localStorage.setItem(
+        'sofadash:settings',
+        JSON.stringify({ dock: { pinned, hidden: [] }, theme: { id: 'sofadash.grid' } }),
+      ),
+    ids,
+  );
+  await page.reload();
+  await expect(page.locator('.launcher-grid')).toBeVisible();
+  await remote.expectFocus('Todas las apps');
+  const video = page.locator('.mock-video');
+  const before = await video.boundingBox();
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(300);
+    await expect(remote.focused()).toBeInViewport({ ratio: 1 });
+    await remote.press('ArrowUp');
+  }
+  await remote.moveTo('HDMI 2', 'ArrowLeft');
+  expect(await video.boundingBox()).toEqual(before);
+  await remote.press('ArrowRight');
+  await expect(remote.focused()).not.toContainText('HDMI 2');
+  await remote.moveTo('Todas las apps', 'ArrowDown');
+  await page.waitForTimeout(300);
+  await remote.press('ArrowDown');
+  await remote.expectFocus('Ajustes');
+});
+
+test('the accent picked for a theme is remembered', async ({ remote, page }) => {
+  await openSettings(remote);
+  const accent = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim(),
+    );
+  await remote.press('ArrowRight', 'ArrowDown', 'ArrowRight');
+  await remote.press('Enter');
+  const chosen = await accent();
+  expect(chosen).not.toBe('#F5B95B');
+  await page.reload();
+  expect(await accent()).toBe(chosen);
+});
+
+test('the other combo goes back to the default theme', async ({ remote, page }) => {
+  await pickTheme(remote, 'Grilla');
+  await expect(page.locator('.launcher-grid')).toBeVisible();
+  const combo = ['Down', 'Down', 'Up', 'Up', 'Right', 'Left', 'Right', 'Left'];
+  await remote.press(...combo.map((arrow) => `Arrow${arrow}`));
+  await expect(page.locator('.launcher-grid')).toHaveCount(0);
+  await expect(page.locator('.launcher__strip')).toBeVisible();
+  await expect(remote.focused()).toHaveCount(1);
 });

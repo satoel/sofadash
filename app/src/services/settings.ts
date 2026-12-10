@@ -1,7 +1,15 @@
+import { defaultTheme } from '../themes';
 import type { Dock } from './dock';
 import { readJson, writeJson } from './storage';
 import { createStore, type Store } from './store';
 import type { City } from './weather-api';
+
+export interface ThemeChoices {
+  /** The theme in use. */
+  id: string;
+  /** Values picked for the settings of each theme, by theme id and setting id. */
+  options: Record<string, Record<string, string>>;
+}
 
 export interface Settings {
   configVersion: 1;
@@ -25,6 +33,7 @@ export interface Settings {
     /** Nothing is requested from the internet until the user picks one. */
     city: City | null;
   };
+  theme: ThemeChoices;
 }
 
 type Section = Exclude<keyof Settings, 'configVersion'>;
@@ -42,6 +51,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dock: { pinned: null, hidden: [] },
   clock: { format: '24h' },
   weather: { enabled: true, unit: 'celsius', city: null },
+  theme: { id: defaultTheme.manifest.id, options: {} },
 };
 
 export interface SettingsService extends Pick<Store<Settings>, 'get' | 'subscribe' | 'set'> {
@@ -68,6 +78,7 @@ export function createSettings(): SettingsService {
     dock: { ...DEFAULT_SETTINGS.dock, ...stored.dock },
     clock: { ...DEFAULT_SETTINGS.clock, ...stored.clock },
     weather: { ...DEFAULT_SETTINGS.weather, ...stored.weather },
+    theme: { ...DEFAULT_SETTINGS.theme, ...stored.theme },
   });
   store.subscribe(() => writeJson('settings', store.get()));
   return {

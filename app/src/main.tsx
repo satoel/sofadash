@@ -7,8 +7,7 @@ import { watchDomReady } from './debug/boot';
 import { createPlatform } from './platform';
 import { createServices } from './services';
 import { createSampleHouse } from './services/house';
-import { defaultTheme } from './themes';
-import { applyTokens } from './themes/tokens';
+import { watchTheme } from './themes/apply';
 
 const root = document.getElementById('app')!;
 document.title = APP_NAME;
@@ -24,11 +23,11 @@ if (__DEV__) {
   window.addEventListener('resize', fit);
 }
 
-applyTokens(document.documentElement, defaultTheme.tokens, defaultTheme.tokens);
-
 const platform = createPlatform();
 const showSampleHouse = __DEV__ && !/[?&]no-house\b/.test(location.search);
 const services = createServices(platform, showSampleHouse ? createSampleHouse() : null);
 
-init();
+watchTheme(services.settings);
+// Otherwise it misses the transforms that scroll the lists of cards.
+init({ useGetBoundingClientRect: true });
 render(<App platform={platform} services={services} />, root);

@@ -4,12 +4,14 @@ import { bundleOptions, root } from './bundle.mjs';
 
 const outdir = `${root}.dev`;
 
+const options = bundleOptions({ dev: true, outdir });
 const ctx = await context({
-  ...bundleOptions({ dev: true, outdir }),
+  ...options,
   banner: {
     js: "new EventSource('/esbuild').addEventListener('change', () => location.reload());",
   },
   plugins: [
+    ...options.plugins,
     {
       name: 'copy-html',
       setup: (build) => build.onEnd(() => cp(`${root}app/index.html`, `${outdir}/index.html`)),

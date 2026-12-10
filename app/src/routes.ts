@@ -1,4 +1,4 @@
-export type SettingsSection = 'hdmi' | 'clock' | 'system';
+export type SettingsSection = 'appearance' | 'hdmi' | 'clock' | 'system';
 
 /** Where an app's menu was opened from. */
 export type AppMenuOrigin = 'home' | 'apps';

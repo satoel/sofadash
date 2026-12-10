@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AppContext, type AppContextValue } from './app-context';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { debugPanel } from './debug/panel';
-import { listenDebugCombo } from './input/debug-combo';
+import { DEBUG_COMBO, listenCombo, RESET_THEME_COMBO } from './input/combos';
 import { listenRemoteKeys } from './input/remote-keys';
 import type { PlatformAdapter } from './platform';
 import { HOME, parentOf, type SettingsSection } from './routes';
@@ -17,6 +17,7 @@ import { SourceNameScreen } from './screens/SourceNameScreen';
 import type { Services } from './services';
 import { useStore } from './services/store';
 import { startUp } from './startup';
+import { defaultTheme } from './themes';
 
 interface AppProps {
   platform: PlatformAdapter;
@@ -30,7 +31,7 @@ export function App({ platform, services }: AppProps) {
   // For the key listeners, which outlive every render.
   const currentRoute = useRef(route);
   currentRoute.current = route;
-  const lastSection = useRef<SettingsSection>('hdmi');
+  const lastSection = useRef<SettingsSection>('appearance');
   if (route.name === 'settings') lastSection.current = route.section;
 
   const context = useMemo<AppContextValue>(() => {
@@ -57,7 +58,11 @@ export function App({ platform, services }: AppProps) {
 
   useEffect(() => {
     startUp(platform, services);
-    listenDebugCombo(() => debugPanel.set(!debugPanel.get()));
+    listenCombo(DEBUG_COMBO, () => debugPanel.set(!debugPanel.get()));
+    // The way out of a theme that cannot be used.
+    listenCombo(RESET_THEME_COMBO, () =>
+      services.settings.update('theme', { id: defaultTheme.manifest.id }),
+    );
     // Color keys are shortcuts only: some remotes bury them behind another button.
     listenRemoteKeys(platform.keys.codes, (key) => {
       const current = currentRoute.current;

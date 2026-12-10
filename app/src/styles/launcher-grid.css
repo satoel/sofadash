@@ -1,0 +1,51 @@
+.launcher-grid {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* As wide as the live picture, which takes a whole line; the other inputs share the next one. */
+.launcher-grid__inputs {
+  display: grid;
+  flex: none;
+  grid-template-columns: 264px;
+  grid-gap: 24px;
+  margin-right: 24px;
+}
+.launcher-grid__inputs.is-live {
+  grid-template-columns: 1fr 1fr;
+}
+.launcher-grid__inputs .tile {
+  width: auto;
+  min-width: 0;
+  height: 196px;
+}
+.launcher-grid__inputs.is-live .tile {
+  height: 150px;
+}
+.launcher-grid__inputs .source {
+  grid-column: 1 / -1;
+  order: -1;
+}
+
+.launcher-grid__apps {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  margin: -24px;
+  padding: 0 24px;
+  overflow: hidden;
+}
+.launcher-grid__cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-auto-rows: 196px;
+  grid-gap: 24px;
+  padding: 24px 0;
+  transition: transform var(--motion-screen-ms) var(--motion-easing);
+}
+.launcher-grid__cards .tile {
+  width: auto;
+  min-width: 0;
+  height: auto;
+}

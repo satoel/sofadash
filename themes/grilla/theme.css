@@ -1,0 +1,14 @@
+.tile {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.tile__icon {
+  max-width: 180px;
+  height: 80px;
+  object-position: center;
+}
+.tile__name {
+  max-width: 100%;
+  margin-top: 16px;
+}

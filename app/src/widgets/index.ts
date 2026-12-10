@@ -3,6 +3,7 @@ import type { WidgetCatalog } from '../themes/Layout';
 import { Clock } from './Clock';
 import { HouseStatus, HouseSummary, Scenes } from './house';
 import { KeyHints } from './KeyHints';
+import { LauncherGrid } from './LauncherGrid';
 import { LauncherRow } from './LauncherRow';
 import { Weather } from './Weather';
 
@@ -15,6 +16,7 @@ export function createWidgets(house: House | null, hasWeather: boolean): WidgetC
     'house.summary': { component: HouseSummary, isVisible },
     scenes: { component: Scenes, isVisible },
     'launcher.row': { component: LauncherRow },
+    'launcher.grid': { component: LauncherGrid },
     keyhints: { component: KeyHints },
   };
 }

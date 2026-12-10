@@ -3,8 +3,18 @@
   "name": "Sofadash",
   "version": "1.0.0",
   "author": "satoel",
-  "description": "Filas: reloj y clima, Casa, escenas, entradas y apps",
+  "description": "Reloj grande y apps en fila",
   "sofadashApi": "^1.0",
   "tokens": "tokens.json",
-  "layouts": { "home": "layouts/home.json" }
+  "layouts": { "home": "layouts/home.json" },
+  "settings": [
+    {
+      "id": "accent",
+      "label": "Acento",
+      "type": "color",
+      "default": "#F5B95B",
+      "options": ["#F5B95B", "#7CC4FF", "#8FD9A8", "#F28CB1"],
+      "token": "color.accent"
+    }
+  ]
 }

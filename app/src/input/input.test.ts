@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { listenDebugCombo } from './debug-combo';
+import { DEBUG_COMBO, listenCombo } from './combos';
 import { listenRemoteKeys } from './remote-keys';
 
 const BACK = 10009;
@@ -50,7 +50,7 @@ test('a lost key up does not block the key forever', () => {
 
 function combo(codes: number[], pauseMs = 100) {
   const onCombo = vi.fn();
-  stop = listenDebugCombo(onCombo);
+  stop = listenCombo(DEBUG_COMBO, onCombo);
   for (const code of codes) {
     key('keydown', code);
     vi.advanceTimersByTime(pauseMs);

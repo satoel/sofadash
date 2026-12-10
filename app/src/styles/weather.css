@@ -48,7 +48,7 @@
 .sky__rays,
 .sky__moon,
 .sky__bolt {
-  stroke: var(--color-accent);
+  stroke: var(--color-sun);
 }
 /* Filled, to cover the sun or the moon behind it. */
 .sky__cloud {

@@ -267,3 +267,85 @@ test('the screensaver can be tried, and turned off', async ({ remote, page }) =>
   await remote.press('Enter');
   await expect(page.locator('.settings__content')).not.toContainText('Probar ahora');
 });
+
+test('the House screen goes room by room', async ({ remote, calls, page }) => {
+  await remote.goTo('Casa');
+  await remote.press('Enter');
+  await remote.expectTitle('Casa');
+  await remote.expectFocus('Cocina');
+  // Inside the safe area, and clear of the live picture, which would cover it.
+  const outside = await page.evaluate(() => {
+    const live = document.querySelector('.mini-preview')!.getBoundingClientRect();
+    return Array.from(document.querySelectorAll('h1, .card'))
+      .map((one) => one.getBoundingClientRect())
+      .filter((one) => {
+        const isCovered = one.right > live.left && one.top < live.bottom;
+        return one.left < 90 || one.right > 1830 || isCovered;
+      }).length;
+  });
+  expect(outside).toBe(0);
+  await remote.moveTo('Living', 'ArrowDown');
+  await expect(page.locator('.room.is-focused')).toContainText('encendidos');
+  await expect(page.locator('.entity', { hasText: 'Tira LED' })).toBeVisible();
+  expect(await findOverflows(page)).toEqual([]);
+  await remote.press('ArrowRight');
+  await remote.goTo('Tira LED');
+  await remote.press('Enter');
+  await expect(remote.focused()).toContainText('Apagada');
+  expect(calls).toEqual(['homeassistant.turn_off light.strip {}']);
+
+  // Its panel, and back to where it was.
+  await remote.hold('Enter');
+  await remote.expectTitle('Tira LED');
+  await expect(page.locator('.screen')).not.toContainText('Editar esta tarjeta');
+  await remote.press('Backspace');
+  await remote.expectTitle('Casa');
+  await remote.expectFocus('Tira LED');
+
+  await remote.goTo('Apagar luces y clima');
+  await remote.press('Enter');
+  await expect(page.locator('.room.is-current')).not.toContainText('3');
+  expect(calls.slice(-1)[0]).toContain('homeassistant.turn_off');
+  expect(calls.slice(-1)[0]).not.toContain('switch.fan');
+  await remote.press('Backspace');
+  await expect(page.locator('.screen--home')).toBeVisible();
+  await remote.expectFocus('Casa');
+});
+
+test('a camera of a room opens, and Back returns to the room', async ({ remote, page }) => {
+  await remote.goTo('Casa');
+  await remote.press('Enter');
+  await remote.moveTo('Entrada', 'ArrowDown');
+  await remote.press('ArrowRight');
+  await remote.goTo('Cámara de entrada');
+  await remote.press('Enter');
+  await expect(page.locator('.camera-screen .camera__image')).toBeVisible();
+  await remote.press('Backspace');
+  await remote.expectTitle('Casa');
+  await remote.expectFocus('Cámara de entrada');
+});
+
+test('chooses the rooms, and can do without the House screen', async ({ remote, page }) => {
+  await remote.press('4');
+  await remote.moveTo('Home Assistant', 'ArrowDown');
+  await remote.press('ArrowRight');
+  await remote.goTo('Elegir ambientes');
+  await remote.press('Enter');
+  await remote.expectTitle('Elegir ambientes');
+  await remote.goTo('Cocina');
+  await remote.press('Enter', 'Backspace');
+  await goHome(remote);
+  await remote.goTo('Casa');
+  await remote.press('Enter');
+  await expect(page.locator('.room').first()).toBeVisible();
+  await expect(page.locator('.rooms')).not.toContainText('Cocina');
+  await goHome(remote);
+  await remote.press('4');
+  await remote.moveTo('Home Assistant', 'ArrowDown');
+  await remote.press('ArrowRight');
+  await remote.goTo('Usar la pantalla Casa');
+  await remote.press('Enter');
+  expect(await findOverflows(page)).toEqual([]);
+  await goHome(remote);
+  await expect(page.locator('.footer')).not.toContainText('Casa');
+});

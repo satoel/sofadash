@@ -2,6 +2,13 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.5.1
+
+- Pantalla Casa: todos los dispositivos, ambiente por ambiente. Se abre desde el Inicio, al lado de Ajustes, o con una tecla de color.
+- Ajustes › Home Assistant: elegir y ordenar los ambientes, o apagar la pantalla Casa.
+- Las notificaciones de la campanita también pueden traer una cámara y una duración: ya no hace falta un usuario administrador.
+- Aviso cuando se dispara la alarma, en Ajustes › Notificaciones.
+
 ## 0.5.0 · 2026-12-10
 
 - Notificaciones emergentes sobre cualquier pantalla y sobre el HDMI con avisos: las que mandan las automatizaciones (evento `sofadash_notify`), las de la campanita de Home Assistant y el timbre, con su cámara.

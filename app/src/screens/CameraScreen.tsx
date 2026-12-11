@@ -1,15 +1,14 @@
 import { useApp } from '../app-context';
 import { CameraPicture } from '../components/CameraPicture';
+import type { Entity } from '../services/home-assistant/entities';
 import { useStore } from '../services/store';
 
 /** A camera, full screen. Back leaves. */
 export function CameraScreen({ entityId }: { entityId: string }) {
   const { home } = useApp();
-  const { house, cameras } = useStore(home.store);
-  const all = (house ? house.tiles : []).reduce(
-    (list, { entities }) => list.concat(entities),
-    cameras,
-  );
+  const { house, cameras, rooms } = useStore(home.store);
+  const places: Array<{ entities: Entity[] }> = [...(house ? house.tiles : []), ...(rooms || [])];
+  const all = places.reduce((list, { entities }) => list.concat(entities), cameras);
   const camera = all.filter(({ id }) => id === entityId)[0];
   if (!camera) return null;
   return (

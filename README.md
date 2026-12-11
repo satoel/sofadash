@@ -121,7 +121,7 @@ The color keys are optional shortcuts. Choose what they do in **Settings › Col
 
 - [x] Apps, live HDMI, themes, layouts and languages
 - [x] Home Assistant on the home screen, your way
-- [ ] House screen, by rooms
+- [x] House screen, by rooms
 - [x] Notifications over HDMI: doorbell, camera and your automations
 - [ ] Community themes, installed from GitHub or a URL
 

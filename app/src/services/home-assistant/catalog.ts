@@ -7,6 +7,7 @@ export interface CatalogEntry {
   name: string;
   /** Empty if it is nowhere in particular. */
   area: string;
+  areaId: string;
   category: Category;
 }
 
@@ -91,6 +92,7 @@ export function catalogFrom(
       id,
       name: String(attributes.friendly_name || id),
       area: (areaId && areaNames.get(areaId)) || '',
+      areaId: (areaId && areaNames.has(areaId) && areaId) || '',
       category: categoryOf(id, attributes.device_class),
     });
   }

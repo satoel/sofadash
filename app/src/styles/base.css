@@ -48,7 +48,7 @@ b {
 .screen--reset,
 .screen--doorbell,
 .screen--app-icon,
-[class*='screen--house-'],
+[class*='screen--house'],
 .screen--sign-in,
 [class*='screen--setup'],
 .screen--app-menu,

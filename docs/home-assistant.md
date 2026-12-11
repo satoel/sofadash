@@ -11,7 +11,7 @@ Home Assistant es opcional y se configura entero desde Ajustes › Home Assistan
   4. Sofadash cambia esa clave por un token de larga duración propio ("Sofadash" y la fecha, en el perfil del usuario) y cierra la sesión temporal.
   - Con 5 códigos mal se cierra. Lo que se escribe en el celular solo lo puede leer Sofadash, en la misma tele y con un secreto de esa vinculación. Viaja por la red local sin cifrar, igual que Home Assistant por `http://`.
 - Vinculación sin celular (Ajustes › Home Assistant › Vincular desde la tele): dirección, usuario, contraseña y, si hace falta, el código de verificación, con un teclado en pantalla. Usa el mismo login que la página de Home Assistant (`/auth/login_flow`). La contraseña no se guarda: se cambia por un token propio, igual que con el QR. No depende del servicio. A verificar en la tele: que la página pueda leer las respuestas de `/auth/login_flow`, que no traen cabeceras CORS.
-- Sofadash solo escucha las entidades que sabe mostrar (luces, climas, cerraduras, cámaras y escenas).
+- Sofadash solo escucha las entidades que sabe mostrar (`DOMAINS`, en `entities.ts`), el timbre y la alarma.
 - WebSocket `/api/websocket` con `home-assistant-js-websocket`. Reconexión con espera exponencial de 1 a 30 s.
 - El token se guarda solo en el almacenamiento de Sofadash y nunca va a logs. Se recomienda un usuario de Home Assistant dedicado, sin permisos de administrador.
 
@@ -70,6 +70,16 @@ Lo que se ve de la casa es una lista de tarjetas (`app/src/services/home-assista
 - OK hace lo obvio: prender, apagar, abrir o cerrar una persiana, ejecutar una escena. Lo que no se prende, o no conviene tocar por error (cerraduras), abre su panel. Mantener OK siempre abre el panel.
 - Para elegir no se muestran las entidades ocultas ni las de configuración o diagnóstico, según el registro de Home Assistant.
 
+## Pantalla Casa
+
+Todos los dispositivos, por ambiente (`app/src/services/home-assistant/rooms.ts`). Los ambientes son las áreas de Home Assistant; lo que no tiene área va a "Otros".
+
+- No se muestran los sensores sueltos que no son de temperatura, humedad, puertas o movimiento, ni las acciones sin área.
+- OK y mantener OK hacen lo mismo que en el Inicio.
+- "Apagar luces y clima" no toca los enchufes: uno puede ser la heladera.
+- Sofadash escucha esos dispositivos solo mientras la pantalla está abierta.
+- `rooms: null` muestra todos los ambientes; si no, es la lista de los elegidos, en orden.
+
 ## Cámaras
 
 Se ven de a una imagen fija por vez (`/api/camera_proxy`), no como video: la tele reproduce un solo video, y es el de la entrada HDMI.
@@ -107,7 +117,17 @@ Son las de la campanita de Home Assistant (`persistent_notification/subscribe`),
    Home Assistant solo les deja escuchar este evento a los usuarios administradores. Con uno que no lo es, sirve `persistent_notification.create`, que también aparece como aviso (Ajustes › Notificaciones). `duration: 0` lo deja hasta cerrarlo. `priority` todavía no hace nada: es para el modo HDMI directo (0.6).
 
 2. **Timbre:** una entidad `binary_sensor` o `event` del timbre más una cámara. Se eligen en Ajustes › Notificaciones. Con OK la cámara se ve a pantalla completa, y Back cierra el aviso.
-3. **Alarma:** un `alarm_control_panel` que pasa a `triggered`. Pendiente.
+3. **Alarma:** un `alarm_control_panel` que pasa a `triggered`. Se elige en Ajustes › Notificaciones. El aviso queda hasta cerrarlo, o hasta que la alarma se apague.
+4. **Campanita** (sirve con cualquier usuario). La acción `persistent_notification.create` solo lleva título y mensaje, así que la cámara y la duración van en un comentario dentro del mensaje, que Sofadash no muestra:
+
+```yaml
+- action: persistent_notification.create
+  data:
+    title: "Hay alguien en la puerta"
+    message: "Se detectó movimiento <!-- sofadash camera=camera.entrada duration=20 -->"
+```
+
+   `duration=0` la deja hasta cerrarla. Solo se aceptan cámaras de la casa, nunca una dirección: algunas notificaciones de Home Assistant repiten texto de desconocidos, como el de un intento de entrar.
 
 Cada fuente se prende y se apaga por separado, y tiene su prioridad. La apariencia (tamaño, posición, transparencia, duración) se elige en Ajustes › Avisos (`docs/hdmi.md`).
 

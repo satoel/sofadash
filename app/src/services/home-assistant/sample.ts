@@ -59,6 +59,15 @@ function sampleStates(): House {
 
 const AREAS: Record<string, string> = { living: 'Living', kitchen: 'Cocina', door: 'Entrada' };
 
+const PLACES: Record<string, string> = {
+  wall: 'kitchen',
+  strip: 'living',
+  fan: 'living',
+  temperature: 'living',
+  humidity: 'living',
+  movie: 'living',
+};
+
 /** Browser only: a house made up to work without Home Assistant. It does what it is told. */
 export const connectToSample: Connect = async (_url, _token, events) => {
   const states = sampleStates();
@@ -116,7 +125,10 @@ export const connectToSample: Connect = async (_url, _token, events) => {
     watch: async (ids) => tell(ids),
     async catalog(isListed) {
       const areas = Object.keys(AREAS).map((id) => ({ area_id: id, name: AREAS[id]! }));
-      const entities = Object.keys(states).map((id) => ({ ei: id, ai: id.split('.')[1]! }));
+      const entities = Object.keys(states).map((id) => {
+        const place = id.split('.')[1]!;
+        return { ei: id, ai: PLACES[place] || place };
+      });
       return catalogFrom(states, { areas, devices: [], entities }, isListed);
     },
     async call(service, entities, data = {}) {

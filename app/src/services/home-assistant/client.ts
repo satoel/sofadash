@@ -7,7 +7,7 @@ import {
   getStates,
 } from 'home-assistant-js-websocket';
 import { catalogFrom, type CatalogEntry, EMPTY_REGISTRY, type Registry } from './catalog';
-import { isDoorbell, isSupported } from './entities';
+import { isAlarm, isDoorbell, isSupported } from './entities';
 import { EVENT_TYPE } from '../notifications/event';
 import type { NoticesEvent } from './notices';
 import type { EntitiesEvent, States } from './states';
@@ -57,7 +57,9 @@ async function open(url: string, token: string): Promise<Connection> {
 async function readStates(connection: Connection): Promise<States> {
   const states: Record<string, States[string]> = {};
   for (const { entity_id, state, attributes } of await getStates(connection)) {
-    if (isSupported(entity_id) || isDoorbell(entity_id)) states[entity_id] = { state, attributes };
+    if (isSupported(entity_id) || isDoorbell(entity_id) || isAlarm(entity_id)) {
+      states[entity_id] = { state, attributes };
+    }
   }
   return states;
 }

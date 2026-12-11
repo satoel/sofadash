@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
 export function findOverflows(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const USER_NAMES =
-      '.tile__name, .entity__text b, .source__name, .reading__name, .weather__summary, .chip__text, .picker .choice b, .pill--short, .typing__text, .keyboard__key, .theme-sample__clock';
+      '.tile__name, .room__name, .entity__text b, .source__name, .reading__name, .weather__summary, .chip__text, .picker .choice b, .pill--short, .typing__text, .keyboard__key, .theme-sample__clock';
     const found: string[] = [];
     const app = document.getElementById('app')!.getBoundingClientRect();
     for (const element of Array.from(document.querySelectorAll<HTMLElement>('#app *'))) {

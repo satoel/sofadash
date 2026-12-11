@@ -95,7 +95,7 @@ Reglas:
 - **Configuración guardada:**
 
 ```json
-"notifications": { "enabled": true, "size": "m", "position": "bottom-right", "transparency": 30, "seconds": 10, "sound": "ping", "showBell": true, "doorbell": null, "doorbellCamera": null }
+"notifications": { "enabled": true, "size": "m", "position": "bottom-right", "transparency": 30, "seconds": 10, "sound": "ping", "showBell": true, "doorbell": null, "doorbellCamera": null, "alarm": null }
 ```
 
 `seconds: null` significa "hasta cerrarlo". Valores de `position`: `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`.

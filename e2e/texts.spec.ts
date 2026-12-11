@@ -72,6 +72,19 @@ for (const language of LANGUAGES) {
       });
     }
 
+    test('the house', async ({ page }) => {
+      await open(page, { homeAssistant: { tiles: FULL }, keys: { blue: 'house' } });
+      await expect(page.locator('.entity')).toHaveCount(6);
+      await page.keyboard.press('4');
+      await expect(page.locator('.room').first()).toBeVisible();
+      const rooms = await page.locator('.room').count();
+      for (let i = 0; i < rooms; i++) {
+        await page.waitForTimeout(250);
+        expect(await findOverflows(page)).toEqual([]);
+        await page.keyboard.press('ArrowDown');
+      }
+    });
+
     test('settings', async ({ page }) => {
       test.slow();
       await open(page, { theme: { id: 'sofadash.waves' }, homeAssistant: { tiles: FULL } });

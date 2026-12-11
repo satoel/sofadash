@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createSettings } from '../settings';
 import { type ClientEvents, type Connect, RejectedError } from './client';
+import type { CatalogEntry } from './catalog';
 import type { States } from './states';
-import { createHomeAssistant } from '.';
+import { createHomeAssistant, type HomeMoment } from '.';
 
 const RESULT = { url: 'http://ha.test:8123', token: 'secret-token' };
 
@@ -15,7 +16,7 @@ function setup() {
   const client = {
     states,
     watch: vi.fn(async () => {}),
-    catalog: async () => [],
+    catalog: vi.fn(async (): Promise<CatalogEntry[]> => []),
     call: vi.fn(async () => {}),
     close: vi.fn(),
   };
@@ -117,6 +118,7 @@ test('forgetting leaves nothing behind', async () => {
   expect(home.store.get()).toEqual({
     status: 'off',
     house: null,
+    rooms: null,
     isLinked: false,
     notices: [],
     cameras: [],
@@ -180,4 +182,54 @@ test('the keys of the cameras are not kept', async () => {
   expect(home.store.get().house!.tiles[0]!.entities[0]!.picture).toContain('camera-key');
   expect(JSON.stringify(localStorage)).not.toContain('camera-key');
   expect(client.watch).toHaveBeenLastCalledWith(['camera.a', 'light.a']);
+});
+
+test('hears about the rooms only while somebody looks at them', async () => {
+  const { home, client } = setup();
+  client.catalog.mockResolvedValue([
+    { id: 'sensor.t', name: 'T', area: 'Living', areaId: 'l', category: 'readings' },
+  ]);
+  await home.link(RESULT);
+  await flush();
+  expect(home.store.get().rooms).toBeNull();
+  await home.openRooms();
+  await flush();
+  expect(home.store.get().rooms).toMatchObject([{ id: 'l', entities: [{ id: 'sensor.t' }] }]);
+  expect(client.watch).toHaveBeenLastCalledWith(['light.a', 'sensor.t']);
+  home.closeRooms();
+  await flush();
+  expect(home.store.get().rooms).toBeNull();
+  expect(client.watch).toHaveBeenLastCalledWith(['light.a']);
+});
+
+test('tells about the alarm, and the camera of a notice, without being an administrator', async () => {
+  const { home, connections, settings } = setup();
+  const moments: HomeMoment[] = [];
+  home.onMoment((moment) => moments.push(moment));
+  settings.update('notifications', { alarm: { id: 'alarm_control_panel.a', name: 'Casa' } });
+  await home.link(RESULT);
+  await flush();
+  const { onEntities, onNotices } = connections[0]!;
+  const alarm = (s: string) => ({ a: { 'alarm_control_panel.a': { s } } });
+  onEntities(alarm('armed_away'));
+  onEntities(alarm('triggered'));
+  onEntities(alarm('disarmed'));
+  expect(moments).toMatchObject([
+    { type: 'alarm', notification: { text: 'Casa', seconds: null } },
+    { type: 'over', tag: 'alarm' },
+  ]);
+  onNotices({
+    type: 'added',
+    notifications: {
+      n: {
+        notification_id: 'n',
+        message: 'Hola <!-- sofadash camera=camera.door duration=0 -->',
+        created_at: '',
+      },
+    },
+  });
+  expect(moments[2]).toMatchObject({
+    type: 'bell',
+    notification: { text: 'Hola', cameraId: 'camera.door', seconds: null },
+  });
 });

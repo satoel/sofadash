@@ -115,3 +115,36 @@
   height: 120px;
   margin: 0 12px 24px;
 }
+
+/* The house, room by room. */
+.entities--room {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rooms > .scroll {
+  margin-top: -24px;
+}
+.room {
+  min-height: 92px;
+}
+.room__name,
+.room__text {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.room__name {
+  font-weight: 500;
+}
+.room__text {
+  min-height: 28px;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.room__text.is-on {
+  color: var(--color-accent);
+}
+.room__actions {
+  margin-top: 24px;
+}

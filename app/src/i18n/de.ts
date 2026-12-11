@@ -353,4 +353,14 @@ export const de: Dictionary = {
   'Se borran los temas, las apps fijadas, los nombres de las entradas y la conexión con Home Assistant. No se puede deshacer.':
     'Themen, angeheftete Apps, Namen der Eingänge und die Verbindung zu Home Assistant werden gelöscht. Das lässt sich nicht rückgängig machen.',
   'Borrar todo y empezar de nuevo': 'Alles löschen und neu beginnen',
+  '{n} encendidos': '{n} an',
+  '1 encendido': '1 an',
+  'Pantalla Casa': 'Zuhause-Ansicht',
+  'Usar la pantalla Casa': 'Zuhause-Ansicht verwenden',
+  'Elegir ambientes': 'Räume wählen',
+  Otros: 'Sonstiges',
+  'Apagar luces y clima': 'Licht und Klima aus',
+  Alarma: 'Alarm',
+  'Se disparó la alarma': 'Alarm ausgelöst',
+  'No hay nada para mostrar.': 'Nichts anzuzeigen.',
 };

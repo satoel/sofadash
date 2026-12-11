@@ -349,4 +349,14 @@ export const ja: Dictionary = {
   'Se borran los temas, las apps fijadas, los nombres de las entradas y la conexión con Home Assistant. No se puede deshacer.':
     'テーマ、固定したアプリ、入力の名前、Home Assistant との連携が消えます。元に戻せません。',
   'Borrar todo y empezar de nuevo': 'すべて消して最初から始める',
+  '{n} encendidos': '{n}個オン',
+  '1 encendido': '1個オン',
+  'Pantalla Casa': '家の画面',
+  'Usar la pantalla Casa': '家の画面を使う',
+  'Elegir ambientes': '部屋を選ぶ',
+  Otros: 'その他',
+  'Apagar luces y clima': '照明と空調をオフ',
+  Alarma: '警報',
+  'Se disparó la alarma': '警報が作動しました',
+  'No hay nada para mostrar.': '表示するものがありません。',
 };

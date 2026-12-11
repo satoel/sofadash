@@ -73,7 +73,7 @@ export function HouseSection({ from = 'settings' }: { from?: 'settings' | 'setup
               id="scenes"
               title={t('Elegir escenas')}
               text={t('Cuáles se ven, y en qué orden')}
-              onPress={() => goTo({ name: 'house-scenes' })}
+              onPress={() => goTo({ name: 'house-order', pick: 'scenes' })}
             />
             {SHOWN.map(({ key, title }) => (
               <Toggle
@@ -84,6 +84,24 @@ export function HouseSection({ from = 'settings' }: { from?: 'settings' | 'setup
                 onPress={() => settings.update('homeAssistant', { [key]: !homeAssistant[key] })}
               />
             ))}
+          </div>
+          <h2 class="label settings__label">{t('Pantalla Casa')}</h2>
+          <div class="inputs">
+            <Toggle
+              id="showRooms"
+              title={t('Usar la pantalla Casa')}
+              on={homeAssistant.showRooms}
+              onPress={() =>
+                settings.update('homeAssistant', { showRooms: !homeAssistant.showRooms })
+              }
+            />
+            {homeAssistant.showRooms && (
+              <Action
+                id="rooms"
+                title={t('Elegir ambientes')}
+                onPress={() => goTo({ name: 'house-order', pick: 'rooms' })}
+              />
+            )}
           </div>
         </>
       )}

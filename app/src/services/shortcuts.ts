@@ -13,6 +13,7 @@ export const SHORTCUTS: ReadonlyArray<{ id: Shortcut; title: Text }> = [
   { id: 'apps', title: 'Todas las apps' },
   { id: 'settings', title: 'Ajustes' },
   { id: 'input', title: 'Abrir la entrada en vivo' },
+  { id: 'house', title: 'Casa' },
 ];
 
 export const DEFAULT_SHORTCUTS: Record<ColorKey, Shortcut> = {

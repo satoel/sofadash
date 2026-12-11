@@ -9,6 +9,7 @@ import { Slider } from '../components/Slider';
 import { t, trail } from '../i18n';
 import { Screen } from '../navigation/Screen';
 import { type Entity, isRunnable, isSwitchable } from '../services/home-assistant/entities';
+import { findRoomTile, isRoomTile } from '../services/home-assistant/rooms';
 import type { TileView } from '../services/home-assistant/tiles';
 import { useStore } from '../services/store';
 import { entityText, modeText, numberText, tileText } from '../widgets/entity-text';
@@ -46,8 +47,11 @@ const idsOf = (entities: Entity[]) => entities.map(({ id }) => id);
 /** Everything that can be done with a tile of the home. */
 export function HouseTileScreen({ tileId }: { tileId: string }) {
   const { home, goTo } = useApp();
-  const { house } = useStore(home.store);
-  const tile = house && house.tiles.filter(({ id }) => id === tileId)[0];
+  const { house, rooms } = useStore(home.store);
+  const isOfRoom = isRoomTile(tileId);
+  const tile = isOfRoom
+    ? findRoomTile(rooms, tileId)
+    : house && house.tiles.filter(({ id }) => id === tileId)[0];
   return (
     <Screen name="house-tile" startsOver>
       <ScreenHeader path={trail('Inicio', 'Casa')} title={tile ? tile.title : ''} />
@@ -55,18 +59,20 @@ export function HouseTileScreen({ tileId }: { tileId: string }) {
         {(reveal) => (
           <div class="panel">
             {tile && <TileControls tile={tile} reveal={reveal} />}
-            <div class="settings__row">
-              <Action
-                id="edit"
-                title={t('Editar esta tarjeta')}
-                onFocus={reveal}
-                onPress={() => {
-                  // Chosen automatically until now: from here on, by the user.
-                  home.editTiles((tiles) => tiles);
-                  goTo({ name: 'house-edit-tile', tileId });
-                }}
-              />
-            </div>
+            {!isOfRoom && (
+              <div class="settings__row">
+                <Action
+                  id="edit"
+                  title={t('Editar esta tarjeta')}
+                  onFocus={reveal}
+                  onPress={() => {
+                    // Chosen automatically until now: from here on, by the user.
+                    home.editTiles((tiles) => tiles);
+                    goTo({ name: 'house-edit-tile', tileId });
+                  }}
+                />
+              </div>
+            )}
           </div>
         )}
       </ScrollArea>

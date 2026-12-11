@@ -4,7 +4,7 @@ import { ScrollArea } from '../components/ScrollArea';
 import { t, trail } from '../i18n';
 import { Screen } from '../navigation/Screen';
 import type { CatalogEntry } from '../services/home-assistant/catalog';
-import { domainOf, isDoorbell } from '../services/home-assistant/entities';
+import { domainOf, isAlarm, isDoorbell } from '../services/home-assistant/entities';
 import type { Named } from '../services/settings';
 import { useStore } from '../services/store';
 import { ScreenHeader } from './ScreenHeader';
@@ -12,8 +12,14 @@ import { Choice } from './settings/controls';
 
 const isCamera = (id: string) => domainOf(id) === 'camera';
 
-/** Chooses what tells that somebody rang, or the camera to show then. */
-export function DoorbellScreen({ pick }: { pick: 'doorbell' | 'doorbellCamera' }) {
+const PICKS = {
+  doorbell: { title: 'Timbre', isListed: isDoorbell },
+  doorbellCamera: { title: 'Cámara del timbre', isListed: isCamera },
+  alarm: { title: 'Alarma', isListed: isAlarm },
+} as const;
+
+/** Chooses what rings, the camera to show then, or the alarm. */
+export function DoorbellScreen({ pick }: { pick: keyof typeof PICKS }) {
   const { home, settings, goTo } = useApp();
   const chosen = useStore(settings).notifications[pick];
   const [all, setAll] = useState<CatalogEntry[] | null>(null);
@@ -21,7 +27,7 @@ export function DoorbellScreen({ pick }: { pick: 'doorbell' | 'doorbellCamera' }
 
   useEffect(() => {
     let isCurrent = true;
-    home.catalog(pick === 'doorbell' ? isDoorbell : isCamera).then(
+    home.catalog(PICKS[pick].isListed).then(
       (entries) => isCurrent && setAll(entries),
       (error) => {
         console.error('Could not read the list', error);
@@ -42,7 +48,7 @@ export function DoorbellScreen({ pick }: { pick: 'doorbell' | 'doorbellCamera' }
     <Screen name="doorbell" startsOver>
       <ScreenHeader
         path={trail('Inicio', 'Ajustes', 'Notificaciones')}
-        title={t(pick === 'doorbell' ? 'Timbre' : 'Cámara del timbre')}
+        title={t(PICKS[pick].title)}
       />
       {!all && (
         <p class="settings__note">

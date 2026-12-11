@@ -129,8 +129,10 @@ La versión 0.4 (fase 2) también:
 | 0.4.3 | Elegir, agrupar y ordenar qué se ve de la casa en el Inicio (RF-29), panel de luces, aire y persianas (parte de RF-15), íconos de apps, revisión de textos | Hecha, probada en la tele |
 | 0.4.4 | Vista previa de las cámaras | Hecha, probada en la tele |
 | 0.4.5 | Protector de pantalla (RF-20) | Hecha, probada en la tele |
-| 0.5.0 | Notificaciones emergentes (RF-17, RF-28, RF-30), timbre, sonido, pruebas y restablecer de fábrica | Hecha, a probar en la tele |
-| 0.5.1 | Pantalla Casa con ambientes (RF-15) | Pendiente |
+| 0.5.0 | Notificaciones emergentes (RF-17, RF-28, RF-30), timbre, sonido, pruebas y restablecer de fábrica | Hecha, probada en la tele |
+| 0.5.1 | Pantalla Casa con ambientes (RF-15), campanita con cámara y duración, aviso de alarma | Hecha, a probar en la tele |
+| 0.6.0 | Temas de la comunidad (RF-19) | Pendiente |
+| 0.6.1 | Avisos en HDMI directo (RF-18), si la prueba del servicio en la tele sale bien | Pendiente |
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

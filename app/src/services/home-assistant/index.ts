@@ -11,8 +11,10 @@ import { type House, houseFrom, idsToWatch } from './house';
 import { tokenFrom } from './link';
 import { applyNotices, type Notice, type NoticesEvent } from './notices';
 import { signIn } from './sign-in';
+import { alarmChange } from './alarm';
 import { didRing } from './doorbell';
 import { domainOf, type Entity, entityFrom } from './entities';
+import { idsByRoom, type Room, roomsFrom } from './rooms';
 import { applyEvent, type EntitiesEvent, type States } from './states';
 import { callsFor, type Tile, tileOf, type TileView } from './tiles';
 
@@ -34,11 +36,13 @@ export interface HomeState {
   notices: Notice[];
   /** The ones being watched that may not be on the home. */
   cameras: Entity[];
+  /** Only while somebody is looking at them. Null until they are known. */
+  rooms: Room[] | null;
 }
 
 /** Something to show right now, or to take away. */
 export type HomeMoment =
-  | { type: 'event' | 'bell' | 'doorbell'; notification: NewNotification }
+  | { type: 'event' | 'bell' | 'doorbell' | 'alarm'; notification: NewNotification }
   | { type: 'over'; tag: string };
 
 export interface HomeAssistantService {
@@ -60,6 +64,9 @@ export interface HomeAssistantService {
   onMoment(listener: (moment: HomeMoment) => void): void;
   /** Starts hearing about a camera that may not be on the home. */
   watchCamera(id: string): void;
+  /** Starts hearing about every room. Rejects if they could not be read. */
+  openRooms(): Promise<void>;
+  closeRooms(): void;
   /** Changes what is on the home. Until then, it is chosen automatically. */
   editTiles(change: (tiles: Tile[]) => Tile[]): void;
 }
@@ -100,6 +107,9 @@ export function createHomeAssistant(
   let attempt = 0;
   let tell: (moment: HomeMoment) => void = () => {};
   let extraCameras: string[] = [];
+  let areRoomsOpen = false;
+  /** What there is in the house, kept so that the rooms open at once the next time. */
+  let known: CatalogEntry[] | null = null;
   /** What the current connection was made with. */
   let connectedWith = '';
 
@@ -112,6 +122,7 @@ export function createHomeAssistant(
     isLinked: isLinked(),
     notices: [],
     cameras: [],
+    rooms: null,
   });
 
   function update(change: Partial<HomeState>): void {
@@ -132,10 +143,37 @@ export function createHomeAssistant(
         cameras: camerasToWatch()
           .filter((id) => states[id])
           .map((id) => entityFrom(id, states[id])),
+        rooms: areRoomsOpen && known ? roomsFrom(shownRooms(known), states) : null,
       });
       if (JSON.stringify(house) === JSON.stringify(old)) return;
       writeJson(HOUSE_KEY, withoutKeys(house));
     }, REDRAW_MS);
+  }
+
+  const shownRooms = (catalog: CatalogEntry[]) =>
+    idsByRoom(catalog, settings.get().homeAssistant.rooms);
+
+  function roomsToWatch(): string[] {
+    if (!areRoomsOpen || !known) return [];
+    return shownRooms(known).reduce((all, { ids }) => all.concat(ids), [] as string[]);
+  }
+
+  async function openRooms(): Promise<void> {
+    areRoomsOpen = true;
+    if (!client) throw new Error('Home Assistant is not connected');
+    watch();
+    const asked = client;
+    const catalog = await asked.catalog();
+    if (asked !== client) return;
+    known = catalog;
+    watch();
+  }
+
+  function closeRooms(): void {
+    if (!areRoomsOpen) return;
+    areRoomsOpen = false;
+    update({ rooms: null });
+    watch();
   }
 
   function camerasToWatch(): string[] {
@@ -158,8 +196,11 @@ export function createHomeAssistant(
       const notice = notices.filter((one) => one.id === id)[0];
       if (event.type === 'removed') tell({ type: 'over', tag });
       else if (notice) {
-        const { title, text } = notice;
-        tell({ type: 'bell', notification: { tag, title, text } });
+        const { title, text, camera = '', duration } = notice;
+        if (camera) watchCamera(camera);
+        const notification: NewNotification = { tag, title, text, cameraId: camera };
+        if (duration !== undefined) notification.seconds = duration || null;
+        tell({ type: 'bell', notification });
       }
     }
   }
@@ -187,8 +228,26 @@ export function createHomeAssistant(
     });
   }
 
+  function listenAlarm(before: States): void {
+    const { alarm } = settings.get().notifications;
+    if (!alarm) return;
+    const change = alarmChange(before[alarm.id], states[alarm.id]);
+    if (change === 'stopped') tell({ type: 'over', tag: 'alarm' });
+    if (change !== 'started') return;
+    tell({
+      type: 'alarm',
+      notification: {
+        tag: 'alarm',
+        title: t('Se disparó la alarma'),
+        text: alarm.name,
+        seconds: null,
+      },
+    });
+  }
+
   function disconnect(): void {
     attempt++;
+    known = null;
     if (retryTimer !== null) clearTimeout(retryTimer);
     if (redrawTimer !== null) clearTimeout(redrawTimer);
     retryTimer = redrawTimer = null;
@@ -209,6 +268,7 @@ export function createHomeAssistant(
           const before = states;
           states = applyEvent(states, event);
           listenDoorbell(before, event);
+          listenAlarm(before);
           drawSoon();
         },
         onNotices: (event) => isCurrent() && listenBell(event),
@@ -234,9 +294,9 @@ export function createHomeAssistant(
   /** Asks for what is on the home, and nothing else. */
   function watch(): void {
     if (!client) return;
-    const { doorbell } = settings.get().notifications;
+    const { doorbell, alarm } = settings.get().notifications;
     const ids = idsToWatch(client.states, settings.get().homeAssistant)
-      .concat(camerasToWatch(), doorbell ? doorbell.id : [])
+      .concat(camerasToWatch(), roomsToWatch(), doorbell ? doorbell.id : [], alarm ? alarm.id : [])
       .filter((id, i, all) => all.indexOf(id) === i);
     drawSoon();
     if (ids.join() === watched) return;
@@ -255,11 +315,13 @@ export function createHomeAssistant(
     }
     connectedWith = wanted;
     disconnect();
-    if (!wanted) return update({ status: 'off', house: null, notices: [], cameras: [] });
+    if (!wanted)
+      return update({ status: 'off', house: null, notices: [], cameras: [], rooms: null });
     update({
       status: 'connecting',
       notices: [],
       cameras: [],
+      rooms: null,
       house: readJson<House | null>(HOUSE_KEY, null),
     });
     open(MIN_RETRY_MS);
@@ -290,8 +352,8 @@ export function createHomeAssistant(
       token = null;
       writeJson(TOKEN_KEY, null);
       writeJson(HOUSE_KEY, null);
-      settings.update('homeAssistant', { url: '', tiles: null, scenes: null });
-      settings.update('notifications', { doorbell: null, doorbellCamera: null });
+      settings.update('homeAssistant', { url: '', tiles: null, scenes: null, rooms: null });
+      settings.update('notifications', { doorbell: null, doorbellCamera: null, alarm: null });
       sync();
     },
     press(tile) {
@@ -305,6 +367,8 @@ export function createHomeAssistant(
       tell = listener;
     },
     watchCamera,
+    openRooms,
+    closeRooms,
     catalog: (isListed) =>
       client
         ? client.catalog(isListed)

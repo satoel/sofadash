@@ -1,12 +1,11 @@
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
-import { CameraPicture } from '../components/CameraPicture';
+import { EntityCard, isOn } from '../components/EntityCard';
 import { TileIcon } from '../components/EntityIcon';
 import { t, tName } from '../i18n';
 import type { WidgetProps } from '../layouts/Layout';
 import type { HomeStatus } from '../services/home-assistant';
 import type { House } from '../services/home-assistant/house';
-import type { TileView } from '../services/home-assistant/tiles';
 import type { Settings } from '../services/settings';
 import { useStore } from '../services/store';
 import { tileText } from './entity-text';
@@ -18,9 +17,6 @@ const STATUS: Record<HomeStatus, { label: string; tone: 'ok' | 'muted' | 'alert'
   offline: { label: 'Home Assistant sin conexión', tone: 'alert' },
   rejected: { label: 'Hay que volver a vincular Home Assistant', tone: 'alert' },
 };
-
-/** On the home, a glance now and then is enough. */
-const THUMBNAIL_MS = 10000;
 
 type Choices = Settings['homeAssistant'];
 
@@ -67,11 +63,8 @@ export function HouseStatus() {
   );
 }
 
-const isOn = ({ entities }: TileView) =>
-  entities.some((entity) => entity.isOn && entity.domain !== 'binary_sensor');
-
 export function HouseSummary({ variant, props }: WidgetProps) {
-  const { home, settings, goTo } = useApp();
+  const { home, settings } = useApp();
   const { house } = useStore(home.store);
   const choices = useStore(settings).homeAssistant;
   const max = typeof props.max === 'number' ? props.max : 6;
@@ -84,38 +77,9 @@ export function HouseSummary({ variant, props }: WidgetProps) {
         class={`entities entities--${variant}`}
         style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}
       >
-        {tiles.map((tile) => {
-          const tileId = tile.id;
-          const open = () => goTo({ name: 'house-tile', tileId });
-          const camera = tile.entities.filter(({ domain }) => domain === 'camera')[0];
-          const isOnlyCamera = camera !== undefined && tile.entities.length === 1;
-          const look = () => goTo({ name: 'camera', entityId: camera!.id, tileId, from: 'home' });
-          return (
-            <Card
-              id={`entity:${tile.id}`}
-              key={tile.id}
-              className={`entity${isOn(tile) ? ' is-on' : ''}${camera ? ' entity--camera' : ''}`}
-              // What cannot be turned on, or should not be by accident, opens instead.
-              onPress={() => home.press(tile) || (isOnlyCamera ? look() : open())}
-              onHold={open}
-            >
-              {camera && !camera.isMissing ? (
-                <CameraPicture
-                  camera={camera}
-                  className="entity__picture"
-                  width={320}
-                  everyMs={THUMBNAIL_MS}
-                />
-              ) : (
-                <TileIcon tile={tile} size={variant === 'compact' ? 32 : 44} />
-              )}
-              <div class="entity__text">
-                <b>{tile.title}</b>
-                <span>{tileText(tile)}</span>
-              </div>
-            </Card>
-          );
-        })}
+        {tiles.map((tile) => (
+          <EntityCard key={tile.id} tile={tile} iconSize={variant === 'compact' ? 32 : 44} />
+        ))}
       </div>
     </section>
   );

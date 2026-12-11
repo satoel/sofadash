@@ -22,7 +22,8 @@ import { HomeScreen } from './screens/HomeScreen';
 import { HouseEditorScreen } from './screens/HouseEditorScreen';
 import { HouseEditTileScreen } from './screens/HouseEditTileScreen';
 import { HousePickerScreen } from './screens/HousePickerScreen';
-import { HouseScenesScreen } from './screens/HouseScenesScreen';
+import { HouseOrderScreen } from './screens/HouseOrderScreen';
+import { HouseScreen } from './screens/HouseScreen';
 import { HouseTileNameScreen } from './screens/HouseTileNameScreen';
 import { HouseTileScreen } from './screens/HouseTileScreen';
 import { LinkScreen } from './screens/LinkScreen';
@@ -35,6 +36,7 @@ import { SignInScreen } from './screens/SignInScreen';
 import { SourceMenuScreen } from './screens/SourceMenuScreen';
 import { SourceNameScreen } from './screens/SourceNameScreen';
 import type { Services } from './services';
+import { hasRooms } from './services/home-assistant/rooms';
 import { resetLooks } from './services/settings';
 import { appIdOf, type Shortcut } from './services/shortcuts';
 import { useStore } from './services/store';
@@ -48,10 +50,14 @@ const RESTFUL: Array<Route['name']> = [
   'app-menu',
   'source-menu',
   'color-key',
+  'house',
   'house-tile',
   'house-editor',
-  'house-scenes',
+  'house-order',
 ];
+
+/** Where the rooms of the house are in sight, or one step away. */
+const IN_THE_HOUSE: Array<Route['name']> = ['house', 'house-tile', 'camera', 'doorbell-camera'];
 
 /** Where OK and Back are for what is being written. */
 const TYPING: Array<Route['name']> = ['city', 'sign-in', 'source-name', 'house-tile-name', 'reset'];
@@ -135,6 +141,10 @@ export function App({ platform, services }: AppProps) {
     });
   }, []);
 
+  useEffect(() => {
+    if (IN_THE_HOUSE.indexOf(route.name) < 0) services.home.closeRooms();
+  }, [route.name]);
+
   /** OK shows the camera it is about, and Back closes the one that would stay. */
   function notificationAction(key: NotificationKey): (() => void) | null {
     const route = currentRoute.current;
@@ -163,7 +173,10 @@ export function App({ platform, services }: AppProps) {
     const { liveId } = services.hdmi.store.get();
     if (appId) context.openApp(appId);
     else if (shortcut === 'apps') setRoute({ name: 'apps' });
-    else if (shortcut === 'settings') setRoute({ name: 'settings', section: lastSection.current });
+    else if (shortcut === 'house') {
+      if (hasRooms(services.home.store.get(), services.settings.get())) setRoute({ name: 'house' });
+    } else if (shortcut === 'settings')
+      setRoute({ name: 'settings', section: lastSection.current });
     else if (shortcut === 'input' && liveId) context.openSource(liveId);
   }
 
@@ -187,6 +200,8 @@ export function App({ platform, services }: AppProps) {
         return <DoorbellScreen key={route.pick} pick={route.pick} />;
       case 'reset':
         return <ResetScreen />;
+      case 'house':
+        return <HouseScreen />;
       case 'house-tile':
         return <HouseTileScreen tileId={route.tileId} />;
       case 'house-editor':
@@ -197,8 +212,8 @@ export function App({ platform, services }: AppProps) {
         return <HouseTileNameScreen tileId={route.tileId} />;
       case 'house-picker':
         return <HousePickerScreen tileId={route.tileId} />;
-      case 'house-scenes':
-        return <HouseScenesScreen />;
+      case 'house-order':
+        return <HouseOrderScreen key={route.pick} pick={route.pick} />;
       case 'app-icon':
         return <AppIconScreen appId={route.appId} from={route.from} />;
       case 'link':

@@ -69,6 +69,7 @@ export interface Settings {
     /** What tells that somebody rang, and the camera to show then. */
     doorbell: Named | null;
     doorbellCamera: Named | null;
+    alarm: Named | null;
   };
   /** What each color key does on the home. */
   keys: Record<ColorKey, Shortcut>;
@@ -80,6 +81,9 @@ export interface Settings {
     tiles: Tile[] | null;
     /** Ids of the scenes on the home, in order. Null for the first ones there are. */
     scenes: string[] | null;
+    /** Ids of the areas of the House screen, in order. Null for all of them. */
+    rooms: string[] | null;
+    showRooms: boolean;
     showTiles: boolean;
     showScenes: boolean;
     showLightsOn: boolean;
@@ -119,6 +123,7 @@ export const DEFAULT_SETTINGS: Settings = {
     showBell: true,
     doorbell: null,
     doorbellCamera: null,
+    alarm: null,
   },
   keys: DEFAULT_SHORTCUTS,
   homeAssistant: {
@@ -126,6 +131,8 @@ export const DEFAULT_SETTINGS: Settings = {
     url: '',
     tiles: null,
     scenes: null,
+    rooms: null,
+    showRooms: true,
     showTiles: true,
     showScenes: true,
     showLightsOn: true,

@@ -344,4 +344,14 @@ export const zh: Dictionary = {
   'Se borran los temas, las apps fijadas, los nombres de las entradas y la conexión con Home Assistant. No se puede deshacer.':
     '主题、固定的应用、输入源名称和 Home Assistant 关联都会被清除，且无法撤销。',
   'Borrar todo y empezar de nuevo': '全部清除并重新开始',
+  '{n} encendidos': '{n} 个已开',
+  '1 encendido': '1 个已开',
+  'Pantalla Casa': '家居屏幕',
+  'Usar la pantalla Casa': '使用家居屏幕',
+  'Elegir ambientes': '选择房间',
+  Otros: '其他',
+  'Apagar luces y clima': '关闭灯光和空调',
+  Alarma: '警报',
+  'Se disparó la alarma': '警报已触发',
+  'No hay nada para mostrar.': '没有可显示的内容。',
 };

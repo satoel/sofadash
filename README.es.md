@@ -121,7 +121,7 @@ Las teclas de colores son atajos opcionales. Elegí qué hacen en **Ajustes › 
 
 - [x] Apps, HDMI en vivo, temas, layouts e idiomas
 - [x] Home Assistant en el Inicio, a tu medida
-- [ ] Pantalla Casa, por ambientes
+- [x] Pantalla Casa, por ambientes
 - [x] Avisos sobre el HDMI: timbre, cámara y tus automatizaciones
 - [ ] Temas de la comunidad, desde GitHub o una URL
 

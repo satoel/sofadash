@@ -72,6 +72,8 @@ export function isDoorbell(id: string): boolean {
   return ['event', 'binary_sensor'].indexOf(domainOf(id)) >= 0;
 }
 
+export const isAlarm = (id: string) => domainOf(id) === 'alarm_control_panel';
+
 export const isSwitchable = ({ domain }: Entity) => SWITCHABLE.indexOf(domain) >= 0;
 export const isRunnable = ({ domain }: Entity) => RUNNABLE.indexOf(domain) >= 0;
 

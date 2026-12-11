@@ -35,3 +35,22 @@ test('reads Markdown as plain text', () => {
   );
   expect(notice!.text).toBe('Hay una versión nueva 1.2');
 });
+
+test('a comment nobody sees in Home Assistant brings a camera and a duration', () => {
+  const read = (message: string) => applyNotices([], event('added', ['a', message, '']))[0]!;
+  expect(read('Hola <!-- sofadash camera=camera.door duration=20 -->')).toEqual({
+    id: 'a',
+    title: '',
+    text: 'Hola',
+    camera: 'camera.door',
+    duration: 20,
+  });
+  expect(read('Hola <!-- sofadash duration=0 -->').duration).toBe(0);
+  // Some notices carry words from strangers.
+  expect(read('A <!-- sofadash camera=http://x.test/a.png --> B')).toEqual({
+    id: 'a',
+    title: '',
+    text: 'A B',
+  });
+  expect(read('A <!-- other camera=camera.door -->').camera).toBeUndefined();
+});

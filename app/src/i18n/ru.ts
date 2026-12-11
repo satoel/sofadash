@@ -350,4 +350,14 @@ export const ru: Dictionary = {
   'Se borran los temas, las apps fijadas, los nombres de las entradas y la conexión con Home Assistant. No se puede deshacer.':
     'Темы, закреплённые приложения, названия входов и связь с Home Assistant будут удалены. Отменить это нельзя.',
   'Borrar todo y empezar de nuevo': 'Удалить всё и начать заново',
+  '{n} encendidos': 'Включено: {n}',
+  '1 encendido': 'Включено: 1',
+  'Pantalla Casa': 'Экран «Дом»',
+  'Usar la pantalla Casa': 'Показывать экран «Дом»',
+  'Elegir ambientes': 'Выбрать комнаты',
+  Otros: 'Прочее',
+  'Apagar luces y clima': 'Выключить свет и климат',
+  Alarma: 'Сигнализация',
+  'Se disparó la alarma': 'Сработала сигнализация',
+  'No hay nada para mostrar.': 'Нечего показать.',
 };

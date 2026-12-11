@@ -35,6 +35,11 @@ const SOUND_NAMES: Array<[NotificationSound, Text]> = [
   ['tv', 'El de la tele'],
   ['none', 'Sin sonido'],
 ];
+const PICK_TITLES = {
+  doorbell: 'Timbre',
+  doorbellCamera: 'Cámara del timbre',
+  alarm: 'Alarma',
+} as const;
 const SECONDS = [5, 10, 20, null];
 const MAX_TRANSPARENCY = 60;
 
@@ -153,13 +158,13 @@ export function NotificationsSection() {
                     onPress={() => settings.update('notifications', { showBell: !showBell })}
                   />
                   <div class="inputs">
-                    {(['doorbell', 'doorbellCamera'] as const).map((pick) => {
+                    {(['doorbell', 'doorbellCamera', 'alarm'] as const).map((pick) => {
                       const chosen = current[pick];
                       return (
                         <Action
                           key={pick}
                           id={pick}
-                          title={t(pick === 'doorbell' ? 'Timbre' : 'Cámara del timbre')}
+                          title={t(PICK_TITLES[pick])}
                           value={chosen ? chosen.name : t('Ninguno')}
                           onFocus={reveal}
                           onPress={() => goTo({ name: 'doorbell', pick })}

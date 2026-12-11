@@ -351,4 +351,14 @@ export const en = {
   'Se borran los temas, las apps fijadas, los nombres de las entradas y la conexión con Home Assistant. No se puede deshacer.':
     'Your themes, pinned apps, input names and the Home Assistant link are erased. This cannot be undone.',
   'Borrar todo y empezar de nuevo': 'Erase everything and start over',
+  '{n} encendidos': '{n} on',
+  '1 encendido': '1 on',
+  'Pantalla Casa': 'House screen',
+  'Usar la pantalla Casa': 'Use the House screen',
+  'Elegir ambientes': 'Choose rooms',
+  Otros: 'Other',
+  'Apagar luces y clima': 'Turn off lights and climate',
+  Alarma: 'Alarm',
+  'Se disparó la alarma': 'The alarm went off',
+  'No hay nada para mostrar.': 'There is nothing to show.',
 };

@@ -1,3 +1,4 @@
+import { isRoomTile } from './services/home-assistant/rooms';
 import type { ColorKey } from './services/shortcuts';
 
 export type SettingsSection =
@@ -37,17 +38,18 @@ export type Route =
   | { name: 'city' }
   | { name: 'link'; from: 'settings' | 'setup' }
   | { name: 'sign-in'; from: 'settings' | 'setup' }
+  | { name: 'house' }
   | { name: 'house-tile'; tileId: string }
-  | { name: 'camera'; entityId: string; tileId: string; from: 'home' | 'house-tile' }
+  | { name: 'camera'; entityId: string; tileId: string; from: 'home' | 'house' | 'house-tile' }
   /** A camera that a notification was about. */
   | { name: 'doorbell-camera'; entityId: string; back: Route }
-  | { name: 'doorbell'; pick: 'doorbell' | 'doorbellCamera' }
+  | { name: 'doorbell'; pick: 'doorbell' | 'doorbellCamera' | 'alarm' }
   | { name: 'reset' }
   | { name: 'house-editor' }
   | { name: 'house-edit-tile'; tileId: string }
   | { name: 'house-tile-name'; tileId: string }
   | { name: 'house-picker'; tileId: string | null }
-  | { name: 'house-scenes' }
+  | { name: 'house-order'; pick: 'scenes' | 'rooms' }
   | { name: 'app-icon'; appId: string; from: AppMenuOrigin }
   | { name: 'setup'; step: SetupStep }
   | { name: 'color-key'; color: ColorKey }
@@ -74,7 +76,11 @@ export function parentOf(route: Route): Route | null {
         ? { name: 'setup', step: 'house' }
         : { name: 'settings', section: 'house' };
     case 'camera':
-      return route.from === 'home' ? HOME : { name: 'house-tile', tileId: route.tileId };
+      return route.from === 'house-tile'
+        ? { name: 'house-tile', tileId: route.tileId }
+        : { name: route.from };
+    case 'house-tile':
+      return isRoomTile(route.tileId) ? { name: 'house' } : HOME;
     case 'doorbell-camera':
       return route.back;
     case 'doorbell':
@@ -82,7 +88,7 @@ export function parentOf(route: Route): Route | null {
     case 'reset':
       return { name: 'settings', section: 'system' };
     case 'house-editor':
-    case 'house-scenes':
+    case 'house-order':
       return { name: 'settings', section: 'house' };
     case 'house-edit-tile':
       return { name: 'house-editor' };

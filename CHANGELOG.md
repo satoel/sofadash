@@ -2,7 +2,7 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
-## 0.5.1
+## 0.5.1 · 2026-12-13
 
 - Pantalla Casa: todos los dispositivos, ambiente por ambiente. Se abre desde el Inicio, al lado de Ajustes, o con una tecla de color.
 - Ajustes › Home Assistant: elegir y ordenar los ambientes, o apagar la pantalla Casa.

@@ -55,6 +55,10 @@ Probado en la TU7100 el 10 de diciembre de 2026:
 - El evento `sofadash_notify` llega solo con un usuario administrador. Si se le cambia el rol, Sofadash tiene que reconectarse: alcanza con apagar y prender "Usar Home Assistant".
 - Se confirmó que andan el sonido, la cámara en el aviso, el timbre y los avisos sobre el HDMI.
 
+## Sofadash 0.5.1
+
+Se confirmó el 13 de diciembre de 2026, en la TU7100, que anda la 0.5.1: la pantalla Casa por ambientes, sus ajustes y el logo nuevo. No se anotaron tiempos, ni si se probó la campanita con cámara con un usuario sin permisos de administrador o la alarma.
+
 ## Restricciones del motor web (Chromium M69)
 
 Fuente: [especificaciones del motor web de Samsung](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html).

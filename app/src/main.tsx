@@ -29,4 +29,6 @@ const services = createServices(platform, showSampleHouse);
 watchTheme(services.settings);
 // Otherwise it misses the transforms that scroll the lists of cards.
 init({ useGetBoundingClientRect: true });
+// The splash of index.html; Preact would draw beside it. Same task, so no blank frame.
+root.textContent = '';
 render(<App platform={platform} services={services} />, root);

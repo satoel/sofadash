@@ -8,12 +8,28 @@
       html {
         background: #0b0c0e;
       }
+      /* Until the app draws over it */
+      .splash {
+        position: absolute;
+        left: 888px;
+        top: 498px;
+      }
     </style>
     <link rel="stylesheet" href="main.css" />
     <!-- Classic script on purpose: module scripts do not load from the file:// origin of a .wgt -->
     <script defer src="main.js"></script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <svg class="splash" viewBox="32 72 192 112" width="144" height="84" aria-hidden="true">
+        <g fill="#F3F4F6">
+          <rect x="68" y="72" width="56" height="56" rx="14" />
+          <rect x="68" y="136" width="120" height="24" rx="12" />
+          <rect x="32" y="112" width="28" height="72" rx="12" />
+          <rect x="196" y="112" width="28" height="72" rx="12" />
+        </g>
+        <rect x="132" y="72" width="56" height="56" rx="14" fill="#F5B95B" />
+      </svg>
+    </div>
   </body>
 </html>

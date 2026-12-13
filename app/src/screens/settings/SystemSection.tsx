@@ -1,6 +1,7 @@
 import { t } from '../../i18n';
 import { useApp } from '../../app-context';
 import { APP_NAME } from '../../brand';
+import { Logo } from '../../components/Logo';
 import { ScrollArea } from '../../components/ScrollArea';
 import { debugPanel } from '../../debug/panel';
 import { testEvery } from '../../services/notifications/tests';
@@ -61,8 +62,8 @@ export function SystemSection() {
               />
             </>
           )}
-          <p class="settings__note">
-            {APP_NAME} {__VERSION__}
+          <p class="settings__note settings__version">
+            <Logo height={28} /> {APP_NAME} {__VERSION__}
           </p>
         </>
       )}

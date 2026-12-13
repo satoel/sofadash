@@ -35,6 +35,10 @@
   font-size: 20px;
   color: var(--color-text-muted);
 }
+.settings__version .logo {
+  margin-right: 12px;
+  vertical-align: middle;
+}
 /* Wide cards would leave the safe area at the usual focus scale. */
 .settings__section.is-focused,
 .choice.is-focused,

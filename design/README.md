@@ -5,6 +5,7 @@ Lo de esta carpeta es una exportación del 9 de diciembre de 2026.
 - `screens/`: capturas 1920×1080 de cada pantalla. Son la referencia visual del tema Sofadash.
 - `html/`: el HTML estático de cada pantalla, con sus estilos. Sirve para copiar medidas, colores y estructura. **No es código para reutilizar tal cual**: usa `gap` en flexbox y otras cosas que no andan en Chromium M69, y no tiene navegación con el control.
 - `tokens.json`: los tokens del tema Sofadash, en el formato de `docs/themes.md`.
+- `logo/`: el logo y sus reglas, en `logo/README.md`.
 
 ## Pantallas
 

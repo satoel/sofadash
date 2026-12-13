@@ -1,6 +1,9 @@
 <div align="center">
 
-# Sofadash
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="design/logo/sofadash-logo-horizontal-claro.svg">
+  <img src="design/logo/sofadash-logo-horizontal-oscuro.svg" alt="Sofadash" width="360">
+</picture>
 
 **Your home and your TV, from the couch.**
 

@@ -2,6 +2,7 @@ import type { ComponentType } from 'preact';
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
 import { CityPicker } from '../components/CityPicker';
+import { Logo } from '../components/Logo';
 import { t, type Text } from '../i18n';
 import { FocusGroup } from '../navigation/FocusGroup';
 import { Screen } from '../navigation/Screen';
@@ -55,6 +56,7 @@ export function SetupScreen({ step }: { step: SetupStep }) {
         title={t(title)}
       />
       <div class="setup">
+        {step === 'language' && <Logo height={56} />}
         {note && <p class="setup__note">{t(note)}</p>}
         <Content />
       </div>

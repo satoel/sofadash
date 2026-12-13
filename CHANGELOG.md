@@ -8,6 +8,7 @@ Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede 
 - Ajustes › Home Assistant: elegir y ordenar los ambientes, o apagar la pantalla Casa.
 - Las notificaciones de la campanita también pueden traer una cámara y una duración: ya no hace falta un usuario administrador.
 - Aviso cuando se dispara la alarma, en Ajustes › Notificaciones.
+- Logo nuevo: en el ícono de la tele, al arrancar, en el primer paso y en Ajustes › Idioma y sistema.
 
 ## 0.5.0 · 2026-12-10
 

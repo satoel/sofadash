@@ -13,6 +13,7 @@ Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (la Hos
 - [ ] Ajustes › Home Assistant › Elegir ambientes: sacar uno y cambiar el orden.
 - [ ] **Campanita con cámara:** con un usuario que no sea administrador, crear una notificación con `<!-- sofadash camera=camera.entrada duration=20 -->` al final del mensaje. Se ve la cámara y dura 20 segundos. ¿En la página de Home Assistant el comentario queda oculto?
 - [ ] Alarma: elegirla en Ajustes › Notificaciones, si hay una.
+- [ ] **Logo:** ¿el ícono nuevo se ve bien en el menú de apps de la tele? Al abrir Sofadash, ¿aparece el logo centrado un instante, sin parpadeo antes del Inicio?
 
 ## De versiones anteriores
 

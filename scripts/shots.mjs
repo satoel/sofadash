@@ -61,6 +61,7 @@ const SHOTS = process.argv.includes('--readme')
       { name: 'settings-themes', url: page, keys: ['4'] },
       { name: 'settings-hdmi', url: page, keys: ['4', 'ArrowDown'] },
       { name: 'settings-clock', url: page, keys: ['4', 'ArrowDown', 'ArrowDown', 'ArrowDown'] },
+      { name: 'settings-system', url: page, keys: ['4', ...Array(10).fill('ArrowDown')] },
       { name: 'grid', url: `${page}?no-house`, layout: 'grid' },
       { name: 'grid-no-signal', url: `${page}?no-house&no-signal`, layout: 'grid' },
       { name: 'settings-modules', url: page, keys: ['4', 'ArrowDown', 'ArrowDown'] },

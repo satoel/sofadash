@@ -1,6 +1,10 @@
 .setup {
   margin-top: 40px;
 }
+.setup > .logo {
+  display: block;
+  margin-bottom: 24px;
+}
 .setup__note {
   margin-bottom: 24px;
   color: var(--color-text-muted);

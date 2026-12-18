@@ -116,6 +116,8 @@ Límites: profundidad máxima 8, hasta 60 nodos por layout. El Inicio tiene que 
 | `scenes` | Escenas y scripts de Home Assistant | `pills`, `cards` |
 | `launcher.row` | Las entradas HDMI en una fila y, debajo, las apps fijadas y "Todas las apps" | `tiles`, `icons` |
 | `launcher.grid` | Las entradas a la izquierda y las apps en grilla, con desplazamiento vertical. `rows`: filas a la vista (3); `liveWidth`: ancho de la imagen en vivo | `tiles` (`posters`, pendiente) |
+
+`sources` de `launcher.*`, en este orden: `hdmi`, `jellyfin` y `moonlight` (una tarjeta cada uno, solo si están prendidos en Ajustes), `pinned` y `allApps`. Sin `sources`, van todas.
 | `hdmi.live` | Una entrada en vivo, suelta (para layouts que la quieren grande) | `tile`, `hero` |
 | `tizenbrew.modules` | Módulos de TizenBrew. Pendiente: hoy se muestran como apps en `launcher.*` | `tiles`, `list` |
 | `nowplaying` | Lo que suena (Spotify u otro `media_player`) | `bar`, `card` |

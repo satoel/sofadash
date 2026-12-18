@@ -2,6 +2,14 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.5.2 · 2026-12-18
+
+- Jellyfin, opcional: en Ajustes › Jellyfin se entra con Quick Connect o con usuario y contraseña. En el Inicio aparece una tarjeta que abre "Seguir viendo" y "Agregado hace poco", con pósters y progreso.
+- Reproductor propio para Jellyfin: arranca donde quedó, OK pausa, izquierda y derecha saltan 10 segundos, y Jellyfin se entera de lo visto. Si el archivo no se puede reproducir tal cual, lo pide convertido. Manteniendo OK se abre la app de Jellyfin.
+- Moonlight, opcional: en Ajustes › Moonlight se busca la PC con el usuario y la contraseña de Sunshine (no se guarda). En el Inicio aparece "Juegos de la PC", con las portadas, y cada juego se abre directo en Moonlight.
+- Prender la PC desde la pantalla de juegos, con un botón, interruptor o script de Home Assistant (por ejemplo, Wake on LAN).
+- Las dos cosas vienen apagadas: sin configurarlas, el Inicio queda igual que antes.
+
 ## 0.5.1 · 2026-12-13
 
 - Pantalla Casa: todos los dispositivos, ambiente por ambiente. Se abre desde el Inicio, al lado de Ajustes, o con una tecla de color.

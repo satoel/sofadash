@@ -359,4 +359,75 @@ export const ja: Dictionary = {
   Alarma: '警報',
   'Se disparó la alarma': '警報が作動しました',
   'No hay nada para mostrar.': '表示するものがありません。',
+  'Dirección de Jellyfin': 'Jellyfin のアドレス',
+  'Aprobá este código': 'このコードを承認',
+  'En la app de Jellyfin del celular o la compu: tu usuario › Quick Connect, y escribí el código.':
+    'スマホかパソコンの Jellyfin アプリで、ユーザー › Quick Connect を開き、コードを入力してください。',
+  'Ya no acepta la conexión: volvé a entrar':
+    '接続が拒否されました。もう一度サインインしてください',
+  'Entrar con Quick Connect': 'Quick Connect でサインイン',
+  'Con un código que aprobás en el celular': 'スマホで承認するコードで',
+  'Entrar con usuario y contraseña': 'ユーザー名とパスワードでサインイン',
+  'Todo desde la tele': 'すべてテレビから',
+  'Es opcional: {app} funciona igual sin Jellyfin.':
+    '任意です。Jellyfin がなくても {app} は使えます。',
+  'Usar Jellyfin': 'Jellyfin を使う',
+  'Pantalla Jellyfin': 'Jellyfin 画面',
+  'Seguir viendo': '続きを見る',
+  'Agregado hace poco': '最近追加',
+  'Al apretar OK': 'OK を押したとき',
+  'Reproducir en {app}': '{app} で再生',
+  'Mantené OK para abrir la app de Jellyfin': 'OK長押しで Jellyfin アプリを開く',
+  'Abrir la app de Jellyfin': 'Jellyfin アプリを開く',
+  'Mantené OK para reproducir en {app}': 'OK長押しで {app} で再生',
+  'Volver a entrar': 'もう一度サインイン',
+  'Olvidar Jellyfin': 'Jellyfin を削除',
+  'Buscando la PC…': 'PC を探しています…',
+  'PC prendida': 'PC オン',
+  'PC apagada': 'PC オフ',
+  'Prendiendo la PC…': 'PC を起動しています…',
+  'Necesita Moonlight 1.15 o más nueva (la de Ndriqim Lahu) en la tele, ya emparejada con la PC, y Sunshine en la PC.':
+    'テレビに Moonlight 1.15 以降（Ndriqim Lahu 版）を入れて PC とペアリング済みにし、PC に Sunshine が必要です。',
+  'Buscar la PC': 'PC を探す',
+  'Con el usuario y la contraseña de Sunshine': 'Sunshine のユーザー名とパスワードで',
+  'Es opcional: {app} funciona igual sin Moonlight.':
+    '任意です。Moonlight がなくても {app} は使えます。',
+  'Usar Moonlight': 'Moonlight を使う',
+  'Actualizar la lista de juegos': 'ゲーム一覧を更新',
+  'Juegos en la lista: {count}': '一覧のゲーム: {count}',
+  'Botón para prender la PC': 'PC を起動するボタン',
+  'Necesita Home Assistant': 'Home Assistant が必要',
+  'Olvidar la PC': 'PC を削除',
+  'Apretá OK otra vez para borrar la PC de esta tele':
+    'もう一度 OK を押すと、このテレビから PC を削除します',
+  'No se pudo conectar con Jellyfin. Reintentando…': 'Jellyfin に接続できませんでした。再試行中…',
+  'Jellyfin ya no acepta la conexión: volvé a entrar desde Ajustes.':
+    'Jellyfin が接続を拒否しました。設定からもう一度サインインしてください。',
+  'No hay nada para mostrar todavía.': 'まだ表示するものがありません。',
+  'OK abre la app de Jellyfin. Mantené OK para reproducir acá.':
+    'OK で Jellyfin アプリを開きます。長押しでここで再生します。',
+  'OK reproduce acá. Mantené OK para abrir la app de Jellyfin.':
+    'OK でここで再生します。長押しで Jellyfin アプリを開きます。',
+  'La tele no puede reproducir este archivo.': 'このファイルはテレビで再生できません。',
+  Volver: '戻る',
+  'En pausa. OK sigue.': '一時停止中。OK で再開。',
+  'OK pausa. Izquierda y derecha saltan 10 segundos.': 'OK で一時停止。左右で 10 秒移動。',
+  'La PC se está prendiendo. Elegí el juego cuando diga que está prendida.':
+    'PC を起動しています。オンになったらゲームを選んでください。',
+  'Moonlight no está instalada en esta tele.':
+    'このテレビには Moonlight がインストールされていません。',
+  'No se pudo abrir Moonlight.': 'Moonlight を開けませんでした。',
+  'Juegos de {pc}': '{pc} のゲーム',
+  'Prender la PC': 'PC を起動',
+  'Todo en Moonlight': 'Moonlight で全部',
+  'Juegos de la PC': 'PC のゲーム',
+  'Dirección de la PC': 'PC のアドレス',
+  'La PC tiene que estar prendida, con Sunshine.':
+    'PC がオンで、Sunshine が動いている必要があります。',
+  'Usuario de Sunshine': 'Sunshine のユーザー名',
+  'Contraseña de Sunshine': 'Sunshine のパスワード',
+  'Solo para leer la lista de juegos: la contraseña no se guarda.':
+    'ゲーム一覧を読むためだけに使い、パスワードは保存しません。',
+  'No encontré Sunshine en {host}. ¿Está prendida la PC?':
+    '{host} に Sunshine が見つかりません。PC はオンですか？',
 };

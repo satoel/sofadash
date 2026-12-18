@@ -88,6 +88,9 @@ export function createMockPlatform(): PlatformAdapter {
       async launchModule({ name }) {
         console.info('[mock] launch module', name);
       },
+      async launchWith(appId, operation, data) {
+        console.info('[mock] launch with', appId, operation, data);
+      },
     },
     video: {
       async listSources() {
@@ -125,6 +128,16 @@ export function createMockPlatform(): PlatformAdapter {
       },
       poll: async () => ({ status: 'waiting' }),
       async stop() {},
+    },
+    sunshine: {
+      async listApps() {
+        await wait(900);
+        return [
+          { name: 'Desktop', id: 881448767, cover: null },
+          { name: 'Steam Big Picture', id: 1093255277, cover: null },
+          { name: 'Hades II', id: 312934617, cover: null },
+        ];
+      },
     },
     lifecycle: {
       ...documentVisibility,

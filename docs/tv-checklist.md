@@ -4,6 +4,23 @@ Lo que falta verificar en la TU7100. Cada entrega que necesite la tele agrega su
 
 Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (la Host PC IP del Developer Mode es la de la computadora con Apps2Samsung).
 
+## 0.5.2 · Jellyfin y Moonlight
+
+Antes: Moonlight 1.15 o más nueva (la de Ndriqim Lahu) instalada y emparejada con la PC; Sunshine prendido en la PC.
+
+- [ ] **Jellyfin, Quick Connect:** Ajustes › Jellyfin › Entrar con Quick Connect. Aprobar el código desde otro Jellyfin. Aparece la tarjeta en el Inicio.
+- [ ] **Jellyfin, contraseña:** lo mismo con usuario y contraseña. Una contraseña mal dice "No es correcto".
+- [ ] **Pedidos desde la tele:** ¿Jellyfin y `serverinfo` de Sunshine contestan sin CORS desde la `.wgt`? Si no, la pantalla dice "Sin conexión".
+- [ ] **Pósters y progreso** en "Seguir viendo" y "Agregado hace poco".
+- [ ] **Reproductor, archivo tal cual:** una película en H.264 o HEVC. ¿Arranca donde quedó? OK pausa, izquierda y derecha saltan.
+- [ ] **Reproductor, HLS:** un archivo que la tele no reproduzca tal cual (por ejemplo, con audio DTS). ¿Pasa solo al convertido?
+- [ ] **Progreso en Jellyfin:** después de ver un rato y volver, ¿"Seguir viendo" se actualizó, en la tele y en Jellyfin?
+- [ ] **HDMI durante el reproductor:** con una entrada en vivo en el Inicio, ¿se corta mientras suena Jellyfin y vuelve al salir?
+- [ ] **Moonlight, buscar la PC:** Ajustes › Moonlight › Buscar la PC, con el usuario y la contraseña de Sunshine. ¿Aparecen los juegos con portada?
+- [ ] **Abrir un juego:** ¿Moonlight arranca directo en ese juego? ¿Y "Todo en Moonlight" abre la lista de la PC?
+- [ ] **Prender la PC:** con la PC apagada, elegir el botón de Wake on LAN en Ajustes › Moonlight y apretar "Prender la PC". ¿Pasa a "PC prendida"?
+- [ ] **Apagados de fábrica:** después de "Olvidar", ¿el Inicio queda como antes?
+
 ## De versiones anteriores
 
 - [ ] **Campanita con cámara:** con un usuario que no sea administrador, crear una notificación con `<!-- sofadash camera=camera.entrada duration=20 -->` al final del mensaje. Se ve la cámara y dura 20 segundos. ¿En la página de Home Assistant el comentario queda oculto?

@@ -79,7 +79,7 @@
             "widget": "launcher.row",
             "variant": "tiles",
             "props": {
-              "sources": ["pinned", "allApps"]
+              "sources": ["jellyfin", "moonlight", "pinned", "allApps"]
             }
           }
         ]

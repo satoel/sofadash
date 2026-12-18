@@ -8,7 +8,7 @@ const APP_LIST_DELAY_MS = 500;
 /** Everything that has to happen once the first screen is drawn, and never before. */
 export function startUp(
   platform: PlatformAdapter,
-  { apps, audio, hdmi, home, notifications, settings, weather }: Services,
+  { apps, audio, hdmi, home, jellyfin, moonlight, notifications, settings, weather }: Services,
 ): void {
   markAfterPaint('firstRender');
   markBoot('focusReady');
@@ -26,6 +26,9 @@ export function startUp(
     notifications.show(moment.notification);
   });
   home.start();
+  // Both are off unless the user turned them on.
+  jellyfin.start();
+  moonlight.start();
   startTests(notifications, () => {
     const { doorbellCamera } = settings.get().notifications;
     const { house } = home.store.get();

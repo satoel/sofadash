@@ -11,8 +11,10 @@ import { AppearanceSection } from './settings/AppearanceSection';
 import { ClockSection } from './settings/ClockSection';
 import { HdmiSection } from './settings/HdmiSection';
 import { HouseSection } from './settings/HouseSection';
+import { JellyfinSection } from './settings/JellyfinSection';
 import { KeysSection } from './settings/KeysSection';
 import { ModulesSection } from './settings/ModulesSection';
+import { MoonlightSection } from './settings/MoonlightSection';
 import { NotificationsSection } from './settings/NotificationsSection';
 import { ScreensaverSection } from './settings/ScreensaverSection';
 import { SystemSection } from './settings/SystemSection';
@@ -21,6 +23,8 @@ const SECTIONS = {
   appearance: { title: 'Apariencia y temas', component: AppearanceSection },
   hdmi: { title: 'Entradas HDMI', component: HdmiSection },
   house: { title: 'Home Assistant', component: HouseSection },
+  jellyfin: { title: 'Jellyfin', component: JellyfinSection },
+  moonlight: { title: 'Moonlight', component: MoonlightSection },
   notifications: { title: 'Notificaciones', component: NotificationsSection },
   modules: { title: 'Módulos de TizenBrew', component: ModulesSection },
   clock: { title: 'Reloj y clima', component: ClockSection },
@@ -33,6 +37,8 @@ const IDS: SettingsSection[] = [
   'appearance',
   'hdmi',
   'house',
+  'jellyfin',
+  'moonlight',
   'notifications',
   'modules',
   'clock',

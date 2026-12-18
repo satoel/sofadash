@@ -63,8 +63,8 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-20 | Protector de pantalla (modo ambiente) tras un tiempo sin uso configurable: hora, temperatura y notificaciones, sobre el fondo del tema o una entrada HDMI | Debería | 0.4.5 |
 | RF-21 | Modo por entrada HDMI (pisa el general) | Podría | 1.1 |
 | RF-22 | "Ahora suena" (Spotify u otro `media_player`) con controles | Debería | 1.1 |
-| RF-23 | Botón "Encender PC y jugar" (Wake-on-LAN + Moonlight) | Podría | 1.2 |
-| RF-24 | "Seguir viendo" de Jellyfin | Podría | 1.2 |
+| RF-23 | Botón "Encender PC y jugar" (Wake-on-LAN + Moonlight) | Podría | 0.5.2 |
+| RF-24 | "Seguir viendo" de Jellyfin | Podría | 0.5.2 |
 | RF-25 | Búsqueda global de apps, módulos, entradas y entidades | Podría | 1.2 |
 | RF-26 | Modo invitado: nadie cambia la casa sin PIN | Podría | 1.2 |
 | RF-27 | Exportar e importar la configuración como JSON | Debería | 1.1 |
@@ -131,6 +131,7 @@ La versión 0.4 (fase 2) también:
 | 0.4.5 | Protector de pantalla (RF-20) | Hecha, probada en la tele |
 | 0.5.0 | Notificaciones emergentes (RF-17, RF-28, RF-30), timbre, sonido, pruebas y restablecer de fábrica | Hecha, probada en la tele |
 | 0.5.1 | Pantalla Casa con ambientes (RF-15), campanita con cámara y duración, aviso de alarma | Hecha, a probar en la tele |
+| 0.5.2 | Jellyfin (RF-24) y Moonlight con Wake-on-LAN (RF-23), opcionales y apagados de fábrica | Hecha, a probar en la tele |
 | 0.6.0 | Temas de la comunidad (RF-19) | Pendiente |
 | 0.6.1 | Avisos en HDMI directo (RF-18), si la prueba del servicio en la tele sale bien | Pendiente |
 

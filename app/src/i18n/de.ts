@@ -363,4 +363,74 @@ export const de: Dictionary = {
   Alarma: 'Alarm',
   'Se disparó la alarma': 'Alarm ausgelöst',
   'No hay nada para mostrar.': 'Nichts anzuzeigen.',
+  'Dirección de Jellyfin': 'Jellyfin-Adresse',
+  'Aprobá este código': 'Diesen Code bestätigen',
+  'En la app de Jellyfin del celular o la compu: tu usuario › Quick Connect, y escribí el código.':
+    'In der Jellyfin-App auf Handy oder Computer: dein Benutzer › Quick Connect, dann den Code eingeben.',
+  'Ya no acepta la conexión: volvé a entrar': 'Verbindung wird nicht mehr akzeptiert: neu anmelden',
+  'Entrar con Quick Connect': 'Mit Quick Connect anmelden',
+  'Con un código que aprobás en el celular': 'Mit einem Code, den du am Handy bestätigst',
+  'Entrar con usuario y contraseña': 'Mit Benutzer und Passwort anmelden',
+  'Todo desde la tele': 'Alles am Fernseher',
+  'Es opcional: {app} funciona igual sin Jellyfin.':
+    'Optional: {app} funktioniert auch ohne Jellyfin.',
+  'Usar Jellyfin': 'Jellyfin verwenden',
+  'Pantalla Jellyfin': 'Jellyfin-Bildschirm',
+  'Seguir viendo': 'Weiterschauen',
+  'Agregado hace poco': 'Kürzlich hinzugefügt',
+  'Al apretar OK': 'Beim Drücken von OK',
+  'Reproducir en {app}': 'In {app} abspielen',
+  'Mantené OK para abrir la app de Jellyfin': 'OK gedrückt halten, um die Jellyfin-App zu öffnen',
+  'Abrir la app de Jellyfin': 'Jellyfin-App öffnen',
+  'Mantené OK para reproducir en {app}': 'OK gedrückt halten, um in {app} abzuspielen',
+  'Volver a entrar': 'Neu anmelden',
+  'Olvidar Jellyfin': 'Jellyfin vergessen',
+  'Buscando la PC…': 'PC wird gesucht…',
+  'PC prendida': 'PC an',
+  'PC apagada': 'PC aus',
+  'Prendiendo la PC…': 'PC wird eingeschaltet…',
+  'Necesita Moonlight 1.15 o más nueva (la de Ndriqim Lahu) en la tele, ya emparejada con la PC, y Sunshine en la PC.':
+    'Benötigt Moonlight 1.15 oder neuer (von Ndriqim Lahu) auf dem Fernseher, bereits mit dem PC gekoppelt, und Sunshine auf dem PC.',
+  'Buscar la PC': 'PC suchen',
+  'Con el usuario y la contraseña de Sunshine': 'Mit Benutzer und Passwort von Sunshine',
+  'Es opcional: {app} funciona igual sin Moonlight.':
+    'Optional: {app} funktioniert auch ohne Moonlight.',
+  'Usar Moonlight': 'Moonlight verwenden',
+  'Actualizar la lista de juegos': 'Spieleliste aktualisieren',
+  'Juegos en la lista: {count}': 'Spiele in der Liste: {count}',
+  'Botón para prender la PC': 'Taste zum Einschalten des PCs',
+  'Necesita Home Assistant': 'Benötigt Home Assistant',
+  'Olvidar la PC': 'PC vergessen',
+  'Apretá OK otra vez para borrar la PC de esta tele':
+    'Nochmal OK drücken, um den PC von diesem Fernseher zu entfernen',
+  'No se pudo conectar con Jellyfin. Reintentando…': 'Keine Verbindung zu Jellyfin. Neuer Versuch…',
+  'Jellyfin ya no acepta la conexión: volvé a entrar desde Ajustes.':
+    'Jellyfin akzeptiert die Verbindung nicht mehr: in den Einstellungen neu anmelden.',
+  'No hay nada para mostrar todavía.': 'Noch nichts anzuzeigen.',
+  'OK abre la app de Jellyfin. Mantené OK para reproducir acá.':
+    'OK öffnet die Jellyfin-App. OK gedrückt halten, um hier abzuspielen.',
+  'OK reproduce acá. Mantené OK para abrir la app de Jellyfin.':
+    'OK spielt hier ab. OK gedrückt halten, um die Jellyfin-App zu öffnen.',
+  'La tele no puede reproducir este archivo.': 'Der Fernseher kann diese Datei nicht abspielen.',
+  Volver: 'Zurück',
+  'En pausa. OK sigue.': 'Pausiert. OK setzt fort.',
+  'OK pausa. Izquierda y derecha saltan 10 segundos.':
+    'OK pausiert. Links und rechts springen 10 Sekunden.',
+  'La PC se está prendiendo. Elegí el juego cuando diga que está prendida.':
+    'Der PC wird eingeschaltet. Wähle das Spiel, sobald er als an angezeigt wird.',
+  'Moonlight no está instalada en esta tele.':
+    'Moonlight ist auf diesem Fernseher nicht installiert.',
+  'No se pudo abrir Moonlight.': 'Moonlight konnte nicht geöffnet werden.',
+  'Juegos de {pc}': 'Spiele auf {pc}',
+  'Prender la PC': 'PC einschalten',
+  'Todo en Moonlight': 'Alles in Moonlight',
+  'Juegos de la PC': 'PC-Spiele',
+  'Dirección de la PC': 'PC-Adresse',
+  'La PC tiene que estar prendida, con Sunshine.': 'Der PC muss an sein, mit Sunshine.',
+  'Usuario de Sunshine': 'Sunshine-Benutzer',
+  'Contraseña de Sunshine': 'Sunshine-Passwort',
+  'Solo para leer la lista de juegos: la contraseña no se guarda.':
+    'Nur um die Spieleliste zu lesen: das Passwort wird nicht gespeichert.',
+  'No encontré Sunshine en {host}. ¿Está prendida la PC?':
+    'Sunshine auf {host} nicht gefunden. Ist der PC an?',
 };

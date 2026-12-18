@@ -111,3 +111,16 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
   - Las tablas fuera de los componentes guardan el texto sin traducir (`Text`) y lo pasan por `t()` al dibujar: si no, no cambiarían con el idioma.
   - Chino y japonés usan las fuentes de la tele. El ruso suma unos 40 KB de fuente a la `.wgt`.
   - La primera vez se usa el idioma de la tele, o inglés si no está. Quien ya usaba Sofadash sigue en español.
+
+## ADR-013 · Jellyfin y Moonlight, opcionales y sin servidor propio
+
+- **Fecha:** 2026-12-18. **Estado:** aceptada, a probar en la tele.
+- **Contexto:** se pidió sumar Jellyfin y Moonlight como opcionales del panel. La app de Jellyfin para Tizen no abre un título cuando se le pide. Moonlight para Tizen (Ndriqim Lahu, 1.15 o más nueva) abre un juego con el mismo pedido que manda Smart Hub (`eden_resume` con `PAYLOAD`), pero necesita el id que Sunshine le da a cada juego. La API de Sunshine que lista los juegos está en HTTPS con certificado propio y pide la contraseña del administrador.
+- **Decisión:**
+  - Jellyfin desde la página, con el token del usuario (Quick Connect o usuario y contraseña, que no se guarda). Se reproduce en un `<video>` propio: primero el archivo tal cual y, si la tele no puede, HLS en H.264 y AAC estéreo. El progreso se le avisa a Jellyfin. La app de Jellyfin queda a un OK largo.
+  - Los juegos los lee el servicio Node de la `.wgt`, que sí puede aceptar el certificado de Sunshine, una sola vez y con la contraseña que se escribe en ese momento. Calcula los ids como Sunshine (CRC32 del nombre y del SHA-256 de la portada) y guarda solo nombres, ids y portadas achicadas. Si un id no coincide, Moonlight muestra la lista de la PC.
+  - Si la PC está prendida se sabe por `serverinfo` (puerto 47989, sin emparejar). Para prenderla se usa una entidad de Home Assistant que elige el usuario.
+- **Consecuencias:**
+  - Nada de esto se carga ni hace pedidos con las dos cosas apagadas, que es como vienen.
+  - Con versiones viejas de Sunshine sin `/api/covers`, los ids pueden no coincidir.
+  - Mientras suena el reproductor, la vista previa del HDMI se suspende.

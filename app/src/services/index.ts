@@ -4,6 +4,8 @@ import { type AudioService, createAudio } from './audio';
 import { createHdmi, type HdmiService } from './hdmi';
 import { createHomeAssistant, type HomeAssistantService } from './home-assistant';
 import { connectToSample } from './home-assistant/sample';
+import { createJellyfin, type JellyfinService } from './jellyfin';
+import { createMoonlight, type MoonlightService } from './moonlight';
 import { createNotifications, type NotificationsService } from './notifications';
 import { createSound } from './notifications/sound';
 import { createSettings, type SettingsService } from './settings';
@@ -15,7 +17,9 @@ export interface Services {
   audio: AudioService;
   hdmi: HdmiService;
   home: HomeAssistantService;
+  jellyfin: JellyfinService;
   linker: PlatformAdapter['linker'];
+  moonlight: MoonlightService;
   notifications: NotificationsService;
   settings: SettingsService;
   weather: WeatherService;
@@ -25,16 +29,26 @@ export function createServices(platform: PlatformAdapter, hasSampleHome: boolean
   const settings = createSettings();
   const audio = createAudio(platform.audio);
   const hdmi = createHdmi(platform, audio, settings);
+  const apps = createApps(platform.apps);
+  // The sample is not in the bundle of the TV.
+  const home = createHomeAssistant(
+    settings,
+    __DEV__ && hasSampleHome ? { connect: connectToSample, isSample: true } : {},
+  );
   return {
-    apps: createApps(platform.apps),
+    apps,
     audio,
     hdmi,
-    // The sample is not in the bundle of the TV.
-    home: createHomeAssistant(
-      settings,
-      __DEV__ && hasSampleHome ? { connect: connectToSample, isSample: true } : {},
-    ),
+    home,
+    jellyfin: createJellyfin(settings),
     linker: platform.linker,
+    moonlight: createMoonlight({
+      settings,
+      sunshine: platform.sunshine,
+      launchWith: platform.apps.launchWith,
+      apps: apps.store,
+      home,
+    }),
     notifications: createNotifications(settings, createSound(platform.audio, hdmi)),
     settings,
     weather: createWeather(openMeteo, settings, platform.lifecycle),

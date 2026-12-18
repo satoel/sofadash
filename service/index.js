@@ -3,15 +3,17 @@
  * Runs in the TV's own Node: 4.4 on Tizen 5.5, which cannot even parse destructuring, default
  * parameters or spread, and has no URL. The build refuses what it cannot translate for it.
  *
- * Its only job, for now, is linking Home Assistant: for a few minutes
- * it serves a page to the phone and hands what the user enters there to the app. One file and
- * no dependencies: nothing installs them on the TV.
+ * Its first job is linking Home Assistant: for a few minutes it serves a page to the phone and
+ * hands what the user enters there to the app. It also asks Sunshine for its games, which the
+ * page cannot: Sunshine's certificate is its own. One file and no dependencies: nothing installs
+ * them on the TV.
  */
 var http = require('http');
 var https = require('https');
 var os = require('os');
 var querystring = require('querystring');
 var crypto = require('crypto');
+var Buffer = require('buffer').Buffer;
 var parseUrl = require('url').parse;
 
 var PORT = 8099;
@@ -21,6 +23,11 @@ var GOODBYE_MS = 10 * 1000;
 var PROBE_MS = 6000;
 var MAX_WRONG_PINS = 5;
 var MAX_BODY = 8192;
+var SUNSHINE_PORT = 47990;
+var SUNSHINE_MS = 8000;
+var MAX_GAMES = 40;
+var MAX_COVER = 4 * 1024 * 1024;
+var PNG_SIGNATURE = '89504e470d0a1a0a';
 
 var TEXTS = {
   es: {
@@ -255,9 +262,113 @@ function parseJson(text) {
   }
 }
 
+var CRC_TABLE = (() => {
+  var table = [];
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table.push(c >>> 0);
+  }
+  return table;
+})();
+
+function crc32(text) {
+  // Buffer.from came after Node 4.4.
+  var bytes = new Buffer(text, 'utf8');
+  var crc = 0xffffffff;
+  for (var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+/**
+ * The id that Sunshine gives a game, as in its src/process.cpp: the CRC-32 of the name and the
+ * SHA-256 of its picture, as a signed 32-bit number without its sign. With the index if two
+ * games would share one.
+ */
+function gameIds(games) {
+  var taken = {};
+  return games.map((game, index) => {
+    var text = game.name + (game.hash || '');
+    var id = Math.abs(crc32(text) | 0);
+    if (taken[id]) id = Math.abs(crc32(text + index) | 0);
+    taken[id] = true;
+    return id;
+  });
+}
+
+/** Sunshine's own certificate is not one any authority signed: it is taken as it is. */
+function askSunshine(host, path, credentials, callback) {
+  var pending = true;
+  var answer = (error, status, body) => {
+    if (pending) callback(error, status, body);
+    pending = false;
+  };
+  var request = https.get(
+    {
+      host,
+      port: SUNSHINE_PORT,
+      path,
+      rejectUnauthorized: false,
+      headers: { Authorization: `Basic ${new Buffer(credentials, 'utf8').toString('base64')}` },
+    },
+    (response) => {
+      var chunks = [];
+      var size = 0;
+      response.on('data', (chunk) => {
+        size += chunk.length;
+        if (size > MAX_COVER) return request.abort();
+        chunks.push(chunk);
+      });
+      response.on('end', () => answer(null, response.statusCode, Buffer.concat(chunks)));
+    }
+  );
+  request.setTimeout(SUNSHINE_MS, () => request.abort());
+  request.on('error', (error) => answer(error));
+  request.on('close', () => answer(new Error('closed')));
+}
+
+/** Its games, with what Moonlight needs to open each, and its picture as a data URL. */
+function listGames(host, username, password, callback) {
+  var credentials = `${username}:${password}`;
+  askSunshine(host, '/api/apps', credentials, (error, status, body) => {
+    if (error) return callback({ error: 'unreachable', status: 502 });
+    if (status === 401) return callback({ error: 'wrong', status: 401 });
+    if (status !== 200) return callback({ error: `sunshine ${status}`, status: 502 });
+    var listed = (parseJson(body.toString('utf8')).apps || []).slice(0, MAX_GAMES);
+    var games = [];
+    var next = (index) => {
+      if (index === listed.length) {
+        var ids = gameIds(games);
+        return callback(
+          null,
+          games.map((game, at) => ({ name: game.name, id: ids[at], cover: game.cover }))
+        );
+      }
+      var name = String(listed[index].name || '');
+      var picture = String(listed[index]['image-path'] || '');
+      // Without a PNG, Sunshine hashes nothing but the name.
+      if (!/\.png$/i.test(picture)) {
+        games.push({ name, hash: null, cover: null });
+        return next(index + 1);
+      }
+      askSunshine(host, `/api/covers/${index}`, credentials, (failed, coverStatus, cover) => {
+        var isPng =
+          !failed && coverStatus === 200 && cover.slice(0, 8).toString('hex') === PNG_SIGNATURE;
+        games.push({
+          name,
+          hash: isPng ? crypto.createHash('sha256').update(cover).digest('hex') : null,
+          cover: isPng ? `data:image/png;base64,${cover.toString('base64')}` : null,
+        });
+        next(index + 1);
+      });
+    };
+    next(0);
+  });
+}
+
 function createLinkServer(options) {
   var settings = Object.assign(
-    { port: PORT, sessionMs: SESSION_MS, findAddress, isLocal, onClose: () => {} },
+    { port: PORT, sessionMs: SESSION_MS, findAddress, isLocal, listGames, onClose: () => {} },
     options
   );
   var session = null;
@@ -311,6 +422,23 @@ function createLinkServer(options) {
     var fields = parseJson(body);
     var pin = fields.pin;
     var secret = fields.secret;
+    if (path === '/app/sunshine') {
+      var host = String(fields.host || '');
+      if (!/^([a-z0-9.-]+|\[[0-9a-f:]+\])$/i.test(host)) return json(response, {}, 400);
+      // Not while it works, whatever a link was going to do.
+      if (!session) clearTimeout(closing);
+      settings.listGames(
+        host,
+        String(fields.username || ''),
+        String(fields.password || ''),
+        (problem, apps) => {
+          if (!session) scheduleClose(GOODBYE_MS);
+          if (problem) return json(response, { error: problem.error }, problem.status);
+          json(response, { apps });
+        }
+      );
+      return;
+    }
     if (path === '/app/start') {
       if (!/^\d{4}$/.test(pin) || String(secret).length < 16) return json(response, {}, 400);
       texts = TEXTS[fields.language] || TEXTS.es;
@@ -452,6 +580,8 @@ function stop() {
 
 module.exports = {
   createLinkServer,
+  crc32,
+  gameIds,
   normalizeUrl,
   // Called by Tizen. Launching a service that already runs is a request.
   onStart: start,

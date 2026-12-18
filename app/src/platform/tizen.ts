@@ -1,4 +1,4 @@
-import { createLinker } from './linker';
+import { createLinker, createSunshine } from './linker';
 import { documentVisibility, FULL_SCREEN, setPageTransparent, sortSources } from './shared';
 import { listTizenBrewModules } from './tizenbrew';
 import type { TizenApi, TizenVideoSource } from './tizen-api';
@@ -19,6 +19,18 @@ function need<T>(api: T | undefined, name: string): T {
 }
 
 export function createTizenPlatform(tizen: TizenApi): PlatformAdapter {
+  /** The Node of service/index.js. */
+  const launchService = () =>
+    call<void>((ok, fail) => {
+      const application = need(tizen.application, 'application');
+      const current = need(application.getCurrentApplication, 'getCurrentApplication').call(
+        application,
+      );
+      const Control = need(tizen.ApplicationControl, 'ApplicationControl');
+      const control = new Control('http://tizen.org/appcontrol/operation/service');
+      const { packageId } = need(current.appInfo, 'appInfo');
+      application.launchAppControl(control, packageId + LINK_SERVICE, ok, fail);
+    });
   const rawSources = new Map<string, TizenVideoSource>();
   /** Bumped by every video call, so a slow one notices it has been replaced. */
   let videoCall = 0;
@@ -82,6 +94,14 @@ export function createTizenPlatform(tizen: TizenApi): PlatformAdapter {
             [new Data('module', [module])],
           );
           need(tizen.application, 'application').launchAppControl(control, tizenBrewId, ok, fail);
+        }),
+      launchWith: (appId, operation, data) =>
+        call((ok, fail) => {
+          const Data = need(tizen.ApplicationControlData, 'ApplicationControlData');
+          const Control = need(tizen.ApplicationControl, 'ApplicationControl');
+          const fields = Object.keys(data).map((key) => new Data(key, [data[key] as string]));
+          const control = new Control(operation, null, null, null, fields);
+          need(tizen.application, 'application').launchAppControl(control, appId, ok, fail);
         }),
     },
 
@@ -156,18 +176,8 @@ export function createTizenPlatform(tizen: TizenApi): PlatformAdapter {
       },
     },
 
-    linker: createLinker(() =>
-      call((ok, fail) => {
-        const application = need(tizen.application, 'application');
-        const current = need(application.getCurrentApplication, 'getCurrentApplication').call(
-          application,
-        );
-        const Control = need(tizen.ApplicationControl, 'ApplicationControl');
-        const control = new Control('http://tizen.org/appcontrol/operation/service');
-        const { packageId } = need(current.appInfo, 'appInfo');
-        application.launchAppControl(control, packageId + LINK_SERVICE, ok, fail);
-      }),
-    ),
+    linker: createLinker(launchService),
+    sunshine: createSunshine(launchService),
 
     lifecycle: {
       ...documentVisibility,

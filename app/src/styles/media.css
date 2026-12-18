@@ -1,0 +1,235 @@
+/* Jellyfin, its player, and the PC's games */
+.media,
+.games {
+  position: relative;
+  height: 820px;
+  margin: 24px -24px 0;
+  padding: 0 24px;
+  overflow: hidden;
+}
+.media__content,
+.games__grid {
+  transition: transform var(--motion-screen-ms) var(--motion-easing);
+}
+.media__actions {
+  display: flex;
+  width: 560px;
+  padding: 24px 0;
+}
+.media__actions .choice {
+  display: flex;
+  align-items: center;
+}
+.media__actions .choice span {
+  margin-left: 16px;
+}
+.media__hint {
+  position: absolute;
+  bottom: var(--space-safe-y);
+  font-size: 22px;
+  color: var(--color-text-muted);
+}
+
+.media-row {
+  padding-top: 24px;
+}
+.media-row__viewport {
+  margin: 0 -24px;
+  padding: 24px;
+  overflow: hidden;
+}
+.media-row__strip {
+  white-space: nowrap;
+  transition: transform var(--motion-screen-ms) var(--motion-easing);
+}
+
+/* Inline blocks: no gap for flex boxes on the TV. */
+.poster {
+  display: inline-block;
+  width: 220px;
+  margin-right: 24px;
+  padding: 0;
+  overflow: hidden;
+  vertical-align: top;
+  white-space: normal;
+}
+.poster__image {
+  position: relative;
+  height: 330px;
+  background: var(--color-surface-focus);
+  text-align: center;
+}
+.poster__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.poster__image svg {
+  margin-top: 132px;
+  color: var(--color-text-muted);
+}
+.poster__progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.poster__done,
+.player__done {
+  height: 100%;
+  background: var(--color-accent);
+}
+.poster__title,
+.poster__detail {
+  display: block;
+  margin: 12px 16px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.poster__title {
+  font-size: 22px;
+}
+.poster__detail {
+  margin-top: 4px;
+  margin-bottom: 14px;
+  font-size: 18px;
+  color: var(--color-text-muted);
+}
+
+/* The video is all there is: no backdrop, no header. */
+.player {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  background: #000;
+}
+.player--problem {
+  padding: var(--space-safe-y) var(--space-safe-x);
+}
+.player__choices {
+  width: 640px;
+  margin-top: 32px;
+}
+.player__video {
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+.player__keys,
+.player__keys.is-focused,
+.player__keys.is-pressed {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.player__overlay {
+  padding: 120px var(--space-safe-x) var(--space-safe-y);
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--motion-screen-ms) var(--motion-easing);
+}
+.player__overlay.is-shown {
+  opacity: 1;
+}
+.player__title {
+  font: var(--font-title) var(--font-family);
+}
+.player__detail,
+.player__hint {
+  margin-top: 8px;
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.player__bar {
+  display: flex;
+  align-items: center;
+  margin-top: 24px;
+  font-size: 22px;
+}
+.player__progress {
+  flex: 1;
+  height: 8px;
+  margin: 0 24px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.games__status {
+  display: flex;
+  align-items: center;
+  margin-top: 24px;
+  color: var(--color-text-muted);
+}
+.games__status svg {
+  margin-right: 12px;
+}
+.games__status--on {
+  color: var(--color-accent);
+}
+.games__problem {
+  margin-left: 24px;
+  color: var(--color-text);
+}
+.games__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 216px);
+  gap: 24px;
+  padding: 24px 0;
+}
+.game {
+  position: relative;
+  height: 288px;
+  overflow: hidden;
+  padding: 0;
+}
+.game__cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.game svg {
+  display: block;
+  margin: 72px auto 0;
+  color: var(--color-text-muted);
+}
+.game b.game__name {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 40px 16px 16px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  color: #fff;
+  font-size: 22px;
+}
+.game--action b.game__name {
+  background: none;
+  color: var(--color-text);
+}
+
+.quick-connect {
+  width: 760px;
+  margin-top: 40px;
+}
+.quick-connect__code {
+  margin-bottom: 24px;
+  font-size: 96px;
+  font-weight: 600;
+  letter-spacing: 24px;
+}
+.quick-connect .settings__note {
+  margin-bottom: 32px;
+}

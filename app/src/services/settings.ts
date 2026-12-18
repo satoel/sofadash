@@ -89,6 +89,38 @@ export interface Settings {
     showLightsOn: boolean;
     showStatus: boolean;
   };
+  /** Optional. The token is kept apart. */
+  jellyfin: {
+    enabled: boolean;
+    url: string;
+    /** Who signed in, to show it. */
+    userName: string;
+    showResume: boolean;
+    showLatest: boolean;
+    /** In Sofadash's own player, or in Jellyfin's app, which cannot be told what to play. */
+    openWith: 'sofadash' | 'app';
+  };
+  /** Optional. Games of a PC with Sunshine, played with Moonlight. */
+  moonlight: {
+    enabled: boolean;
+    /** Of the PC, as typed. Empty until the user sets it up. */
+    host: string;
+    /** What Moonlight knows the PC by. */
+    serverUid: string;
+    /** As the PC calls itself. */
+    hostName: string;
+    /** As Sunshine listed them. The pictures are kept apart. */
+    apps: GameApp[];
+    /** What turns the PC on, in Home Assistant. */
+    wake: Named | null;
+  };
+}
+
+/** A game, or anything else that Sunshine streams. */
+export interface GameApp {
+  /** As Moonlight knows it. Null if it could not be worked out. */
+  id: number | null;
+  name: string;
 }
 
 type Section = Exclude<keyof Settings, 'configVersion'>;
@@ -138,6 +170,15 @@ export const DEFAULT_SETTINGS: Settings = {
     showLightsOn: true,
     showStatus: true,
   },
+  jellyfin: {
+    enabled: false,
+    url: '',
+    userName: '',
+    showResume: true,
+    showLatest: true,
+    openWith: 'sofadash',
+  },
+  moonlight: { enabled: false, host: '', serverUid: '', hostName: '', apps: [], wake: null },
 };
 
 export interface SettingsService extends Pick<Store<Settings>, 'get' | 'subscribe' | 'set'> {
@@ -185,6 +226,8 @@ export function createSettings(): SettingsService {
     notifications: { ...DEFAULT_SETTINGS.notifications, ...stored.notifications },
     keys: { ...DEFAULT_SETTINGS.keys, ...stored.keys },
     homeAssistant: { ...DEFAULT_SETTINGS.homeAssistant, ...stored.homeAssistant },
+    jellyfin: { ...DEFAULT_SETTINGS.jellyfin, ...stored.jellyfin },
+    moonlight: { ...DEFAULT_SETTINGS.moonlight, ...stored.moonlight },
   });
   store.subscribe(() => writeJson('settings', store.get()));
   return {

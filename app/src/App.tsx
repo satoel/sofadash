@@ -18,6 +18,7 @@ import { CameraScreen } from './screens/CameraScreen';
 import { CityScreen } from './screens/CityScreen';
 import { ColorKeyScreen } from './screens/ColorKeyScreen';
 import { DoorbellScreen } from './screens/DoorbellScreen';
+import { GamesScreen } from './screens/GamesScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { HouseEditorScreen } from './screens/HouseEditorScreen';
 import { HouseEditTileScreen } from './screens/HouseEditTileScreen';
@@ -26,8 +27,13 @@ import { HouseOrderScreen } from './screens/HouseOrderScreen';
 import { HouseScreen } from './screens/HouseScreen';
 import { HouseTileNameScreen } from './screens/HouseTileNameScreen';
 import { HouseTileScreen } from './screens/HouseTileScreen';
+import { JellyfinScreen } from './screens/JellyfinScreen';
+import { JellyfinSignInScreen } from './screens/JellyfinSignInScreen';
 import { LinkScreen } from './screens/LinkScreen';
+import { MoonlightSetupScreen } from './screens/MoonlightSetupScreen';
+import { MoonlightWakeScreen } from './screens/MoonlightWakeScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
+import { PlayerScreen } from './screens/PlayerScreen';
 import { ResetScreen } from './screens/ResetScreen';
 import { ScreensaverScreen } from './screens/ScreensaverScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -54,13 +60,23 @@ const RESTFUL: Array<Route['name']> = [
   'house-tile',
   'house-editor',
   'house-order',
+  'jellyfin',
+  'games',
 ];
 
 /** Where the rooms of the house are in sight, or one step away. */
 const IN_THE_HOUSE: Array<Route['name']> = ['house', 'house-tile', 'camera', 'doorbell-camera'];
 
 /** Where OK and Back are for what is being written. */
-const TYPING: Array<Route['name']> = ['city', 'sign-in', 'source-name', 'house-tile-name', 'reset'];
+const TYPING: Array<Route['name']> = [
+  'city',
+  'sign-in',
+  'source-name',
+  'house-tile-name',
+  'reset',
+  'jellyfin-sign-in',
+  'moonlight-setup',
+];
 /** A notification does not take the keys of somebody who was about to press something else. */
 const SURPRISE_MS = 800;
 
@@ -230,6 +246,18 @@ export function App({ platform, services }: AppProps) {
         return <SourceMenuScreen sourceId={route.sourceId} from={route.from} />;
       case 'source-name':
         return <SourceNameScreen sourceId={route.sourceId} from={route.from} />;
+      case 'jellyfin':
+        return <JellyfinScreen />;
+      case 'jellyfin-sign-in':
+        return <JellyfinSignInScreen key={route.method} method={route.method} />;
+      case 'player':
+        return <PlayerScreen key={route.item.id} item={route.item} from={route.from} />;
+      case 'games':
+        return <GamesScreen />;
+      case 'moonlight-setup':
+        return <MoonlightSetupScreen />;
+      case 'moonlight-wake':
+        return <MoonlightWakeScreen />;
     }
   }
 

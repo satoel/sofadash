@@ -9,6 +9,16 @@ const ROUTES: Route[] = [
   { name: 'app-menu', appId: 'x', from: 'apps' },
   { name: 'source-menu', sourceId: 'HDMI2', from: 'settings' },
   { name: 'source-name', sourceId: 'HDMI2', from: 'home' },
+  { name: 'jellyfin' },
+  { name: 'jellyfin-sign-in', method: 'quick' },
+  {
+    name: 'player',
+    item: { id: 'x', title: 'x', detail: '', resumeAt: 0, progress: 0, image: null },
+    from: 'jellyfin',
+  },
+  { name: 'games' },
+  { name: 'moonlight-setup' },
+  { name: 'moonlight-wake' },
 ];
 
 test.each(ROUTES)('Back always leads home from $name', (route) => {

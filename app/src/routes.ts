@@ -1,10 +1,13 @@
 import { isRoomTile } from './services/home-assistant/rooms';
+import type { MediaItem } from './services/jellyfin/api';
 import type { ColorKey } from './services/shortcuts';
 
 export type SettingsSection =
   | 'appearance'
   | 'hdmi'
   | 'house'
+  | 'jellyfin'
+  | 'moonlight'
   | 'notifications'
   | 'modules'
   | 'clock'
@@ -55,7 +58,13 @@ export type Route =
   | { name: 'color-key'; color: ColorKey }
   | { name: 'app-menu'; appId: string; from: AppMenuOrigin }
   | { name: 'source-menu'; sourceId: string; from: SourceMenuOrigin }
-  | { name: 'source-name'; sourceId: string; from: SourceMenuOrigin };
+  | { name: 'source-name'; sourceId: string; from: SourceMenuOrigin }
+  | { name: 'jellyfin' }
+  | { name: 'jellyfin-sign-in'; method: 'password' | 'quick' }
+  | { name: 'player'; item: MediaItem; from: 'home' | 'jellyfin' }
+  | { name: 'games' }
+  | { name: 'moonlight-setup' }
+  | { name: 'moonlight-wake' };
 
 export const HOME: Route = { name: 'home' };
 
@@ -108,6 +117,13 @@ export function parentOf(route: Route): Route | null {
       return route.from === 'home' ? HOME : { name: 'settings', section: 'hdmi' };
     case 'source-name':
       return { ...route, name: 'source-menu' };
+    case 'jellyfin-sign-in':
+      return { name: 'settings', section: 'jellyfin' };
+    case 'player':
+      return { name: route.from };
+    case 'moonlight-setup':
+    case 'moonlight-wake':
+      return { name: 'settings', section: 'moonlight' };
     default:
       return HOME;
   }

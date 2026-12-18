@@ -53,7 +53,7 @@
         "variant": "tiles",
         "props": {
           "rows": 3,
-          "sources": ["hdmi", "pinned", "allApps"],
+          "sources": ["hdmi", "jellyfin", "moonlight", "pinned", "allApps"],
           "liveWidth": 624
         }
       },

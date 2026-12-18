@@ -16,6 +16,7 @@ const tv = (apps: AppInfo[]) => ({
   launch: vi.fn(async () => {}),
   listModules: async () => [{ type: 'gh', name: 'me/mine', title: 'Mine' }],
   launchModule: vi.fn(async () => {}),
+  launchWith: vi.fn(async () => {}),
 });
 
 beforeEach(() => localStorage.clear());

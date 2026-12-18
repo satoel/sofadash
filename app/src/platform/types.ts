@@ -44,6 +44,15 @@ export interface LinkPoll {
   result?: LinkResult;
 }
 
+/** A game as Sunshine lists it, with what Moonlight needs to open it. */
+export interface SunshineApp {
+  name: string;
+  /** What Moonlight knows it by. Null if it could not be worked out. */
+  id: number | null;
+  /** Its picture as a data URL, if it has one. */
+  cover: string | null;
+}
+
 export interface PlatformAdapter {
   readonly kind: 'tizen' | 'mock';
   apps: {
@@ -53,6 +62,8 @@ export interface PlatformAdapter {
     /** Only when the user asks: it can get in the way of TizenBrew while it opens. */
     listModules(): Promise<TizenBrewModule[]>;
     launchModule(module: TizenBrewModule, tizenBrewId: string): Promise<void>;
+    /** Opens an app with something for it to do, as Smart Hub does. */
+    launchWith(appId: string, operation: string, data: Record<string, string>): Promise<void>;
   };
   /** The TV has a single video window, so each call replaces whatever was showing. */
   video: {
@@ -84,6 +95,13 @@ export interface PlatformAdapter {
     start(pin: string, secret: string, language: string): Promise<string>;
     poll(secret: string): Promise<LinkPoll>;
     stop(secret: string): Promise<void>;
+  };
+  /**
+   * Asks Sunshine's web interface for its games, through the TV's Node: the page could not get
+   * past its certificate. The password only passes through.
+   */
+  sunshine: {
+    listApps(host: string, username: string, password: string): Promise<SunshineApp[]>;
   };
   lifecycle: {
     isVisible(): boolean;

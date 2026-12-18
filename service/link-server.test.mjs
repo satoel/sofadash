@@ -115,3 +115,52 @@ test('only this TV can talk to the app side', async () => {
   });
   expect(response.status).toBe(403);
 });
+
+test('works out the ids that Sunshine gives its games', () => {
+  expect(service.crc32('The quick brown fox jumps over the lazy dog')).toBe(0x414fa339);
+  // Signed, without its sign; with the index when two would share one.
+  const [first, second] = service.gameIds([
+    { name: 'Desktop', hash: null },
+    { name: 'Desktop', hash: null },
+  ]);
+  expect(first).toBe(Math.abs(service.crc32('Desktop') | 0));
+  expect(second).toBe(Math.abs(service.crc32('Desktop1') | 0));
+  expect(service.gameIds([{ name: 'Hades', hash: 'ab' }])).toEqual([
+    Math.abs(service.crc32('Hadesab') | 0),
+  ]);
+});
+
+test("hands over Sunshine's games, and only to this TV", async () => {
+  const asked = [];
+  link.close();
+  link = service.createLinkServer({
+    port: 0,
+    isLocal: () => isLocal,
+    listGames(host, username, password, callback) {
+      asked.push([host, username, password]);
+      if (password === 'wrong') return callback({ error: 'wrong', status: 401 });
+      callback(null, [{ name: 'Desktop', id: 1, cover: null }]);
+    },
+  });
+  await new Promise((resolve) => {
+    const server = link.listen(() => {
+      base = `http://127.0.0.1:${server.address().port}`;
+      resolve();
+    });
+  });
+  const ask = (body) =>
+    fetch(`${base}/app/sunshine`, { method: 'POST', body: JSON.stringify(body) });
+
+  const answer = await ask({ host: '192.168.0.20', username: 'me', password: 'secret' });
+  expect(await answer.json()).toEqual({ apps: [{ name: 'Desktop', id: 1, cover: null }] });
+  expect((await ask({ host: '192.168.0.20', username: 'me', password: 'wrong' })).status).toBe(401);
+  expect((await ask({ host: 'evil.example/../x', username: '', password: '' })).status).toBe(400);
+  isLocal = false;
+  expect((await ask({ host: '192.168.0.20', username: 'me', password: 'secret' })).status).toBe(
+    403,
+  );
+  expect(asked).toEqual([
+    ['192.168.0.20', 'me', 'secret'],
+    ['192.168.0.20', 'me', 'wrong'],
+  ]);
+});

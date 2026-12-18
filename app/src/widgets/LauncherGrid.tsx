@@ -4,7 +4,7 @@ import { SourceTile } from '../components/SourceTile';
 import { useReveal } from '../navigation/useReveal';
 import { useStore } from '../services/store';
 import type { WidgetProps } from '../layouts/Layout';
-import { AllAppsTile, useLauncher } from './launcher';
+import { AllAppsTile, MediaTiles, useLauncher } from './launcher';
 
 const DEFAULT_ROWS = 3;
 const DEFAULT_LIVE_WIDTH = 416;
@@ -15,7 +15,7 @@ const GAP = 24;
 export function LauncherGrid({ props }: WidgetProps) {
   const { hdmi } = useApp();
   const { liveId } = useStore(hdmi.store);
-  const { inputs, pinned, hasAllApps } = useLauncher(props);
+  const { inputs, pinned, hasAllApps, hasJellyfin, hasMoonlight } = useLauncher(props);
   const { viewport, reveal, style } = useReveal('y', GAP);
   const rows = typeof props.rows === 'number' ? props.rows : DEFAULT_ROWS;
   const liveWidth = typeof props.liveWidth === 'number' ? props.liveWidth : DEFAULT_LIVE_WIDTH;
@@ -38,6 +38,7 @@ export function LauncherGrid({ props }: WidgetProps) {
       )}
       <div class="launcher-grid__apps" ref={viewport} style={{ height: `${height}px` }}>
         <div class="launcher-grid__cards" style={style}>
+          <MediaTiles hasJellyfin={hasJellyfin} hasMoonlight={hasMoonlight} onFocus={reveal} />
           {pinned.map((app) => (
             <AppTile key={app.id} app={app} from="home" onFocus={reveal} />
           ))}

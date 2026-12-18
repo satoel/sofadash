@@ -92,8 +92,12 @@ export function SignInScreen({ from }: { from: 'settings' | 'setup' }) {
       <div class="typing">
         <div class="typing__keyboard">
           <div class="typing__text">
-            {field === 'password' ? masked(value) : value}
-            {!value && field === 'address' && <span class="typing__placeholder">192.168.0.10</span>}
+            <span class="typing__line">
+              {field === 'password' ? masked(value) : value}
+              {!value && field === 'address' && (
+                <span class="typing__placeholder">192.168.0.10</span>
+              )}
+            </span>
           </div>
           <FullKeyboard
             onType={(text) => change(value + text)}

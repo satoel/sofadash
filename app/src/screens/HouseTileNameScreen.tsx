@@ -28,7 +28,9 @@ export function HouseTileNameScreen({ tileId }: { tileId: string }) {
       <ScreenHeader path={trail('Qué se ve en el Inicio')} title={t('¿Cómo se llama?')} />
       <div class="typing">
         <div class="typing__keyboard">
-          <div class="typing__text">{name}</div>
+          <div class="typing__text">
+            <span class="typing__line">{name}</span>
+          </div>
           <FullKeyboard
             onType={(text) => setName((old) => (old + text).slice(0, MAX_LENGTH))}
             onDelete={() => setName((old) => old.slice(0, -1))}

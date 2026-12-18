@@ -2,6 +2,14 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.6.3 · 2026-12-18
+
+- Arreglo: las pantallas de Moonlight (buscar la PC y elegir cómo prenderla), Jellyfin (entrar y el código de Quick Connect), los juegos de la PC y la de escribir la dirección de un tema quedaban pegadas al borde de la tele. Por eso el teclado se cortaba a la izquierda aunque sobraba lugar, y el botón Siguiente se estiraba hasta el borde derecho. Ahora respetan el mismo margen que Ajustes.
+- Los botones al lado del teclado (Siguiente, Entrar, Atrás, Guardar) tienen un ancho máximo y ya no son una barra de lado a lado.
+- Lo escrito con el teclado ya no se sale de su lugar: si no entra, se corta el principio y queda a la vista lo último que se escribió (direcciones largas de temas, contraseñas, nombres).
+- Una prueba nueva revisa que toda pantalla nueva respete el margen de la tele (392 pruebas).
+- Falta probarlo en la tele: ver `docs/tv-checklist.md`.
+
 ## 0.6.2 · 2026-12-18
 
 - Modo ambiente con la casa: el protector de pantalla muestra abajo a la izquierda las luces encendidas por ambiente (hasta tres) y las puertas, ventanas o cerraduras que quedaron abiertas, o "Puertas cerradas". Abajo dice "Cualquier tecla para volver".

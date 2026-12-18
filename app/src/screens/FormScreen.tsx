@@ -68,10 +68,12 @@ export function FormScreen({ name, path, fields, check, onSubmit }: FormScreenPr
       <div class="typing">
         <div class="typing__keyboard">
           <div class="typing__text">
-            {field.isSecret ? masked(value) : value}
-            {!value && field.placeholder && (
-              <span class="typing__placeholder">{field.placeholder}</span>
-            )}
+            <span class="typing__line">
+              {field.isSecret ? masked(value) : value}
+              {!value && field.placeholder && (
+                <span class="typing__placeholder">{field.placeholder}</span>
+              )}
+            </span>
           </div>
           <FullKeyboard
             onType={(text) => change(value + text)}

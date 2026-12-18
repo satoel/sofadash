@@ -40,6 +40,7 @@ b {
   height: 1080px;
 }
 
+/* Clear of the TV's edges. Every screen goes here, but for those drawn edge to edge (scripts/screen-margins.test.mjs). */
 .screen--apps,
 .screen--settings,
 .screen--city,
@@ -53,7 +54,14 @@ b {
 [class*='screen--setup'],
 .screen--app-menu,
 .screen--source-menu,
-.screen--source-name {
+.screen--source-name,
+.screen--theme-install,
+.screen--jellyfin,
+.screen--jellyfin-sign-in,
+.screen--jellyfin-code,
+.screen--games,
+.screen--moonlight-setup,
+.screen--moonlight-wake {
   box-sizing: border-box;
   padding: var(--space-safe-y) var(--space-safe-x);
 }

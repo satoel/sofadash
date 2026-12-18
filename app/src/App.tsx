@@ -3,6 +3,8 @@ import { AppContext, type AppContextValue } from './app-context';
 import { Backdrop } from './components/Backdrop';
 import { NotificationLayer } from './components/NotificationLayer';
 import { DebugOverlay } from './debug/DebugOverlay';
+import { Deck } from './navigation/Deck';
+import { pageOf } from './navigation/pages';
 import { debugPanel } from './debug/panel';
 import { DEBUG_COMBO, listenCombo, RESET_LOOKS_COMBO } from './input/combos';
 import { createScreensaver } from './input/screensaver';
@@ -37,6 +39,8 @@ import { MoonlightWakeScreen } from './screens/MoonlightWakeScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
 import { PlayerScreen } from './screens/PlayerScreen';
 import { ResetScreen } from './screens/ResetScreen';
+import { ScreenMenuScreen } from './screens/ScreenMenuScreen';
+import { ScreenNameScreen } from './screens/ScreenNameScreen';
 import { ScreensaverScreen } from './screens/ScreensaverScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { SetupScreen } from './screens/SetupScreen';
@@ -64,6 +68,8 @@ const RESTFUL: Array<Route['name']> = [
   'house-order',
   'jellyfin',
   'games',
+  'page',
+  'screen-menu',
 ];
 
 /** Where the rooms of the house are in sight, or one step away. */
@@ -79,6 +85,7 @@ const TYPING: Array<Route['name']> = [
   'jellyfin-sign-in',
   'moonlight-setup',
   'theme-install',
+  'screen-name',
 ];
 /** A notification does not take the keys of somebody who was about to press something else. */
 const SURPRISE_MS = 800;
@@ -275,13 +282,31 @@ export function App({ platform, services }: AppProps) {
         return <InterruptionScreen sourceId={route.sourceId} notification={route.notification} />;
       case 'theme-install':
         return <ThemeInstallScreen key={route.update || ''} update={route.update} />;
+      case 'page': {
+        const page = services.settings.get().screens.own.filter(({ id }) => id === route.id)[0];
+        return page ? <HomeScreen key={page.id} page={page} /> : <HomeScreen key="home" />;
+      }
+      case 'screen-menu':
+        return <ScreenMenuScreen id={route.id} />;
+      case 'screen-name':
+        return <ScreenNameScreen id={route.id} />;
     }
   }
+
+  const page = pageOf(route);
 
   return (
     <AppContext.Provider value={context}>
       <Backdrop />
-      {isResting ? <ScreensaverScreen /> : renderScreen()}
+      {isResting ? (
+        <ScreensaverScreen />
+      ) : page ? (
+        <Deck page={page} section={lastSection.current}>
+          {renderScreen()}
+        </Deck>
+      ) : (
+        renderScreen()
+      )}
       <NotificationLayer />
       {showDebug && <DebugOverlay />}
     </AppContext.Provider>

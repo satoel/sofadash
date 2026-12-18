@@ -17,10 +17,12 @@ import { ModulesSection } from './settings/ModulesSection';
 import { MoonlightSection } from './settings/MoonlightSection';
 import { NotificationsSection } from './settings/NotificationsSection';
 import { ScreensaverSection } from './settings/ScreensaverSection';
+import { ScreensSection } from './settings/ScreensSection';
 import { SystemSection } from './settings/SystemSection';
 
 const SECTIONS = {
   appearance: { title: 'Apariencia y temas', component: AppearanceSection },
+  screens: { title: 'Pantallas', component: ScreensSection },
   hdmi: { title: 'Entradas HDMI', component: HdmiSection },
   house: { title: 'Home Assistant', component: HouseSection },
   jellyfin: { title: 'Jellyfin', component: JellyfinSection },
@@ -35,6 +37,7 @@ const SECTIONS = {
 
 const IDS: SettingsSection[] = [
   'appearance',
+  'screens',
   'hdmi',
   'house',
   'jellyfin',

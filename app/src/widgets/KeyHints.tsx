@@ -1,29 +1,20 @@
+import { useContext } from 'preact/hooks';
 import { t } from '../i18n';
-import { useApp } from '../app-context';
-import { Card } from '../components/Card';
-import { hasRooms } from '../services/home-assistant/rooms';
-import { useStore } from '../services/store';
+import { Tabs } from '../navigation/Deck';
+import { FocusGroup } from '../navigation/FocusGroup';
+import { ScreenContext } from '../navigation/Screen';
 
+/**
+ * The hint, and the tabs of the screens (ADR-017): every layout has them somewhere. The group
+ * spans the whole row, so ← and → from the screen never land on a tab: only ↓ does, and at the
+ * edge they go on to the screen beside.
+ */
 export function KeyHints() {
-  const { goTo, home, settings } = useApp();
-  const showsHouse = hasRooms(useStore(home.store), useStore(settings));
+  const screen = useContext(ScreenContext).name;
   return (
-    <footer class="footer">
+    <FocusGroup focusKey={`${screen}:tabs`} className="footer">
       <span>{t('OK abrir · Mantener OK para editar')}</span>
-      <div class="footer__buttons">
-        {showsHouse && (
-          <Card id="house" className="footer__button" onPress={() => goTo({ name: 'house' })}>
-            {t('Casa')}
-          </Card>
-        )}
-        <Card
-          id="settings"
-          className="footer__button"
-          onPress={() => goTo({ name: 'settings', section: 'appearance' })}
-        >
-          {t('Ajustes')}
-        </Card>
-      </div>
-    </footer>
+      <Tabs />
+    </FocusGroup>
   );
 }

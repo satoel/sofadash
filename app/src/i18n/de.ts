@@ -478,4 +478,11 @@ export const de: Dictionary = {
   '{name} sin llave': '{name} nicht abgeschlossen',
   '{name} sin cerrar': '{name} offen',
   'Puertas cerradas': 'Türen geschlossen',
+  Pantallas: 'Bildschirme',
+  'Pantalla {n}': 'Bildschirm {n}',
+  'Se pasa de una a otra con ← y → desde el borde, o con las pestañas de abajo.':
+    'Mit ← und → am Rand oder mit den Tabs unten wechseln.',
+  Oculta: 'Ausgeblendet',
+  Layout: 'Layout',
+  Columnas: 'Spalten',
 };

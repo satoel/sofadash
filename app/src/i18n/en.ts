@@ -474,4 +474,11 @@ export const en = {
   '{name} sin llave': '{name} unlocked',
   '{name} sin cerrar': '{name} open',
   'Puertas cerradas': 'Doors closed',
+  Pantallas: 'Screens',
+  'Pantalla {n}': 'Screen {n}',
+  'Se pasa de una a otra con ← y → desde el borde, o con las pestañas de abajo.':
+    'Go from one to the next with ← and → from the edge, or with the tabs below.',
+  Oculta: 'Hidden',
+  Layout: 'Layout',
+  Columnas: 'Columns',
 };

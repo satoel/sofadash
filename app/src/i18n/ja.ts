@@ -475,4 +475,11 @@ export const ja: Dictionary = {
   '{name} sin llave': '{name} 解錠中',
   '{name} sin cerrar': '{name} 開いています',
   'Puertas cerradas': 'ドアはすべて閉まっています',
+  Pantallas: '画面',
+  'Pantalla {n}': '画面 {n}',
+  'Se pasa de una a otra con ← y → desde el borde, o con las pestañas de abajo.':
+    '端で ← → を押すか、下のタブで切り替えます。',
+  Oculta: '非表示',
+  Layout: 'レイアウト',
+  Columnas: '列',
 };

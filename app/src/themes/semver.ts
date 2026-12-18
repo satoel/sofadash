@@ -2,7 +2,7 @@
  * The version of the theme API that this Sofadash offers (docs/themes.md). A new widget is a
  * minor change; changing or taking one away is a major one.
  */
-export const THEME_API = '1.0.0';
+export const THEME_API = '1.1.0';
 
 type Version = [number, number, number];
 

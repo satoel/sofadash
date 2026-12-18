@@ -1,3 +1,5 @@
+import type { HomeLayout } from '../layouts/types';
+
 /** A theme is only the looks (docs/themes.md): data, never code. Where things go is a layout. */
 export type TokenTree = { [name: string]: string | number | TokenTree };
 
@@ -11,6 +13,8 @@ export interface ThemeManifest {
   /** Files of the theme. tokens.json if missing. */
   tokens?: string;
   styles?: string[];
+  /** Layouts it brings (ADR-017), each a JSON file like layouts/rows.json. */
+  layouts?: string[];
   preview?: string;
   settings?: ColorSetting[];
   background?: { layers: BackgroundLayer[] };
@@ -34,6 +38,7 @@ export interface Theme {
   css?: string;
   /** Text of its SVG files, by path. */
   assets: Record<string, string>;
+  layouts?: HomeLayout[];
 }
 
 /** A picture of the theme, in stage pixels, and how it moves. The app does the moving. */

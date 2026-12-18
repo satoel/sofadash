@@ -4,9 +4,10 @@
   "version": "1.0.0",
   "author": "ejemplo",
   "description": "Negro de sala de cine con acento dorado y un telón",
-  "sofadashApi": "^1.0",
+  "sofadashApi": "^1.1",
   "tokens": "tokens.json",
   "styles": ["theme.css"],
+  "layouts": ["layouts/cartelera.json"],
   "settings": [
     {
       "id": "accent",

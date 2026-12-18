@@ -4,6 +4,19 @@ Lo que falta verificar en la TU7100. Cada entrega que necesite la tele agrega su
 
 Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (la Host PC IP del Developer Mode es la de la computadora con Apps2Samsung).
 
+## 0.7.0 · Pantallas al costado, pestañas y layouts
+
+Antes: Home Assistant vinculado con ambientes (para que aparezca Casa) y Moonlight prendido (para Juegos de la PC).
+
+- [ ] **Del borde a la de al lado:** en el Inicio, ir a la tarjeta de más a la derecha y apretar →. ¿Pasa a Casa? ¿Y ← desde la de más a la izquierda pasa a Apps? Desde el medio de una fila, ← y → tienen que moverse dentro de la fila, sin cambiar de pantalla.
+- [ ] **Flechas:** ¿se ven a los costados, semitransparentes, con el nombre de la pantalla que viene, sin tapar tarjetas?
+- [ ] **Pestañas:** con ↓ desde la última fila, ¿llega a las pestañas y no a una tarjeta de costado? ¿La pestaña actual se distingue? OK en otra pestaña: ¿cambia de pantalla y el foco sigue en las pestañas?
+- [ ] **Pestañas en las otras pantallas:** en Apps, Casa, Juegos de la PC y Ajustes la barra de pestañas está abajo. ¿Se ve la última fila entera, sin quedar tapada por la barra? En Ajustes: ¿entra el menú de la izquierda entero?
+- [ ] **Muchas pestañas:** con todas las pantallas y 2 o 3 propias, ¿entran las pestañas en una línea?
+- [ ] **Ajustes › Pantallas:** mover Casa antes del Inicio, ocultar Apps, agregar una pantalla, ponerle nombre, elegir módulos y columnas, y probar un layout. ¿Todo se ve al volver, en el orden elegido?
+- [ ] **Layout de un tema:** instalar el tema Cine (o el que tenga layouts) y elegir `ejemplo.cine/cartelera` en el Inicio y en una pantalla propia. Quitar el tema: ¿vuelven a Filas o a sus módulos sin romperse?
+- [ ] **Lo de antes sigue:** Back desde Apps, Casa o Ajustes vuelve al Inicio. Los atajos (↓ ↓ ↑ ↑ → ← → ←) siguen andando. Los menús que se abren desde una tarjeta (mantener OK) no muestran pestañas.
+
 ## 0.6.3 · Margen de las pantallas de Moonlight, Jellyfin y temas
 
 Antes: Moonlight y Jellyfin prendidos en Ajustes.

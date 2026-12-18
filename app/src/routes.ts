@@ -14,6 +14,7 @@ export type SettingsSection =
   | 'clock'
   | 'screensaver'
   | 'keys'
+  | 'screens'
   | 'system';
 
 /** Where an app's menu was opened from. */
@@ -69,7 +70,11 @@ export type Route =
   /** What brought the app back from an input in direct mode. */
   | ({ name: 'interruption' } & Interruption)
   /** With `update`, looks for a newer version of that installed theme. */
-  | { name: 'theme-install'; update?: string };
+  | { name: 'theme-install'; update?: string }
+  /** A screen of the user's own (ADR-017). */
+  | { name: 'page'; id: string }
+  | { name: 'screen-menu'; id: string }
+  | { name: 'screen-name'; id: string };
 
 export const HOME: Route = { name: 'home' };
 
@@ -131,6 +136,10 @@ export function parentOf(route: Route): Route | null {
     case 'moonlight-setup':
     case 'moonlight-wake':
       return { name: 'settings', section: 'moonlight' };
+    case 'screen-menu':
+      return { name: 'settings', section: 'screens' };
+    case 'screen-name':
+      return { ...route, name: 'screen-menu' };
     default:
       return HOME;
   }

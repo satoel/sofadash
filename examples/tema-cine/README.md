@@ -3,6 +3,8 @@
 Un tema de la comunidad para Sofadash, para copiar y cambiar. Es solo datos: JSON, CSS y SVG.
 Cómo funciona cada archivo: [docs/themes.md](../../docs/themes.md).
 
+Trae un layout propio, `layouts/cartelera.json` (API de temas 1.1, Sofadash 0.7.0 o más nueva): una cartelera con reloj, clima y dos filas. Aparece en Ajustes como `ejemplo.cine/cartelera`.
+
 ## Probarlo
 
 1. Copiá esta carpeta a un repositorio tuyo, con `theme.json` en la raíz o en una carpeta.

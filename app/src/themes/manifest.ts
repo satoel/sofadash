@@ -114,6 +114,13 @@ export function validateManifest(manifest: unknown): string[] {
   ) {
     problems.push('styles has to be a list of up to 4 CSS files of the theme');
   }
+  const { layouts } = manifest;
+  if (
+    layouts !== undefined &&
+    (!Array.isArray(layouts) || layouts.length > 4 || !layouts.every((s) => isThemePath(s, 'json')))
+  ) {
+    problems.push('layouts has to be a list of up to 4 JSON files of the theme');
+  }
   checkSettings(manifest.settings, problems);
   checkBackground(manifest.background, problems);
   return problems;

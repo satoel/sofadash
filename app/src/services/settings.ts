@@ -1,6 +1,7 @@
 import { type Language, preferredLanguage } from '../i18n';
 import { defaultLayout } from '../layouts';
 import { defaultTheme } from '../themes';
+import type { ScreensChoices } from '../navigation/pages';
 import type { Tile } from './home-assistant/tiles';
 import type { Dock } from './dock';
 import type { Look, NotificationSound } from './notifications';
@@ -118,6 +119,8 @@ export interface Settings {
     /** What turns the PC on, in Home Assistant. */
     wake: Named | null;
   };
+  /** Their order, which ones show, and the user's own (ADR-017). */
+  screens: ScreensChoices;
 }
 
 /** A game, or anything else that Sunshine streams. */
@@ -185,6 +188,7 @@ export const DEFAULT_SETTINGS: Settings = {
     openWith: 'sofadash',
   },
   moonlight: { enabled: false, host: '', serverUid: '', hostName: '', apps: [], wake: null },
+  screens: { order: null, hidden: [], own: [] },
 };
 
 export interface SettingsService extends Pick<Store<Settings>, 'get' | 'subscribe' | 'set'> {
@@ -234,6 +238,7 @@ export function createSettings(): SettingsService {
     homeAssistant: { ...DEFAULT_SETTINGS.homeAssistant, ...stored.homeAssistant },
     jellyfin: { ...DEFAULT_SETTINGS.jellyfin, ...stored.jellyfin },
     moonlight: { ...DEFAULT_SETTINGS.moonlight, ...stored.moonlight },
+    screens: { ...DEFAULT_SETTINGS.screens, ...stored.screens },
   });
   store.subscribe(() => writeJson('settings', store.get()));
   return {

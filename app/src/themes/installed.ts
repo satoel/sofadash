@@ -3,6 +3,7 @@ import { createStore, type Store } from '../services/store';
 import type { InstalledTheme } from './install';
 import { validateManifest, validateTokens } from './manifest';
 import { satisfies, THEME_API } from './semver';
+import { validateThemeLayouts } from '../layouts/validate';
 import { validateTheme } from './validate';
 
 const STORAGE = 'themes';
@@ -15,6 +16,7 @@ function stillValid(entry: InstalledTheme): boolean {
       !validateManifest(theme.manifest).length &&
       !validateTokens(theme.tokens).length &&
       !validateTheme(theme).length &&
+      !validateThemeLayouts(theme.layouts).length &&
       satisfies(theme.manifest.sofadashApi, THEME_API)
     );
   } catch (error) {

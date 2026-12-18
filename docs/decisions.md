@@ -168,3 +168,28 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
   - El paquete bajó a 141 KB antes de sumar el modo ambiente.
   - Al actualizar `@noriginmedia/norigin-spatial-navigation` hay que revisar qué importa de `lodash-es`: si pide una función que falta, el build falla en vez de fallar en la tele.
   - Tiene sus pruebas en `lodash.test.ts`.
+
+## ADR-017 · Interfaz modular: pantallas laterales, pestañas y layouts por pantalla
+
+- **Fecha:** 2026-12-18. **Estado:** aceptada, a probar en la tele.
+- **Contexto:**
+  - Se pidió recorrer pantallas con izquierda y derecha, con flechas semitransparentes en los bordes, que los botones de abajo (Casa, Ajustes) sean pestañas, que cada pantalla tenga su layout y poder agregar pantallas.
+  - Dentro de cada pantalla, izquierda y derecha ya mueven el foco entre tarjetas.
+  - La 0.6.2 pesa 141,9 de 150 KB (RNF-04): queda poco lugar.
+- **Decisión:**
+  - **Una sola lista.** Las pantallas laterales y las pestañas son lo mismo: una pestaña es una pantalla y la marcada dice dónde estás. La lista tiene Inicio, Apps, Casa, Jellyfin, Juegos y las pantallas propias, en el orden que elija el usuario, y Ajustes siempre al final, sin moverse.
+  - **Orden de fábrica:** Apps, Jellyfin, Inicio, Casa, Juegos, Ajustes. Inicio queda en el medio. Jellyfin, Juegos y Casa aparecen solo si están prendidos, como hasta ahora.
+  - **Cambiar de pantalla:** con ← o → solo cuando el foco ya está en el borde, es decir, cuando la navegación espacial no encuentra otra tarjeta hacia ese lado. Con OK en una pestaña, y el foco se queda en las pestañas. Back en cualquier pantalla de la lista vuelve al Inicio, y en el Inicio cierra Sofadash, como antes.
+  - **Cómo se detecta el borde:** sin escuchar teclas aparte. La pantalla es un límite de foco solo hacia arriba y deja salir ←, → y ↓ hacia un grupo `deck` que la envuelve. Ese grupo decide con el `nextFocusResolver` de norigin: ← y → cambian de pantalla; ↓ baja a las pestañas cuando la pantalla no las tiene adentro.
+  - **Flechas:** a los costados, a media altura, semitransparentes y con el nombre de la pantalla de al lado. Solo aparecen si hay una pantalla para ese lado. No toman el foco.
+  - **Dónde van las pestañas:** en las pantallas con layout (Inicio y las propias), en el widget `keyhints`, donde lo puso el layout. En Apps, Casa, Jellyfin, Juegos y Ajustes, en una barra abajo, en el mismo lugar que el pie del Inicio.
+  - **Pantallas propias** (hasta 6), en Ajustes › Pantallas: nombre, y o bien un layout (Filas, Grilla o uno que traiga un tema) o bien una grilla de módulos de 1 a 3 columnas. Los módulos son widgets del catálogo con una configuración fija (reloj, clima, casa, escenas, estado de la casa, entradas, apps, Jellyfin y juegos). Los anchos (filas de tarjetas) van solos en su fila. Cada módulo una sola vez por pantalla, porque las tarjetas repetidas tendrían el mismo id de foco.
+  - **Temas:** `theme.json` puede traer `layouts` (hasta 4 archivos con la misma forma que `layouts/*.json`). Se validan con las mismas reglas que los layouts incluidos, en la tele y en `npm run validate-theme`. Aparecen para elegir en el Inicio y en las pantallas propias, con el nombre del tema. Elegir el tema no cambia el layout: siguen yendo por separado (ADR-011). La API de temas pasa a 1.1.0 (algo nuevo y opcional).
+  - **Peso:** sin dependencias nuevas. Las pantallas existentes no cambian por dentro: el `deck` las envuelve.
+- **Consecuencias:**
+  - Se cierra lo que ADR-011 dejaba pendiente: la comunidad puede compartir layouts, dentro de un tema.
+  - El Inicio pierde los botones Casa y Ajustes del pie: ahora son pestañas, con todas las demás pantallas.
+  - Apps, Casa, Jellyfin, Juegos y Ajustes quedan 72 px más bajas para dejar lugar a la barra.
+  - La configuración suma `screens` (orden, ocultas y propias). No cambia `configVersion`: lo que falta se completa con lo de fábrica.
+  - Si se quita el tema que traía el layout de una pantalla, esa pantalla vuelve a Filas (el Inicio) o a sus módulos (las propias).
+  - Riesgo: pasar de pantalla monta la pantalla nueva entera. En la TU7100 hay que medir que no tarde (RNF-02). Si tarda, se puede mantener montadas las de al lado.

@@ -464,4 +464,11 @@ export const zh: Dictionary = {
   '{name} sin llave': '{name} 未上锁',
   '{name} sin cerrar': '{name} 未关',
   'Puertas cerradas': '门已全关',
+  Pantallas: '屏幕',
+  'Pantalla {n}': '屏幕 {n}',
+  'Se pasa de una a otra con ← y → desde el borde, o con las pestañas de abajo.':
+    '在边缘按 ← → 或用下方的标签切换。',
+  Oculta: '已隐藏',
+  Layout: '布局',
+  Columnas: '列数',
 };

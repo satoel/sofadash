@@ -1,6 +1,6 @@
 # Sofadash — especificación
 
-Versión de la especificación: 2026-12-09. Nombre: ver `docs/naming.md`. Diseño: `design/`.
+Versión de la especificación: 2026-12-18. Nombre: ver `docs/naming.md`. Diseño: `design/`.
 
 ## Qué es
 
@@ -31,6 +31,10 @@ Todo se maneja con el control remoto. Es un proyecto de código abierto (MIT) pa
 | Ajustes · Apariencia y temas | `07-ajustes-temas.png` | Temas instalados, instalar tema, ajustes del tema |
 | Ajustes · Avisos | `08-ajustes-avisos.png` | Tamaño, posición, transparencia y duración de los avisos, con vista previa |
 | Ajustes · Home Assistant | `09-ajustes-home-assistant.png` | Interruptor general, funciones que se prenden y apagan, qué se muestra y en qué orden |
+| Inicio con pestañas | `design/renders/0.7.0-inicio.svg` | Flechas a los costados y una pestaña por pantalla, dibujo a mano |
+| Ajustes · Pantallas | `design/renders/0.7.0-pantallas.svg` | Orden de las pantallas, cuáles se ven, pantallas propias con su layout o sus módulos |
+
+Desde la 0.7.0 (ADR-017), Inicio, Apps, Casa, Jellyfin, Juegos, las pantallas propias y Ajustes forman una sola lista. Se recorre con ← y → desde el borde de cada pantalla, o con las pestañas de abajo. Las demás (menús, teclados, cámaras, reproductor) se abren encima, como antes.
 
 ## Requerimientos funcionales
 
@@ -73,6 +77,9 @@ Prioridad: **Debe**, **Debería**, **Podría**. Versión en la que entra. Misma 
 | RF-30 | Avisos desde cualquier automatización de Home Assistant con el evento `<slug>_notify` (título, texto, imagen, prioridad, duración, tag) | Debe | 0.5 |
 | RF-31 | Temperatura actual, estado, máxima y mínima de la ciudad elegida en el Inicio, en Celsius o Fahrenheit, sin Home Assistant | Debe | 0.2.1 |
 | RF-32 | Reloj de 12 o 24 horas | Debe | 0.2.1 |
+| RF-37 | Pantallas laterales: ← y → en el borde pasan a la pantalla de al lado, con flechas semitransparentes que avisan que hay otra; las pestañas de abajo son las mismas pantallas, con la actual marcada | Debe | 0.7.0 |
+| RF-38 | Ordenar y ocultar pantallas, y agregar pantallas propias con un layout o una grilla de módulos de 1 a 3 columnas, desde Ajustes › Pantallas; Ajustes queda siempre al final | Debe | 0.7.0 |
+| RF-39 | Los temas de la comunidad pueden traer layouts, validados como los incluidos y por `npm run validate-theme` | Debería | 0.7.0 |
 | RF-33 | Una entrada sin imagen para mostrar (sin señal o con la vista previa apagada) ocupa lo mismo que una app; crece solo cuando hay video | Debe | 0.3.0 |
 
 ## Requerimientos no funcionales
@@ -136,6 +143,7 @@ La versión 0.4 (fase 2) también:
 | 0.6.1 | Avisos en HDMI directo (RF-18): el servicio mira Home Assistant y trae Sofadash al frente con la cámara y la entrada en un recuadro | Hecha, a probar en la tele |
 | 0.6.2 | Modo ambiente con luces y puertas (RF-20, RF-29), revisión de código y 8 KB menos de paquete | Hecha, a probar en la tele |
 | 0.6.3 | Arreglo: margen de la tele en Moonlight, Jellyfin, juegos y temas; teclado y botón Siguiente en su lugar | Hecha, a probar en la tele |
+| 0.7.0 | Interfaz modular (ADR-017): pantallas laterales con flechas y pestañas (RF-37), pantallas propias con layout o módulos (RF-38), layouts en los temas (RF-39) | Hecha, a probar en la tele |
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

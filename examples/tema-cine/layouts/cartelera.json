@@ -1,0 +1,30 @@
+{
+  "id": "cartelera",
+  "name": "Cartelera",
+  "home": {
+    "type": "column",
+    "padding": "safe",
+    "justify": "between",
+    "children": [
+      {
+        "type": "row",
+        "justify": "between",
+        "children": [
+          { "widget": "clock", "variant": "compact", "props": { "date": true } },
+          { "widget": "weather", "variant": "compact" }
+        ]
+      },
+      {
+        "widget": "launcher.row",
+        "variant": "tiles",
+        "props": { "title": "En cartel", "sources": ["jellyfin", "moonlight", "pinned", "allApps"] }
+      },
+      {
+        "widget": "launcher.row",
+        "variant": "tiles",
+        "props": { "title": "Entradas", "sources": ["hdmi"] }
+      },
+      { "widget": "keyhints", "variant": "bar" }
+    ]
+  }
+}

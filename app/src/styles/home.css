@@ -62,11 +62,6 @@
   font-size: 20px;
   color: var(--color-text-muted);
 }
-.footer__button {
-  padding: 8px 28px;
-  border-radius: var(--radius-pill);
-  color: var(--color-text);
-}
 /* The inputs, and under them the apps across the whole screen. */
 .launcher__inputs {
   display: flex;
@@ -119,11 +114,4 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--color-text-soft);
-}
-
-.footer__buttons {
-  display: flex;
-}
-.footer__buttons > * + * {
-  margin-left: 16px;
 }

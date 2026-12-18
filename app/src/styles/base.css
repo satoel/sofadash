@@ -61,7 +61,9 @@ b {
 .screen--jellyfin-code,
 .screen--games,
 .screen--moonlight-setup,
-.screen--moonlight-wake {
+.screen--moonlight-wake,
+.screen--screen-menu,
+.screen--screen-name {
   box-sizing: border-box;
   padding: var(--space-safe-y) var(--space-safe-x);
 }

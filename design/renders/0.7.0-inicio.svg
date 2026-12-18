@@ -1,0 +1,23 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080' viewBox='0 0 1920 1080' font-family='Inter, DejaVu Sans, sans-serif'>
+<rect width='1920' height='1080' fill='#0B0C0E'/>
+<text x='96' y='150' font-size='96' font-weight='300' fill='#F3F4F6'>21:40</text><text x='96' y='196' font-size='26' fill='#9AA0A8'>Viernes 18 de diciembre · 24° despejado</text>
+<text x='96' y='290' font-size='20' font-weight='600' letter-spacing='3' fill='#8B929B'>ESCENAS</text>
+<rect x='96' y='312' width='230' height='64' rx='32' fill='#15171B' stroke='#1F2227' stroke-width='2'/><text x='211' y='352' font-size='22' fill='#F3F4F6' text-anchor='middle'>Película</text>
+<rect x='346' y='312' width='230' height='64' rx='32' fill='#15171B' stroke='#1F2227' stroke-width='2'/><text x='461' y='352' font-size='22' fill='#F3F4F6' text-anchor='middle'>Cena</text>
+<rect x='596' y='312' width='230' height='64' rx='32' fill='#15171B' stroke='#1F2227' stroke-width='2'/><text x='711' y='352' font-size='22' fill='#F3F4F6' text-anchor='middle'>Todo apagado</text>
+<text x='96' y='470' font-size='20' font-weight='600' letter-spacing='3' fill='#8B929B'>APPS</text>
+<rect x='96' y='492' width='272' height='154' rx='22' fill='#15171B' stroke='#F3F4F6' stroke-width='3'/><rect x='120' y='516' width='64' height='64' rx='14' fill='#2A2D33'/><text x='120' y='624' font-size='22' fill='#F3F4F6'>YouTube</text>
+<rect x='388' y='492' width='272' height='154' rx='22' fill='#15171B' stroke='#1F2227' stroke-width='2'/><rect x='412' y='516' width='64' height='64' rx='14' fill='#2A2D33'/><text x='412' y='624' font-size='22' fill='#F3F4F6'>Netflix</text>
+<rect x='680' y='492' width='272' height='154' rx='22' fill='#15171B' stroke='#1F2227' stroke-width='2'/><rect x='704' y='516' width='64' height='64' rx='14' fill='#2A2D33'/><text x='704' y='624' font-size='22' fill='#F3F4F6'>Jellyfin</text>
+<rect x='972' y='492' width='272' height='154' rx='22' fill='#15171B' stroke='#1F2227' stroke-width='2'/><rect x='996' y='516' width='64' height='64' rx='14' fill='#2A2D33'/><text x='996' y='624' font-size='22' fill='#F3F4F6'>Spotify</text>
+<rect x='1264' y='492' width='272' height='154' rx='22' fill='#15171B' stroke='#1F2227' stroke-width='2'/><rect x='1288' y='516' width='64' height='64' rx='14' fill='#2A2D33'/><text x='1288' y='624' font-size='22' fill='#F3F4F6'>HDMI 1</text>
+<rect x='1556' y='492' width='272' height='154' rx='22' fill='#15171B' stroke='#1F2227' stroke-width='2'/><rect x='1580' y='516' width='64' height='64' rx='14' fill='#2A2D33'/><text x='1580' y='624' font-size='22' fill='#F3F4F6'>Navegador</text>
+<line x1='96' y1='940' x2='1824' y2='940' stroke='#1F2227' stroke-width='1'/><text x='96' y='992' font-size='20' fill='#9AA0A8'>OK abrir · Mantener OK para editar</text>
+<rect x='900' y='962' width='104' height='46' rx='23' fill='none' /><text x='952.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Apps</text>
+<rect x='1016' y='962' width='152' height='46' rx='23' fill='none' /><text x='1092.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Jellyfin</text>
+<rect x='1180' y='962' width='128' height='46' rx='23' fill='#15171B' /><text x='1244.0' y='992' font-size='20' fill='#F3F4F6' text-anchor='middle'>Inicio</text>
+<rect x='1320' y='962' width='104' height='46' rx='23' fill='none' /><text x='1372.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Casa</text>
+<rect x='1436' y='962' width='236' height='46' rx='23' fill='none' /><text x='1554.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Juegos de la PC</text>
+<rect x='1684' y='962' width='140' height='46' rx='23' fill='none' /><text x='1754.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Ajustes</text>
+<g opacity='.35'><text x='40' y='560' font-size='96' fill='#F3F4F6' text-anchor='start'>‹</text><text x='40' y='600' font-size='20' fill='#F3F4F6' text-anchor='start'>Jellyfin</text></g><g opacity='.35'><text x='1880' y='560' font-size='96' fill='#F3F4F6' text-anchor='end'>›</text><text x='1880' y='600' font-size='20' fill='#F3F4F6' text-anchor='end'>Casa</text></g>
+<text x='960' y='1060' font-size='16' fill='#4A4F57' text-anchor='middle'>Dibujo a mano, no captura · Sofadash 0.7.0 · Inicio con flechas y pestañas</text></svg>

@@ -1,0 +1,26 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080' viewBox='0 0 1920 1080' font-family='Inter, DejaVu Sans, sans-serif'>
+<rect width='1920' height='1080' fill='#0B0C0E'/>
+<text x='96' y='96' font-size='22' fill='#8B929B'>Inicio  /  Ajustes</text><text x='96' y='160' font-size='56' font-weight='600' fill='#F3F4F6'>Pantallas</text>
+<text x='120' y='258' font-size='24' fill='#9AA0A8'>Apariencia y temas</text>
+<rect x='96' y='292' width='340' height='68' rx='18' fill='#15171B'/><text x='120' y='334' font-size='24' fill='#F3F4F6'>Pantallas</text>
+<text x='120' y='410' font-size='24' fill='#9AA0A8'>Entradas HDMI</text>
+<text x='120' y='486' font-size='24' fill='#9AA0A8'>Home Assistant</text>
+<text x='120' y='562' font-size='24' fill='#9AA0A8'>Apps y dock</text>
+<text x='120' y='638' font-size='24' fill='#9AA0A8'>Avisos</text>
+<text x='120' y='714' font-size='24' fill='#9AA0A8'>Sistema</text>
+<text x='500' y='236' font-size='20' font-weight='600' letter-spacing='3' fill='#8B929B'>PANTALLAS</text><text x='500' y='276' font-size='22' fill='#9AA0A8'>Se pasa de una a otra con ← y → desde el borde, o con las pestañas de abajo.</text>
+<rect x='500' y='304' width='1324' height='72' rx='18' fill='#15171B' stroke='#1F2227' stroke-width='2'/><text x='530' y='350' font-size='24' fill='#F3F4F6'>Apps</text><text x='1794' y='350' font-size='22' fill='#9AA0A8' text-anchor='end'>Lugar 1 de 7</text>
+<rect x='500' y='388' width='1324' height='72' rx='18' fill='#15171B' stroke='#1F2227' stroke-width='2'/><text x='530' y='434' font-size='24' fill='#F3F4F6'>Jellyfin</text><text x='760' y='434' font-size='20' fill='#8B929B'>Oculta</text><text x='1794' y='434' font-size='22' fill='#9AA0A8' text-anchor='end'>Lugar 2 de 7</text>
+<rect x='500' y='472' width='1324' height='72' rx='18' fill='#15171B' stroke='#1F2227' stroke-width='2'/><text x='530' y='518' font-size='24' fill='#F3F4F6'>Inicio</text><text x='1794' y='518' font-size='22' fill='#9AA0A8' text-anchor='end'>Lugar 3 de 7</text>
+<rect x='500' y='556' width='1324' height='72' rx='18' fill='#15171B' stroke='#1F2227' stroke-width='2'/><text x='530' y='602' font-size='24' fill='#F3F4F6'>Casa</text><text x='1794' y='602' font-size='22' fill='#9AA0A8' text-anchor='end'>Lugar 4 de 7</text>
+<rect x='500' y='640' width='1324' height='72' rx='18' fill='#15171B' stroke='#1F2227' stroke-width='2'/><text x='530' y='686' font-size='24' fill='#F3F4F6'>Juegos de la PC</text><text x='1794' y='686' font-size='22' fill='#9AA0A8' text-anchor='end'>Lugar 5 de 7</text>
+<rect x='500' y='724' width='1324' height='72' rx='18' fill='#15171B' stroke='#F3F4F6' stroke-width='3'/><text x='530' y='770' font-size='24' fill='#F3F4F6'>Cocina</text><text x='1794' y='770' font-size='22' fill='#9AA0A8' text-anchor='end'>Lugar 6 de 7</text>
+<rect x='500' y='808' width='1324' height='72' rx='18' fill='none' stroke='#1F2227' stroke-width='2' stroke-dasharray='8 8'/><text x='530' y='854' font-size='24' fill='#F3F4F6'>Agregar</text><text x='1794' y='854' font-size='22' fill='#9AA0A8' text-anchor='end'>Pantalla 2</text>
+<line x1='96' y1='940' x2='1824' y2='940' stroke='#1F2227' stroke-width='1'/><rect x='924' y='962' width='104' height='46' rx='23' fill='none' /><text x='976.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Apps</text>
+<rect x='1040' y='962' width='128' height='46' rx='23' fill='none' /><text x='1104.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Inicio</text>
+<rect x='1180' y='962' width='104' height='46' rx='23' fill='none' /><text x='1232.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Casa</text>
+<rect x='1296' y='962' width='236' height='46' rx='23' fill='none' /><text x='1414.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Juegos de la PC</text>
+<rect x='1544' y='962' width='128' height='46' rx='23' fill='none' /><text x='1608.0' y='992' font-size='20' fill='#9AA0A8' text-anchor='middle'>Cocina</text>
+<rect x='1684' y='962' width='140' height='46' rx='23' fill='#15171B' /><text x='1754.0' y='992' font-size='20' fill='#F3F4F6' text-anchor='middle'>Ajustes</text>
+<g opacity='.35'><text x='40' y='560' font-size='96' fill='#F3F4F6' text-anchor='start'>‹</text><text x='40' y='600' font-size='20' fill='#F3F4F6' text-anchor='start'>Cocina</text></g>
+<text x='960' y='1060' font-size='16' fill='#4A4F57' text-anchor='middle'>Dibujo a mano, no captura · Sofadash 0.7.0 · Ajustes › Pantallas, con una pantalla propia</text></svg>

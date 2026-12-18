@@ -102,9 +102,26 @@ Contenedores: `column`, `row`, `grid` (con `columns`), `stack` (capas superpuest
 
 `gap` es una propiedad del layout, no CSS: el renderizador la aplica con márgenes, porque Chromium M69 no soporta `gap` en flexbox.
 
-Límites: profundidad máxima 8, hasta 60 nodos por layout. El Inicio tiene que incluir el widget `keyhints`, que es la entrada a Ajustes: sin él no se podría cambiar de tema.
+Límites: profundidad máxima 8, hasta 60 nodos por layout. El Inicio tiene que incluir el widget `keyhints`: desde la 0.7.0 dibuja las pestañas de las pantallas, que son la entrada a Ajustes y a las demás pantallas. Sin él no se podría cambiar de tema.
 
-## Catálogo de widgets (API de temas 1.0)
+### Layouts de un tema (API 1.1)
+
+Desde la 0.7.0 un tema puede traer hasta 4 layouts propios (ADR-017), en `theme.json`:
+
+```json
+"sofadashApi": "^1.1",
+"layouts": ["layouts/cartelera.json"]
+```
+
+Cada archivo tiene `id` (letras, números, `-` y `_`, hasta 32), `name` (hasta 40) y `home`, con las mismas reglas que los incluidos. Solo puede usar los widgets que Sofadash ya dibuja hoy: `clock`, `weather`, `ha.status`, `house.summary`, `scenes`, `launcher.row`, `launcher.grid` y `keyhints`. Se valida al instalar, al arrancar y en `npm run validate-theme`.
+
+Una vez instalado, el layout aparece como `id-del-tema/id-del-layout` en Ajustes › Apariencia y temas (para el Inicio) y en Ajustes › Pantallas (para una pantalla propia). Si se quita el tema, esas pantallas vuelven al layout Filas o a sus módulos.
+
+### Pantallas propias
+
+En Ajustes › Pantallas se ordenan y se ocultan las pantallas (Inicio no se oculta y Ajustes va siempre al final) y se agregan hasta 6 pantallas propias. Cada una usa un layout (incluido o de un tema) o "Módulos": se eligen los widgets y de 1 a 3 columnas, y Sofadash arma la grilla con las pestañas abajo.
+
+## Catálogo de widgets (API de temas 1.1)
 
 | Widget | Qué muestra | Variantes |
 |---|---|---|
@@ -122,7 +139,7 @@ Límites: profundidad máxima 8, hasta 60 nodos por layout. El Inicio tiene que 
 | `tizenbrew.modules` | Módulos de TizenBrew. Pendiente: hoy se muestran como apps en `launcher.*` | `tiles`, `list` |
 | `nowplaying` | Lo que suena (Spotify u otro `media_player`) | `bar`, `card` |
 | `cameras` | Una o varias cámaras | `single`, `grid` |
-| `keyhints` | Ayuda de uso y acceso a Ajustes | `bar` |
+| `keyhints` | Ayuda de uso y las pestañas de las pantallas (Ajustes incluida) | `bar` |
 
 Reglas de los widgets:
 
@@ -148,9 +165,9 @@ Desde la 0.6.0, en Ajustes › Apariencia y temas › Instalar tema (ADR-014).
   - Un enlace de GitHub (`github.com/usuario/repo`, o `…/tree/tag/carpeta`), que se lee igual que lo anterior.
   - Un enlace a un `.zip` (4 MB como máximo). Adentro, el `theme.json` menos profundo marca la raíz del tema.
   - Un enlace a la carpeta donde está `theme.json`, en cualquier servidor que deje leer los archivos desde otra página (CORS).
-- **Qué se baja:** solo lo que nombra `theme.json`: `tokens.json`, los CSS de `styles` y los SVG del fondo. No se pide nada más, ni `preview.png` (el selector dibuja una muestra con los tokens).
+- **Qué se baja:** solo lo que nombra `theme.json`: `tokens.json`, los CSS de `styles`, los SVG del fondo y los JSON de `layouts`. No se pide nada más, ni `preview.png` (el selector dibuja una muestra con los tokens).
 - **Validación al instalar:** el mismo validador para todo, en la tele y en `npm run validate-theme`:
-  - `theme.json`: `id` como `autor.nombre` (minúsculas, números y guiones), nombre y autor de 40 caracteres o menos, `version` `x.y.z`, `sofadashApi` compatible con la API de la tele (hoy 1.0.0), rutas dentro del tema (sin `..`), hasta 4 CSS, 6 opciones y 12 capas de fondo.
+  - `theme.json`: `id` como `autor.nombre` (minúsculas, números y guiones), nombre y autor de 40 caracteres o menos, `version` `x.y.z`, `sofadashApi` compatible con la API de la tele (hoy 1.1.0), rutas dentro del tema (sin `..`), hasta 4 CSS, 6 opciones, 12 capas de fondo y 4 layouts.
   - El autor `sofadash` es de los temas incluidos: un tema de la comunidad no puede usarlo.
   - `tokens.json`: obligatorio, nombres simples, nada que traiga cosas de afuera (`url(`, `@`, `\`, `!important`, `<`, `;`…).
   - Contraste, CSS permitido y fondo, como los temas incluidos.

@@ -1,0 +1,71 @@
+/* The screens side by side (ADR-017): arrows at the sides, tabs at the bottom. */
+.deck {
+  position: relative;
+  height: 1080px;
+}
+.deck__arrow {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 64px;
+  margin-top: -48px;
+  font-size: 18px;
+  text-align: center;
+  color: var(--color-text);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.deck__arrow b {
+  font-size: 64px;
+  line-height: 64px;
+}
+.deck__arrow--left {
+  left: 8px;
+}
+.deck__arrow--right {
+  right: 8px;
+}
+.deck__bar {
+  position: absolute;
+  left: var(--space-safe-x);
+  right: var(--space-safe-x);
+  bottom: var(--space-safe-y);
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+.tabs {
+  display: flex;
+}
+.tabs > * + * {
+  margin-left: 12px;
+}
+.tab {
+  padding: 8px 24px;
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: 20px;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+.tab.is-current:not(.is-focused) {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+/* What the tabs take, off the height of the screens that scroll. */
+.deck--bar .apps,
+.deck--bar .scroll,
+.deck--bar .media,
+.deck--bar .games {
+  height: 728px;
+}
+.deck--bar .settings__section {
+  margin-bottom: 4px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}

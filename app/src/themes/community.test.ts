@@ -17,6 +17,8 @@ import cineTokens from '../../../examples/tema-cine/tokens.json?raw';
 import cineCss from '../../../examples/tema-cine/theme.css?raw';
 import cineTelon from '../../../examples/tema-cine/assets/telon.svg?raw';
 import cineLuz from '../../../examples/tema-cine/assets/luz.svg?raw';
+import cineCartelera from '../../../examples/tema-cine/layouts/cartelera.json?raw';
+import { allLayouts, findLayout } from '../layouts';
 
 /** The example theme in examples/tema-cine, as it would be published. */
 const example: Record<string, string> = {
@@ -25,6 +27,7 @@ const example: Record<string, string> = {
   'theme.css': cineCss,
   'assets/telon.svg': cineTelon,
   'assets/luz.svg': cineLuz,
+  'layouts/cartelera.json': cineCartelera,
 };
 const reader = (files: Record<string, string>) => async (path: string) =>
   path in files ? files[path]! : null;
@@ -286,4 +289,36 @@ test('finds a newer tag of a theme installed from GitHub', async () => {
   expect(await newerTag(from('1.1.0'), fetcher)).toBeNull();
   // A branch has no newer version to compare with.
   expect(await newerTag(from('main'), fetcher)).toBeNull();
+});
+
+test('a theme brings its layouts, checked like those that come with Sofadash', async () => {
+  const theme = await readTheme(reader(example));
+  expect(theme.layouts!.map(({ id }) => id)).toEqual(['cartelera']);
+  expect(saveTheme({ theme, source: { kind: 'folder', url: 'x' }, installedAt: 0 })).toBe(true);
+  expect(allLayouts().map(({ id }) => id)).toEqual(['rows', 'grid', 'ejemplo.cine/cartelera']);
+  expect(findLayout('ejemplo.cine/cartelera').name).toBe('Cartelera');
+  // Without its theme, the screen that used it goes back to the usual one.
+  removeTheme('ejemplo.cine');
+  expect(findLayout('ejemplo.cine/cartelera').id).toBe('rows');
+});
+
+test.each([
+  ['a layout without the way to the other screens', { widget: 'clock' }, /keyhints/],
+  [
+    'a layout with a widget nobody knows',
+    { type: 'column', children: [{ widget: 'x' }, { widget: 'keyhints' }] },
+    /Unknown widget/,
+  ],
+])('refuses %s', async (_name, home, problem) => {
+  const layout = JSON.stringify({ id: 'mala', name: 'Mala', home });
+  const error = await failure(readTheme(reader({ ...example, 'layouts/cartelera.json': layout })));
+  expect(error.problems.join(' ')).toMatch(problem);
+});
+
+test('refuses more than 4 layouts, or one outside the theme', () => {
+  const manifest = JSON.parse(example['theme.json']!);
+  expect(validateManifest({ ...manifest, layouts: ['../x.json'] })).toEqual([
+    'layouts has to be a list of up to 4 JSON files of the theme',
+  ]);
+  expect(validateManifest({ ...manifest, layouts: Array(5).fill('a.json') })).toHaveLength(1);
 });

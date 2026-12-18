@@ -2,6 +2,16 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.7.0 · 2026-12-18
+
+- Pantallas al costado: Apps, Jellyfin, Inicio, Casa, Juegos de la PC, las pantallas propias y Ajustes quedan una al lado de la otra, con el Inicio en el medio y Ajustes al final. Con ← o → desde el borde de una pantalla se pasa a la de al lado. En los bordes flotan flechas semitransparentes con el nombre de la pantalla que viene (ADR-017).
+- Pestañas: los botones de abajo (antes Casa y Ajustes) ahora son una pestaña por pantalla, con la actual marcada. Se llega con ↓; con OK se cambia de pantalla y el foco queda en las pestañas, para seguir saltando.
+- Ajustes › Pantallas: cambiar el orden, ocultar pantallas (menos el Inicio) y agregar hasta 6 pantallas propias. Cada una tiene nombre y usa un layout o "Módulos" (reloj, clima, estado de la conexión, casa, escenas, apps en fila o en grilla, de 1 a 3 columnas).
+- Layouts en los temas (API de temas 1.1): un tema puede traer hasta 4 layouts, validados al instalar y con `npm run validate-theme`. Se pueden usar en el Inicio y en las pantallas propias. El tema de ejemplo Cine trae uno.
+- Incluye el arreglo de la 0.6.3 (teclado y botón Siguiente de Moonlight).
+- Más pruebas (411). El paquete pesa 145,4 KB comprimido, de 150.
+- Falta probarlo en la tele: ver `docs/tv-checklist.md`. El dibujo de las pantallas en `design/renders/` es a mano, no una captura.
+
 ## 0.6.3 · 2026-12-18
 
 - Arreglo: las pantallas de Moonlight (buscar la PC y elegir cómo prenderla), Jellyfin (entrar y el código de Quick Connect), los juegos de la PC y la de escribir la dirección de un tema quedaban pegadas al borde de la tele. Por eso el teclado se cortaba a la izquierda aunque sobraba lugar, y el botón Siguiente se estiraba hasta el borde derecho. Ahora respetan el mismo margen que Ajustes.

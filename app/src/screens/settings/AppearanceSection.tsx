@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 import { useApp } from '../../app-context';
 import { Card } from '../../components/Card';
 import { Icon } from '../../components/Icon';
-import { findLayout, layouts } from '../../layouts';
+import { allLayouts, findLayout } from '../../layouts';
 import type { ThemeChoices } from '../../services/settings';
 import { useStore } from '../../services/store';
 import { allThemes, defaultTheme, findTheme, type Theme } from '../../themes';
@@ -131,13 +131,13 @@ export function LayoutPicker() {
   const current = findLayout(useStore(settings).layout.id);
   return (
     <div class="layouts">
-      {layouts.map((layout) => (
+      {allLayouts().map((layout) => (
         <PickCard
           key={layout.id}
           id={`layout:${layout.id}`}
           className="layout-card"
           name={layout.name}
-          on={layout === current}
+          on={layout.id === current.id}
           onPress={() => settings.update('layout', { id: layout.id })}
         >
           <LayoutPreview layout={layout} />

@@ -3,7 +3,9 @@ import { type Fetch, fetchWithin } from '../services/async';
 import { validateManifest, validateTokens } from './manifest';
 import { compareVersions, parseVersion, satisfies, THEME_API } from './semver';
 import { githubFolder, type ThemeSource, VERSIONS_API } from './source';
+import type { HomeLayout } from '../layouts/types';
 import type { Theme, ThemeManifest, TokenTree } from './types';
+import { validateThemeLayouts } from '../layouts/validate';
 import { validateTheme } from './validate';
 
 /** docs/themes.md: everything a theme brings, together. */
@@ -99,11 +101,17 @@ export async function readTheme(read: Reader): Promise<Theme> {
   for (const { src } of theme.background ? theme.background.layers : []) {
     if (!(src in assets)) assets[src] = await file(src);
   }
+  const layouts: HomeLayout[] = [];
+  for (const path of theme.layouts || [])
+    layouts.push(parseJson(await file(path), path) as HomeLayout);
+  const layoutProblems = validateThemeLayouts(layouts);
+  if (layoutProblems.length) throw new ThemeError('invalid', layoutProblems);
   const built: Theme = {
     manifest: theme,
     tokens: tokens as TokenTree,
     css: styles.length ? styles.join('\n') : undefined,
     assets,
+    ...(layouts.length && { layouts }),
   };
   const looks = validateTheme(built);
   if (looks.length) throw new ThemeError('invalid', looks);

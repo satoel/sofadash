@@ -473,4 +473,11 @@ export const ru: Dictionary = {
   '{name} sin llave': '{name}: не заперто',
   '{name} sin cerrar': '{name}: открыто',
   'Puertas cerradas': 'Двери закрыты',
+  Pantallas: 'Экраны',
+  'Pantalla {n}': 'Экран {n}',
+  'Se pasa de una a otra con ← y → desde el borde, o con las pestañas de abajo.':
+    'Переход — стрелками ← и → у края или вкладками внизу.',
+  Oculta: 'Скрыт',
+  Layout: 'Макет',
+  Columnas: 'Столбцы',
 };

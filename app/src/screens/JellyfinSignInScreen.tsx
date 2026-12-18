@@ -4,7 +4,7 @@ import { t, trail } from '../i18n';
 import { Screen } from '../navigation/Screen';
 import { jellyfinAddress } from '../services/jellyfin/api';
 import type { QuickConnect } from '../services/jellyfin';
-import { describe } from '../platform/linker';
+import { describe } from '../services/errors';
 import { type FormField, FormScreen } from './FormScreen';
 import { ScreenHeader } from './ScreenHeader';
 import { Action } from './settings/controls';

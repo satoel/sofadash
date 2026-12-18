@@ -2,6 +2,15 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.6.2 · 2026-12-18
+
+- Modo ambiente con la casa: el protector de pantalla muestra abajo a la izquierda las luces encendidas por ambiente (hasta tres) y las puertas, ventanas o cerraduras que quedaron abiertas, o "Puertas cerradas". Abajo dice "Cualquier tecla para volver".
+- Se apaga en Ajustes › Home Assistant › Modo ambiente › "Casa en modo ambiente". Viene prendido y usa los ambientes elegidos para la pantalla Casa.
+- Más espacio para lo que viene: el paquete bajó de 149,8 a 141,9 KB comprimido, con lo nuevo incluido (ADR-016).
+- Arreglos: el servicio de la tele devolvía mal el ping de Home Assistant cuando traía bytes que no eran texto; las notificaciones ya no se llevan OK ni Atrás mientras se escribe la dirección de un tema; un error tardío al armar la vigilancia del HDMI directo ya no queda sin atender.
+- Código más ordenado: la vinculación por celular, las esperas con límite de tiempo, los mensajes de error y los selectores de entidades se escriben una sola vez. Más pruebas (388).
+- Falta probarlo en la tele: ver `docs/tv-checklist.md`.
+
 ## 0.6.1 · 2026-12-18
 
 - Avisos importantes en HDMI directo: con una entrada abierta en modo directo, el timbre, la alarma y las notificaciones con `priority: high` traen Sofadash al frente. Se ve la cámara grande (si hay), el aviso y la entrada en un recuadro arriba a la derecha. Con OK en "Volver a …" se vuelve a la entrada en modo directo.

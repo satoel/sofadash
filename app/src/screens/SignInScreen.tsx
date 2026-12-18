@@ -4,6 +4,7 @@ import { FullKeyboard } from '../components/FullKeyboard';
 import { t, trail, type Text } from '../i18n';
 import { Screen } from '../navigation/Screen';
 import { parentOf } from '../routes';
+import { messageOf } from '../services/errors';
 import { houseAddress } from '../services/home-assistant/address';
 import type { SignIn } from '../services/home-assistant/sign-in';
 import { ScreenHeader } from './ScreenHeader';
@@ -63,7 +64,7 @@ export function SignInScreen({ from }: { from: 'settings' | 'setup' }) {
       }
     } catch (error) {
       console.error('Could not sign in to Home Assistant', error);
-      const reason = error instanceof Error ? error.message : String(error);
+      const reason = messageOf(error);
       const url = houseAddress(values.address);
       setProblem(`${t('La tele no se pudo conectar con {url}.', { url: url || '' })} (${reason})`);
     }

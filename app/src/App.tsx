@@ -78,6 +78,7 @@ const TYPING: Array<Route['name']> = [
   'reset',
   'jellyfin-sign-in',
   'moonlight-setup',
+  'theme-install',
 ];
 /** A notification does not take the keys of somebody who was about to press something else. */
 const SURPRISE_MS = 800;
@@ -168,9 +169,10 @@ export function App({ platform, services }: AppProps) {
     });
   }, []);
 
+  // The screensaver may be looking at them too, over whatever screen it covers.
   useEffect(() => {
-    if (IN_THE_HOUSE.indexOf(route.name) < 0) services.home.closeRooms();
-  }, [route.name]);
+    if (!isResting && IN_THE_HOUSE.indexOf(route.name) < 0) services.home.closeRooms();
+  }, [route.name, isResting]);
 
   /** OK shows the camera it is about, and Back closes the one that would stay. */
   function notificationAction(key: NotificationKey): (() => void) | null {

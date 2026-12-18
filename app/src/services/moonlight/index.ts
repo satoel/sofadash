@@ -1,4 +1,5 @@
 import type { AppInfo, PlatformAdapter, SunshineApp } from '../../platform';
+import { fetchWithin } from '../async';
 import type { HomeAssistantService } from '../home-assistant';
 import type { GameApp, SettingsService } from '../settings';
 import { readJson, writeJson } from '../storage';
@@ -87,16 +88,13 @@ function shrink(dataUrl: string): Promise<string | null> {
 }
 
 async function readServerInfo(host: string, request: typeof fetch): Promise<ServerInfo | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  try {
-    const response = await request(serverInfoUrl(host), { signal: controller.signal });
-    return response.ok ? parseServerInfo(await response.text()) : null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+  return fetchWithin(
+    TIMEOUT_MS,
+    serverInfoUrl(host),
+    {},
+    async (response) => (response.ok ? parseServerInfo(await response.text()) : null),
+    request,
+  ).catch(() => null);
 }
 
 /** By id first, then by name: whoever installed another build of Moonlight still gets it. */

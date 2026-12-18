@@ -1,3 +1,5 @@
+import { fetchWithin, wait } from '../services/async';
+import { describe } from '../services/errors';
 import type { LinkPoll, LookoutAnswer, PlatformAdapter, SunshineApp } from './types';
 
 // The service of service/index.js, on this same TV.
@@ -9,27 +11,15 @@ const TIMEOUT_MS = 8000;
 const SUNSHINE_TIMEOUT_MS = 60000;
 
 async function ask<T>(path: string, body: object, timeoutMs = TIMEOUT_MS): Promise<T> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
   // As plain text, so that it is a simple request: no preflight.
-  const response = await fetch(SERVICE_URL + path, {
-    method: 'POST',
-    body: JSON.stringify(body),
-    signal: controller.signal,
-  }).finally(() => clearTimeout(timer));
-  if (!response.ok) {
-    throw new Error(`service answered ${response.status} ${await response.text()}`);
-  }
-  return response.json();
+  const init = { method: 'POST', body: JSON.stringify(body) };
+  return fetchWithin(timeoutMs, SERVICE_URL + path, init, async (response) => {
+    if (!response.ok) {
+      throw new Error(`service answered ${response.status} ${await response.text()}`);
+    }
+    return response.json() as Promise<T>;
+  });
 }
-
-/** The TV's errors are not instances of Error. */
-export function describe(error: unknown): string {
-  const { name, message } = (error || {}) as { name?: string; message?: string };
-  return [name, message].filter(Boolean).join(': ') || String(error);
-}
-
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Launches the service, which may be closed, and asks it the first thing. */
 async function launchAndAsk<T>(

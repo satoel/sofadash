@@ -546,8 +546,10 @@ function openSocket(url, events) {
     events.onClose();
   }
 
-  function write(opcode, text) {
-    if (socket && !isClosed) socket.write(encodeFrame(opcode, new Buffer(text, 'utf8')));
+  /** Text frames are utf8; a pong sends back the ping's bytes as they came. */
+  function write(opcode, data) {
+    var payload = Buffer.isBuffer(data) ? data : new Buffer(data, 'utf8');
+    if (socket && !isClosed) socket.write(encodeFrame(opcode, payload));
   }
 
   var timer = setTimeout(close, SOCKET_TIMEOUT_MS);
@@ -561,7 +563,7 @@ function openSocket(url, events) {
     if (response.headers['sec-websocket-accept'] !== accept) return close();
     var read = frameReader((opcode, payload) => {
       if (opcode === 1) events.onText(payload.toString('utf8'));
-      else if (opcode === 9) write(10, payload.toString('binary'));
+      else if (opcode === 9) write(10, payload);
       else if (opcode === 8) close();
     });
     var take = (chunk) => {

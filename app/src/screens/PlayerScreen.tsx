@@ -3,7 +3,7 @@ import { useApp } from '../app-context';
 import { Card } from '../components/Card';
 import { t } from '../i18n';
 import { Screen } from '../navigation/Screen';
-import { describe } from '../platform/linker';
+import { describe } from '../services/errors';
 import type { Playback } from '../services/jellyfin';
 import { clock, JELLYFIN_APP_ID, type MediaItem } from '../services/jellyfin/api';
 

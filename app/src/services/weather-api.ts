@@ -1,4 +1,5 @@
 import { currentLanguage } from '../i18n';
+import { fetchWithin } from './async';
 /** Open-Meteo: free, no account and no key (docs/decisions.md, ADR-010). */
 const TIMEOUT_MS = 10000;
 
@@ -27,15 +28,10 @@ export interface WeatherApi {
 }
 
 async function getJson<T>(url: string): Promise<T> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  try {
-    const response = await fetch(url, { signal: controller.signal });
+  return fetchWithin(TIMEOUT_MS, url, {}, (response) => {
     if (!response.ok) throw new Error(`Open-Meteo answered ${response.status}`);
-    return (await response.json()) as T;
-  } finally {
-    clearTimeout(timer);
-  }
+    return response.json() as Promise<T>;
+  });
 }
 
 interface SearchResponse {

@@ -150,8 +150,8 @@ export const en = {
     'They show up in All apps. Hold OK on one to pin or hide it.',
   'Vincular Home Assistant': 'Link Home Assistant',
   'Con un código QR y el celular': 'With a QR code and your phone',
-  'Es opcional: {app} funciona igual sin Home Assistant.':
-    'It is optional: {app} works just as well without Home Assistant.',
+  'Es opcional: {app} funciona igual sin {name}.':
+    'It is optional: {app} works just as well without {name}.',
   'Usar Home Assistant': 'Use Home Assistant',
   'Conectando…': 'Connecting…',
   Conectado: 'Connected',
@@ -370,8 +370,6 @@ export const en = {
   'Con un código que aprobás en el celular': 'With a code you approve on your phone',
   'Entrar con usuario y contraseña': 'Sign in with user and password',
   'Todo desde la tele': 'All from the TV',
-  'Es opcional: {app} funciona igual sin Jellyfin.':
-    'It is optional: {app} works just the same without Jellyfin.',
   'Usar Jellyfin': 'Use Jellyfin',
   'Pantalla Jellyfin': 'Jellyfin screen',
   'Seguir viendo': 'Continue watching',
@@ -391,8 +389,6 @@ export const en = {
     'It needs Moonlight 1.15 or newer (the one by Ndriqim Lahu) on the TV, already paired with the PC, and Sunshine on the PC.',
   'Buscar la PC': 'Find the PC',
   'Con el usuario y la contraseña de Sunshine': "With Sunshine's user and password",
-  'Es opcional: {app} funciona igual sin Moonlight.':
-    'It is optional: {app} works just the same without Moonlight.',
   'Usar Moonlight': 'Use Moonlight',
   'Actualizar la lista de juegos': 'Update the list of games',
   'Juegos en la lista: {count}': 'Games in the list: {count}',
@@ -469,4 +465,13 @@ export const en = {
   'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
     'The doorbell, the alarm and high-priority notifications bring {app} to the front',
   'Volver a {name}': 'Back to {name}',
+  'Modo ambiente': 'Ambient mode',
+  'Casa en modo ambiente': 'Home in ambient mode',
+  'Luces y puertas en el modo ambiente': 'Lights and doors in ambient mode',
+  'Cualquier tecla para volver': 'Press any key to go back',
+  '{lights} en {room}': '{lights} in {room}',
+  'Luces apagadas': 'Lights off',
+  '{name} sin llave': '{name} unlocked',
+  '{name} sin cerrar': '{name} open',
+  'Puertas cerradas': 'Doors closed',
 };

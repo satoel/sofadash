@@ -1,3 +1,5 @@
+import { fetchWithin, wait } from '../async';
+import { randomHex } from '../random';
 import type { SettingsService } from '../settings';
 import { readJson, writeJson } from '../storage';
 import { createStore, type Store } from '../store';
@@ -84,15 +86,6 @@ const TOKEN_KEY = 'jellyfin-token';
 const DEVICE_KEY = 'jellyfin-device';
 const ITEMS_KEY = 'jellyfin-items';
 
-function randomHex(bytes: number): string {
-  let text = '';
-  for (let i = 0; i < bytes; i++)
-    text += `0${Math.floor(Math.random() * 256).toString(16)}`.slice(-2);
-  return text;
-}
-
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
 export function createJellyfin(
   settings: SettingsService,
   { fetch: request = (url: string, init?: RequestInit) => fetch(url, init) } = {},
@@ -133,18 +126,19 @@ export function createJellyfin(
     init: RequestInit = {},
     anonymous = false,
   ): Promise<T> {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
     const token = linked && !anonymous ? linked.token : undefined;
     const headers: Record<string, string> = { Authorization: authorization(deviceId, token) };
     if (init.body) headers['Content-Type'] = 'application/json';
-    const response = await request(base + path, {
-      ...init,
-      headers,
-      signal: controller.signal,
-    }).finally(() => clearTimeout(timeout));
-    if (!response.ok) throw new HttpError(response.status);
-    const text = await response.text();
+    const text = await fetchWithin(
+      TIMEOUT_MS,
+      base + path,
+      { ...init, headers },
+      (response) => {
+        if (!response.ok) throw new HttpError(response.status);
+        return response.text();
+      },
+      request,
+    );
     return (text ? JSON.parse(text) : null) as T;
   }
 

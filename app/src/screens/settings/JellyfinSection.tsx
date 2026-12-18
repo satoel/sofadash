@@ -38,7 +38,7 @@ export function JellyfinSection() {
           onPress={password}
         />
         <p class="settings__note">
-          {t('Es opcional: {app} funciona igual sin Jellyfin.', { app: APP_NAME })}
+          {t('Es opcional: {app} funciona igual sin {name}.', { app: APP_NAME, name: 'Jellyfin' })}
         </p>
       </>
     );

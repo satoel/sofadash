@@ -239,13 +239,13 @@ function wsHouse() {
       `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`,
     );
     const say = (message) => socket.write(frame(JSON.stringify(message)));
-    // A ping first: it has to answer it.
-    socket.write(Buffer.from([0x89, 0]));
+    // A ping first, with bytes that are not text: it has to answer them back as they came.
+    socket.write(Buffer.from([0x89, 2, 0xff, 0x80]));
     say({ type: 'auth_required' });
     socket.on(
       'data',
       service.frameReader((opcode, payload) => {
-        if (opcode !== 1) return received.push(opcode);
+        if (opcode !== 1) return received.push(`${opcode}:${payload.toString('hex')}`);
         const message = JSON.parse(`${payload}`);
         received.push(message.type);
         if (message.type === 'auth') say({ type: 'auth_ok' });
@@ -272,7 +272,7 @@ test('talks WebSocket to a real server', async () => {
   });
   await rang;
   server.close();
-  expect(received).toEqual([10, 'auth', 'subscribe_entities', 'subscribe_events']);
+  expect(received).toEqual(['10:ff80', 'auth', 'subscribe_entities', 'subscribe_events']);
 });
 
 test('the app side watches and hands over what happened, only on this TV', async () => {

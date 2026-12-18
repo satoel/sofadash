@@ -1,17 +1,18 @@
-import { currentLanguage, t, trail, type Text } from '../i18n';
-import { useEffect, useState } from 'preact/hooks';
+import { t, trail, type Text } from '../i18n';
+import { useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
-import { QrCode } from '../components/QrCode';
 import { Screen } from '../navigation/Screen';
+import type { LinkResult } from '../platform/types';
 import { parentOf } from '../routes';
+import { messageOf } from '../services/errors';
+import { PhoneCode, usePhoneLink } from './PhoneLink';
 import { ScreenHeader } from './ScreenHeader';
 
-const POLL_MS = 1500;
+type Stage = 'linking' | 'connecting' | 'expired' | 'no-service' | 'failed';
+type Shown = Exclude<Stage, 'linking'> | 'starting' | 'waiting' | 'opened';
 
-type Stage = 'starting' | 'waiting' | 'opened' | 'connecting' | 'expired' | 'no-service' | 'failed';
-
-const TEXTS: Record<Stage, Text> = {
+const TEXTS: Record<Shown, Text> = {
   starting: 'Preparando el código…',
   waiting: 'Esperando el celular…',
   opened: 'Seguí en el celular…',
@@ -24,81 +25,37 @@ const TEXTS: Record<Stage, Text> = {
 const isOver = (stage: Stage) =>
   stage === 'expired' || stage === 'no-service' || stage === 'failed';
 
-function random(bytes: number): number[] {
-  return Array.from(crypto.getRandomValues(new Uint8Array(bytes)));
-}
-const newPin = () =>
-  random(4)
-    .map((value) => value % 10)
-    .join('');
-const newSecret = () =>
-  random(16)
-    .map((value) => value.toString(16).padStart(2, '0'))
-    .join('');
-
 export function LinkScreen({ from }: { from: 'settings' | 'setup' }) {
-  const { home, linker, goTo } = useApp();
+  const { home, goTo } = useApp();
   const back = parentOf({ name: 'link', from })!;
   const [problem, setProblem] = useState('');
   const [round, setRound] = useState(0);
-  const [pin, setPin] = useState('');
-  const [origin, setOrigin] = useState('');
-  const [stage, setStage] = useState<Stage>('starting');
+  const [stage, setStage] = useState<Stage>('linking');
 
-  useEffect(() => {
-    let current = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const freshPin = newPin();
-    const secret = newSecret();
-    setPin(freshPin);
-    setOrigin('');
-    setStage('starting');
-    setProblem('');
+  function fail(how: Stage, error?: unknown): void {
+    setStage(how);
+    setProblem(error ? messageOf(error) : '');
+  }
 
-    function fail(how: Stage, error: unknown): void {
-      console.error('Could not link Home Assistant', error);
-      if (!current) return;
-      setStage(how);
-      setProblem(error instanceof Error ? error.message : String(error));
-    }
-
-    async function poll(): Promise<void> {
-      const { status, result } = await linker.poll(secret);
-      if (!current) return;
-      if (status === 'gone') return setStage('expired');
-      if (status === 'done' && result) {
-        setStage('connecting');
-        try {
-          await home.link(result);
-        } catch (error) {
-          return fail('failed', error);
-        }
-        if (current) goTo(back);
+  const link = usePhoneLink<LinkResult>({
+    round,
+    onFail: fail,
+    async onResult(result, isCurrent) {
+      setStage('connecting');
+      try {
+        await home.link(result);
+      } catch (error) {
+        console.error('Could not link Home Assistant', error);
+        if (isCurrent()) fail('failed', error);
         return;
       }
-      setStage(status === 'opened' ? 'opened' : 'waiting');
-      timer = setTimeout(pollAgain, POLL_MS);
-    }
-    // The service goes away with the code.
-    const pollAgain = () => void poll().catch((error) => fail('expired', error));
+      if (isCurrent()) goTo(back);
+    },
+  });
 
-    linker
-      .start(freshPin, secret, currentLanguage())
-      .then((url) => {
-        if (!current) return;
-        setOrigin(url);
-        pollAgain();
-      })
-      .catch((error) => fail('no-service', error));
-
-    return () => {
-      current = false;
-      if (timer !== undefined) clearTimeout(timer);
-      linker.stop(secret).catch(() => {});
-    };
-  }, [round]);
-
-  const showsCode = origin !== '' && !isOver(stage) && stage !== 'connecting';
+  const shown: Shown =
+    stage !== 'linking' ? stage : !link.origin ? 'starting' : link.isOpened ? 'opened' : 'waiting';
+  const showsCode = link.origin !== '' && stage === 'linking';
   return (
     <Screen name="link" startsOver>
       <ScreenHeader
@@ -115,11 +72,19 @@ export function LinkScreen({ from }: { from: 'settings' | 'setup' }) {
             <li>{t('Poné la dirección de tu Home Assistant.')}</li>
             <li>{t('Entrá con tu usuario, como siempre.')}</li>
           </ol>
-          <p class={`link__status${isOver(stage) ? ' is-error' : ''}`}>{t(TEXTS[stage])}</p>
+          <p class={`link__status${isOver(stage) ? ' is-error' : ''}`}>{t(TEXTS[shown])}</p>
           {problem && <p class="link__problem">{problem}</p>}
           <div class="row row--pills">
             {isOver(stage) && (
-              <Card id="retry" className="pill" onPress={() => setRound((old) => old + 1)}>
+              <Card
+                id="retry"
+                className="pill"
+                onPress={() => {
+                  setStage('linking');
+                  setProblem('');
+                  setRound((old) => old + 1);
+                }}
+              >
                 {t('Probar de nuevo')}
               </Card>
             )}
@@ -133,14 +98,7 @@ export function LinkScreen({ from }: { from: 'settings' | 'setup' }) {
             </Card>
           </div>
         </div>
-        {showsCode && (
-          <div class="link__code">
-            <QrCode text={`${origin}/#${pin}`} />
-            <p>{t('o abrí {url}', { url: origin.replace('http://', '') })}</p>
-            <p class="label">{t('Código')}</p>
-            <p class="link__pin">{pin}</p>
-          </div>
-        )}
+        {showsCode && <PhoneCode link={link} />}
       </div>
     </Screen>
   );

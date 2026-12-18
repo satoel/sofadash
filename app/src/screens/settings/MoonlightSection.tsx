@@ -1,18 +1,10 @@
 import { useState } from 'preact/hooks';
 import { useApp } from '../../app-context';
 import { APP_NAME } from '../../brand';
-import { t, type Text } from '../../i18n';
-import type { PcStatus } from '../../services/moonlight';
+import { t } from '../../i18n';
 import { useStore } from '../../services/store';
 import { Action, Toggle } from './controls';
-
-const STATUS: Record<PcStatus, Text> = {
-  off: 'Apagado',
-  checking: 'Buscando la PC…',
-  on: 'PC prendida',
-  asleep: 'PC apagada',
-  waking: 'Prendiendo la PC…',
-};
+import { PC_STATUS } from '../pc-status';
 
 export function MoonlightSection() {
   const { moonlight, settings, home, goTo } = useApp();
@@ -39,7 +31,7 @@ export function MoonlightSection() {
           onPress={setUp}
         />
         <p class="settings__note">
-          {t('Es opcional: {app} funciona igual sin Moonlight.', { app: APP_NAME })}
+          {t('Es opcional: {app} funciona igual sin {name}.', { app: APP_NAME, name: 'Moonlight' })}
         </p>
         {note}
       </>
@@ -51,7 +43,7 @@ export function MoonlightSection() {
       <Toggle
         id="enabled"
         title={t('Usar Moonlight')}
-        text={enabled ? `${t(STATUS[status])} · ${hostName || host}` : t(STATUS.off)}
+        text={enabled ? `${t(PC_STATUS[status])} · ${hostName || host}` : t(PC_STATUS.off)}
         on={enabled}
         onPress={() => settings.update('moonlight', { enabled: !enabled })}
       />

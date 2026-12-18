@@ -1,6 +1,8 @@
 import { useEffect } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { WeatherIcon } from '../components/WeatherIcon';
+import { t } from '../i18n';
+import { ambientFrom } from '../services/home-assistant/ambient';
 import { useStore } from '../services/store';
 import { clockText } from '../widgets/clock-text';
 import { tileText } from '../widgets/entity-text';
@@ -9,6 +11,8 @@ import { weatherKind } from '../widgets/weather-kind';
 import { conditionText, degrees } from '../widgets/weather-text';
 
 const MAX_NOTICES = 3;
+/** Lines about the lights, and about the doors: a glance, not a list. */
+const MAX_LINES = 3;
 
 /** Everything moves a little every minute, so that nothing stays marked on the screen. */
 const PLACES = [
@@ -18,7 +22,7 @@ const PLACES = [
   [-24, 16],
 ] as const;
 
-/** The time, the temperature and the notifications, and nothing else. */
+/** The time, the temperature, the house at a glance and the notifications. */
 export function ScreensaverScreen() {
   const { hdmi, settings } = useApp();
   const { screensaver, clock } = useStore(settings);
@@ -50,6 +54,10 @@ export function ScreensaverScreen() {
           </h1>
           <p class="saver__date">{text.date}</p>
           <Temperatures />
+        </div>
+        <div class="saver__house">
+          <House />
+          <p class="saver__hint">{t('Cualquier tecla para volver')}</p>
         </div>
         {screensaver.showNotices && <Notices />}
       </div>
@@ -86,6 +94,51 @@ function Temperatures() {
         </p>
       ))}
     </div>
+  );
+}
+
+/** Which lights are on, and what was left open. */
+function House() {
+  const { home, settings } = useApp();
+  const { rooms, status } = useStore(home.store);
+  const { showAmbient } = useStore(settings).homeAssistant;
+  const isConnected = status === 'connected';
+  useEffect(() => {
+    if (!showAmbient || !isConnected) return;
+    home.openRooms().catch((error) => console.error('Could not read the rooms', error));
+  }, [showAmbient, isConnected]);
+
+  if (!showAmbient || !isConnected || !rooms) return null;
+  const { lights, open, hasLights, hasDoors } = ambientFrom(rooms);
+  const lines: Array<{ key: string; text: string; isOn: boolean }> = lights
+    .slice(0, MAX_LINES)
+    .map(({ room, count }) => {
+      const text = count === 1 ? t('1 luz encendida') : t('{n} luces encendidas', { n: count });
+      return {
+        key: `room:${room}`,
+        text: room ? t('{lights} en {room}', { lights: text, room }) : text,
+        isOn: true,
+      };
+    });
+  if (!lights.length && hasLights) {
+    lines.push({ key: 'lights', text: t('Luces apagadas'), isOn: false });
+  }
+  for (const { id, name, domain } of open.slice(0, MAX_LINES)) {
+    const text =
+      domain === 'lock' ? t('{name} sin llave', { name }) : t('{name} sin cerrar', { name });
+    lines.push({ key: id, text, isOn: true });
+  }
+  if (!open.length && hasDoors) {
+    lines.push({ key: 'doors', text: t('Puertas cerradas'), isOn: false });
+  }
+  return (
+    <ul class="saver__lines">
+      {lines.map(({ key, text, isOn }) => (
+        <li class={`saver__line${isOn ? ' saver__line--on' : ''}`} key={key}>
+          {text}
+        </li>
+      ))}
+    </ul>
   );
 }
 

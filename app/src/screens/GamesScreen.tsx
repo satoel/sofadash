@@ -5,18 +5,11 @@ import { Icon } from '../components/Icon';
 import { t, trail, type Text } from '../i18n';
 import { Screen } from '../navigation/Screen';
 import { useReveal } from '../navigation/useReveal';
-import { NoMoonlightError, type PcStatus } from '../services/moonlight';
+import { NoMoonlightError } from '../services/moonlight';
 import type { GameApp } from '../services/settings';
 import { useStore } from '../services/store';
 import { ScreenHeader } from './ScreenHeader';
-
-const STATUS: Record<PcStatus, Text> = {
-  off: 'Apagado',
-  checking: 'Buscando la PC…',
-  on: 'PC prendida',
-  asleep: 'PC apagada',
-  waking: 'Prendiendo la PC…',
-};
+import { PC_STATUS } from './pc-status';
 
 /** The PC's games, to open in Moonlight; and a way to turn the PC on first. */
 export function GamesScreen() {
@@ -52,7 +45,7 @@ export function GamesScreen() {
       <ScreenHeader path={trail('Inicio')} title={t('Juegos de {pc}', { pc: hostName || host })} />
       <p class={`games__status games__status--${status}`}>
         <Icon name="gamepad" size={32} />
-        {t(STATUS[status])}
+        {t(PC_STATUS[status])}
         {problem && <span class="games__problem">{t(problem)}</span>}
       </p>
       <div class="games" ref={viewport}>

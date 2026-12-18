@@ -1,4 +1,5 @@
 import type { LookoutAlert, PlatformAdapter } from '../platform';
+import { wait } from './async';
 import { alarmNotification } from './home-assistant/alarm';
 import { doorbellNotification } from './home-assistant/doorbell';
 import type { HomeAssistantService } from './home-assistant';
@@ -29,8 +30,6 @@ export interface InterruptionsService {
   isEcho(tag: string | undefined): boolean;
 }
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
 export function createInterruptions(
   lookout: PlatformAdapter['lookout'],
   home: Pick<HomeAssistantService, 'credentials'>,
@@ -58,9 +57,11 @@ export function createInterruptions(
         alarm: id(notifications.alarm),
         event: EVENT_TYPE,
       });
-      await Promise.race([watching, wait(ARM_MS)]).catch((error) =>
+      // The service may answer long after the input is open: a late failure is still logged.
+      const armed = watching.catch((error) =>
         console.error('The TV will not watch the house', error),
       );
+      await Promise.race([armed, wait(ARM_MS)]);
     },
     async collect() {
       if (!readJson(ARMED_KEY, false)) return null;

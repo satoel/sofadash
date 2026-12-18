@@ -4,6 +4,16 @@ Lo que falta verificar en la TU7100. Cada entrega que necesite la tele agrega su
 
 Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (la Host PC IP del Developer Mode es la de la computadora con Apps2Samsung).
 
+## 0.6.2 · Modo ambiente con la casa y revisión de código
+
+Antes: Home Assistant vinculado, con alguna luz prendida y, si hay, una puerta o cerradura. Ajustes › Protector de pantalla prendido (bajar los minutos para no esperar).
+
+- [ ] **La casa:** dejar la tele sin tocar. ¿Abajo a la izquierda aparecen las luces por ambiente y las puertas? Prender o apagar una luz desde el celular: ¿cambia en unos segundos?
+- [ ] **Volver:** cualquier tecla vuelve a la pantalla de antes. Si era Casa, ¿sigue mostrando los ambientes?
+- [ ] **Apagado:** Ajustes › Home Assistant › "Casa en modo ambiente" apagado. ¿El protector queda como antes, solo con hora y clima?
+- [ ] **Navegación (ADR-016):** moverse por el Inicio, Apps, Ajustes y Casa, rápido y con OK mantenido. ¿El foco va a donde debe, sin saltos raros?
+- [ ] **Lo de antes sigue:** vincular por QR, instalar un tema por QR y el timbre en HDMI directo (0.6.1).
+
 ## 0.6.1 · Avisos en HDMI directo
 
 Antes: Home Assistant vinculado, el timbre elegido en Ajustes › Notificaciones (con su cámara) y una entrada en modo directo (Ajustes › Entradas HDMI › "Al abrir una entrada" › Directo). "Avisos importantes en modo directo" prendido.

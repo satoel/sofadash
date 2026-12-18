@@ -1,4 +1,5 @@
 import { unzipSync } from 'fflate';
+import { type Fetch, fetchWithin } from '../services/async';
 import { validateManifest, validateTokens } from './manifest';
 import { compareVersions, parseVersion, satisfies, THEME_API } from './semver';
 import { githubFolder, type ThemeSource, VERSIONS_API } from './source';
@@ -31,7 +32,7 @@ export class ThemeError extends Error {
   }
 }
 
-export type Fetch = (url: string, init?: { signal?: AbortSignal }) => Promise<Response>;
+export type { Fetch };
 
 const utf8Bytes = (text: string) => new TextEncoder().encode(text).length;
 
@@ -40,25 +41,18 @@ async function download(
   url: string,
   maxBytes: number,
 ): Promise<ArrayBuffer | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_MS);
-  let response: Response;
-  try {
-    response = await fetcher(url, { signal: controller.signal });
-  } catch (error) {
-    clearTimeout(timer);
-    throw new ThemeError('unreachable', [], `${url}: ${String(error)}`);
-  }
-  try {
+  const read = async (response: Response) => {
     if (response.status === 404) return null;
     if (!response.ok) throw new ThemeError('unreachable', [], `${url}: ${response.status}`);
     if (Number(response.headers.get('content-length')) > maxBytes) throw new ThemeError('too-big');
     const body = await response.arrayBuffer();
     if (body.byteLength > maxBytes) throw new ThemeError('too-big');
     return body;
-  } finally {
-    clearTimeout(timer);
-  }
+  };
+  return fetchWithin(FETCH_MS, url, {}, read, fetcher).catch((error) => {
+    if (error instanceof ThemeError) throw error;
+    throw new ThemeError('unreachable', [], `${url}: ${String(error)}`);
+  });
 }
 
 const decode = (bytes: ArrayBuffer | Uint8Array) => new TextDecoder('utf-8').decode(bytes);

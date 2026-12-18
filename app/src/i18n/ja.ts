@@ -151,8 +151,7 @@ export const ja: Dictionary = {
     '「すべてのアプリ」に表示されます。OK長押しで固定または非表示にできます。',
   'Vincular Home Assistant': 'Home Assistant をリンク',
   'Con un código QR y el celular': 'QRコードとスマートフォンで',
-  'Es opcional: {app} funciona igual sin Home Assistant.':
-    '任意です。{app} は Home Assistant なしでも使えます。',
+  'Es opcional: {app} funciona igual sin {name}.': '任意です。{app} は {name} なしでも使えます。',
   'Usar Home Assistant': 'Home Assistant を使う',
   'Conectando…': '接続中…',
   Conectado: '接続済み',
@@ -369,8 +368,6 @@ export const ja: Dictionary = {
   'Con un código que aprobás en el celular': 'スマホで承認するコードで',
   'Entrar con usuario y contraseña': 'ユーザー名とパスワードでサインイン',
   'Todo desde la tele': 'すべてテレビから',
-  'Es opcional: {app} funciona igual sin Jellyfin.':
-    '任意です。Jellyfin がなくても {app} は使えます。',
   'Usar Jellyfin': 'Jellyfin を使う',
   'Pantalla Jellyfin': 'Jellyfin 画面',
   'Seguir viendo': '続きを見る',
@@ -390,8 +387,6 @@ export const ja: Dictionary = {
     'テレビに Moonlight 1.15 以降（Ndriqim Lahu 版）を入れて PC とペアリング済みにし、PC に Sunshine が必要です。',
   'Buscar la PC': 'PC を探す',
   'Con el usuario y la contraseña de Sunshine': 'Sunshine のユーザー名とパスワードで',
-  'Es opcional: {app} funciona igual sin Moonlight.':
-    '任意です。Moonlight がなくても {app} は使えます。',
   'Usar Moonlight': 'Moonlight を使う',
   'Actualizar la lista de juegos': 'ゲーム一覧を更新',
   'Juegos en la lista: {count}': '一覧のゲーム: {count}',
@@ -471,4 +466,13 @@ export const ja: Dictionary = {
   'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
     'ドアベル、アラーム、優先度の高い通知で {app} を前面に表示します',
   'Volver a {name}': '{name} に戻る',
+  'Modo ambiente': 'アンビエントモード',
+  'Casa en modo ambiente': 'アンビエントモードで家の様子',
+  'Luces y puertas en el modo ambiente': 'アンビエントモードに照明とドアを表示',
+  'Cualquier tecla para volver': 'いずれかのキーで戻る',
+  '{lights} en {room}': '{room}: {lights}',
+  'Luces apagadas': '照明はすべてオフ',
+  '{name} sin llave': '{name} 解錠中',
+  '{name} sin cerrar': '{name} 開いています',
+  'Puertas cerradas': 'ドアはすべて閉まっています',
 };

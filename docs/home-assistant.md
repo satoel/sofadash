@@ -36,7 +36,7 @@ Cada una se prende y se apaga por separado. Una función apagada no se suscribe 
 | Avisos | Avisos sobre el Inicio y sobre el HDMI en modo overlay | capa de avisos | Prendida |
 | Clima | Temperatura y estado desde una entidad `weather` | `weather` | Prendida |
 | Ahora suena | Lo que suena en un `media_player`, con controles | `nowplaying` | Apagada (llega en 1.1) |
-| Casa en modo ambiente | Luces y puertas en el modo ambiente | parte de la pantalla Ambiente | Prendida |
+| Casa en modo ambiente | Luces encendidas por ambiente y puertas, ventanas o cerraduras abiertas en el protector de pantalla, con los ambientes elegidos para Casa (`showAmbient`) | parte de la pantalla Ambiente | Prendida |
 
 Si se agrega una función nueva, se suma a esta tabla, a la configuración y a Ajustes.
 

@@ -95,3 +95,32 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
 }
+.saver__house {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 900px;
+}
+.saver__line {
+  margin-top: 12px;
+  font-size: 30px;
+  color: var(--color-text-soft);
+}
+.saver__line--on {
+  color: var(--color-text);
+}
+.saver__line--on::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 16px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  vertical-align: middle;
+}
+.saver__hint {
+  margin-top: 32px;
+  font-size: 24px;
+  color: var(--color-text-muted);
+}

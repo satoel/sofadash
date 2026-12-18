@@ -150,8 +150,7 @@ export const zh: Dictionary = {
     '它们会显示在“所有应用”中。长按 OK 可固定或隐藏。',
   'Vincular Home Assistant': '关联 Home Assistant',
   'Con un código QR y el celular': '使用二维码和手机',
-  'Es opcional: {app} funciona igual sin Home Assistant.':
-    '可选:没有 Home Assistant,{app} 也能正常使用。',
+  'Es opcional: {app} funciona igual sin {name}.': '可选:没有 {name},{app} 也能正常使用。',
   'Usar Home Assistant': '使用 Home Assistant',
   'Conectando…': '正在连接…',
   Conectado: '已连接',
@@ -363,8 +362,6 @@ export const zh: Dictionary = {
   'Con un código que aprobás en el celular': '用在手机上批准的代码',
   'Entrar con usuario y contraseña': '使用用户名和密码登录',
   'Todo desde la tele': '全部在电视上完成',
-  'Es opcional: {app} funciona igual sin Jellyfin.':
-    '这是可选的：没有 Jellyfin，{app} 也能正常使用。',
   'Usar Jellyfin': '使用 Jellyfin',
   'Pantalla Jellyfin': 'Jellyfin 页面',
   'Seguir viendo': '继续观看',
@@ -384,8 +381,6 @@ export const zh: Dictionary = {
     '需要电视上装有 Moonlight 1.15 或更新版本（Ndriqim Lahu 版）并已与电脑配对，电脑上需要 Sunshine。',
   'Buscar la PC': '查找电脑',
   'Con el usuario y la contraseña de Sunshine': '使用 Sunshine 的用户名和密码',
-  'Es opcional: {app} funciona igual sin Moonlight.':
-    '这是可选的：没有 Moonlight，{app} 也能正常使用。',
   'Usar Moonlight': '使用 Moonlight',
   'Actualizar la lista de juegos': '更新游戏列表',
   'Juegos en la lista: {count}': '列表中的游戏：{count}',
@@ -460,4 +455,13 @@ export const zh: Dictionary = {
   'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
     '门铃、警报和高优先级通知会把 {app} 调到前台',
   'Volver a {name}': '返回 {name}',
+  'Modo ambiente': '氛围模式',
+  'Casa en modo ambiente': '氛围模式下显示家居',
+  'Luces y puertas en el modo ambiente': '在氛围模式下显示灯光和门',
+  'Cualquier tecla para volver': '按任意键返回',
+  '{lights} en {room}': '{room}：{lights}',
+  'Luces apagadas': '灯已全关',
+  '{name} sin llave': '{name} 未上锁',
+  '{name} sin cerrar': '{name} 未关',
+  'Puertas cerradas': '门已全关',
 };

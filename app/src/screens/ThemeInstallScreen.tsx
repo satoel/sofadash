@@ -1,18 +1,18 @@
-import { currentLanguage, t, tName, trail, type Text } from '../i18n';
+import { t, tName, trail, type Text } from '../i18n';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
-import { QrCode } from '../components/QrCode';
 import { Screen } from '../navigation/Screen';
 import type { ThemeLinkResult } from '../platform/types';
 import { parentOf } from '../routes';
+import { messageOf } from '../services/errors';
 import { fetchTheme, newerTag, ThemeError, type InstalledTheme } from '../themes/install';
 import { findInstalled, saveTheme } from '../themes/installed';
 import { describeSource, parseSource, type ThemeSource } from '../themes/source';
 import { FormScreen } from './FormScreen';
+import { PhoneCode, usePhoneLink, type PhoneLinkFailure } from './PhoneLink';
 import { ScreenHeader } from './ScreenHeader';
 
-const POLL_MS = 1500;
 /** Validator messages are long: a few are enough to know what to fix. */
 const MAX_PROBLEMS = 6;
 
@@ -42,25 +42,12 @@ const REASONS: Record<Reason, Text> = {
   'no-service': 'La tele no pudo mostrar el código.',
 };
 
-function random(bytes: number): number[] {
-  return Array.from(crypto.getRandomValues(new Uint8Array(bytes)));
-}
-const newPin = () =>
-  random(4)
-    .map((value) => value % 10)
-    .join('');
-const newSecret = () =>
-  random(16)
-    .map((value) => value.toString(16).padStart(2, '0'))
-    .join('');
-
 function failure(error: unknown): Step {
   if (error instanceof ThemeError) {
     return { kind: 'failed', reason: error.reason, problems: error.problems, detail: error.detail };
   }
   console.error('Could not install a theme', error);
-  const detail = error instanceof Error ? error.message : String(error);
-  return { kind: 'failed', reason: 'unreachable', problems: [], detail };
+  return { kind: 'failed', reason: 'unreachable', problems: [], detail: messageOf(error) };
 }
 
 /** Installs a theme from GitHub, a .zip or a folder, typed on the phone or on the TV. */
@@ -195,7 +182,7 @@ export function ThemeInstallScreen({ update }: { update?: string }) {
           </div>
         </div>
         {step.kind === 'phone' && (
-          <PhoneCode
+          <PhoneSource
             key={round}
             onSource={installTyped}
             onFail={(reason, detail) => show({ kind: 'failed', reason, problems: [], detail })}
@@ -247,58 +234,20 @@ function StepText({ step }: { step: Step }) {
 }
 
 /** The QR code that opens the phone page, until the phone hands over an address. */
-function PhoneCode(props: {
+function PhoneSource(props: {
   onSource(text: string): void;
-  onFail(reason: 'expired' | 'no-service', detail: string): void;
+  onFail(reason: PhoneLinkFailure, detail: string): void;
 }) {
-  const { linker } = useApp();
-  const [pin] = useState(newPin);
-  const [origin, setOrigin] = useState('');
-  const [opened, setOpened] = useState(false);
-
-  useEffect(() => {
-    let current = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const secret = newSecret();
-
-    function fail(reason: 'expired' | 'no-service', error: unknown): void {
-      console.error('Could not get a theme from the phone', error);
-      if (current) props.onFail(reason, error instanceof Error ? error.message : String(error));
-    }
-
-    async function poll(): Promise<void> {
-      const { status, result } = await linker.poll<ThemeLinkResult>(secret);
-      if (!current) return;
-      if (status === 'gone') return props.onFail('expired', '');
-      if (status === 'done' && result) return props.onSource(result.theme);
-      setOpened(status === 'opened');
-      timer = setTimeout(pollAgain, POLL_MS);
-    }
-    const pollAgain = () => void poll().catch((error) => fail('expired', error));
-
-    linker
-      .start(pin, secret, currentLanguage(), 'theme')
-      .then((url) => {
-        if (!current) return;
-        setOrigin(url);
-        pollAgain();
-      })
-      .catch((error) => fail('no-service', error));
-
-    return () => {
-      current = false;
-      if (timer !== undefined) clearTimeout(timer);
-      linker.stop(secret).catch(() => {});
-    };
-  }, []);
-
+  const link = usePhoneLink<ThemeLinkResult>({
+    purpose: 'theme',
+    onResult: ({ theme }) => props.onSource(theme),
+    onFail: (reason, error) => props.onFail(reason, error ? messageOf(error) : ''),
+  });
   return (
-    <div class="link__code">
-      <p class="link__status">{t(opened ? 'Seguí en el celular…' : 'Esperando el celular…')}</p>
-      {origin && <QrCode text={`${origin}/#${pin}`} />}
-      {origin && <p>{t('o abrí {url}', { url: origin.replace('http://', '') })}</p>}
-      <p class="label">{t('Código')}</p>
-      <p class="link__pin">{pin}</p>
-    </div>
+    <PhoneCode link={link}>
+      <p class="link__status">
+        {t(link.isOpened ? 'Seguí en el celular…' : 'Esperando el celular…')}
+      </p>
+    </PhoneCode>
   );
 }

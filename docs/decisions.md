@@ -158,3 +158,13 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
   - Mientras mira, el servicio no se cierra solo como después de vincular.
   - Falta probar en la TU7100 que el servicio pueda abrir la app desde atrás del visor y que siga vivo mientras tanto. Si no puede, RF-18 queda para la 1.1 con otra idea (por ejemplo, el overlay).
   - La `.wgt` quedó en 149,8 KB comprimida: la próxima versión tiene que sacar algo antes de sumar.
+
+## ADR-016 · Las funciones de lodash que usa la navegación, escritas en el repo
+
+- **Fecha:** 2026-12-18. **Estado:** aceptada.
+- **Contexto:** RNF-04 pone 150 KB comprimidos de límite y la 0.6.1 quedó en 149,8 KB. La navegación espacial (ADR-003) trae `lodash-es` entero para usar una docena de funciones chicas: casi 9 KB comprimidos.
+- **Decisión:** el build y las pruebas cambian `lodash-es` por `app/src/navigation/lodash.ts`, con solo las funciones que usa la librería. `sortBy` es estable a propósito, porque el `sort` de Chromium 69 no lo es; `debounce` y `throttle` hacen solo lo que la librería les pide (al final y al principio, con `cancel`).
+- **Consecuencias:**
+  - El paquete bajó a 141 KB antes de sumar el modo ambiente.
+  - Al actualizar `@noriginmedia/norigin-spatial-navigation` hay que revisar qué importa de `lodash-es`: si pide una función que falta, el build falla en vez de fallar en la tele.
+  - Tiene sus pruebas en `lodash.test.ts`.

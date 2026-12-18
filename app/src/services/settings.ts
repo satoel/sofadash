@@ -90,6 +90,8 @@ export interface Settings {
     showScenes: boolean;
     showLightsOn: boolean;
     showStatus: boolean;
+    /** Lights and doors on the screensaver. */
+    showAmbient: boolean;
   };
   /** Optional. The token is kept apart. */
   jellyfin: {
@@ -172,6 +174,7 @@ export const DEFAULT_SETTINGS: Settings = {
     showScenes: true,
     showLightsOn: true,
     showStatus: true,
+    showAmbient: true,
   },
   jellyfin: {
     enabled: false,

@@ -1,6 +1,6 @@
 import { useApp } from '../app-context';
 import { t, trail } from '../i18n';
-import { describe } from '../platform/linker';
+import { describe } from '../services/errors';
 import { pcAddress } from '../services/moonlight/pc';
 import { FormScreen } from './FormScreen';
 

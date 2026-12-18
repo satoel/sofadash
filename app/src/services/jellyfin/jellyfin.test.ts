@@ -139,14 +139,14 @@ test('signs in and reads the rows', async () => {
   });
   const jellyfin = createJellyfin(settings, { fetch });
   jellyfin.start();
-  expect(await jellyfin.signIn(URL, 'ana', 'bien')).toBe('ok');
+  expect(await jellyfin.signIn(URL, 'ana', 'clave-9137')).toBe('ok');
   await vi.waitFor(() => expect(jellyfin.store.get().status).toBe('ready'));
   const state = jellyfin.store.get();
   expect(state.resume.map(({ id }) => id)).toEqual(['m1']);
   expect(state.latest.map(({ id }) => id)).toEqual(['e1']);
   expect(settings.get().jellyfin).toMatchObject({ enabled: true, url: URL, userName: 'Ana' });
   // The password is sent once, and never kept.
-  expect(JSON.stringify(localStorage)).not.toContain('bien');
+  expect(JSON.stringify(localStorage)).not.toContain('clave-9137');
   const headers = calls[calls.length - 1]!.init.headers as Record<string, string>;
   expect(headers.Authorization).toContain('Token="tok"');
 });
@@ -160,7 +160,7 @@ test('asks to sign in again when the server forgets this TV', async () => {
   });
   const jellyfin = createJellyfin(settings, { fetch });
   jellyfin.start();
-  await jellyfin.signIn(URL, 'ana', 'bien');
+  await jellyfin.signIn(URL, 'ana', 'clave-9137');
   await vi.waitFor(() => expect(jellyfin.store.get().status).toBe('rejected'));
 });
 
@@ -175,7 +175,7 @@ test('forgets everything, on the server too', async () => {
   });
   const jellyfin = createJellyfin(settings, { fetch });
   jellyfin.start();
-  await jellyfin.signIn(URL, 'ana', 'bien');
+  await jellyfin.signIn(URL, 'ana', 'clave-9137');
   jellyfin.forget();
   expect(jellyfin.store.get()).toMatchObject({ status: 'off', isLinked: false });
   expect(settings.get().jellyfin).toMatchObject({ enabled: false, url: '' });

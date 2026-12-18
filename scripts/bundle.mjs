@@ -36,7 +36,7 @@ export function bundleOptions({ dev, outdir }) {
     assetNames: '[name]',
     jsx: 'automatic',
     jsxImportSource: 'preact',
-    alias: { react: 'preact/compat' },
+    alias: { react: 'preact/compat', 'lodash-es': './app/src/navigation/lodash.ts' },
     minify: !dev,
     sourcemap: dev ? 'inline' : false,
     define: {

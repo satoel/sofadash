@@ -1,4 +1,5 @@
 import type { LinkResult } from '../../platform';
+import { fetchWithin } from '../async';
 
 const TIMEOUT_MS = 10000;
 
@@ -20,20 +21,12 @@ interface Step {
 }
 
 async function send(url: string, body: object): Promise<Step> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  try {
-    // As plain text, so that it is a simple request: no preflight. Home Assistant does not mind.
-    const response = await fetch(url, {
-      method: 'POST',
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
+  // As plain text, so that it is a simple request: no preflight. Home Assistant does not mind.
+  const init = { method: 'POST', body: JSON.stringify(body) };
+  return fetchWithin(TIMEOUT_MS, url, init, (response) => {
     if (!response.ok) throw new Error(`Home Assistant answered ${response.status}`);
-    return await response.json();
-  } finally {
-    clearTimeout(timer);
-  }
+    return response.json() as Promise<Step>;
+  });
 }
 
 /**

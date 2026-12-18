@@ -153,8 +153,7 @@ export const de: Dictionary = {
     'Sie erscheinen unter „Alle Apps“. Halte OK auf einem gedrückt, um es anzuheften oder auszublenden.',
   'Vincular Home Assistant': 'Home Assistant verknüpfen',
   'Con un código QR y el celular': 'Mit QR-Code und Handy',
-  'Es opcional: {app} funciona igual sin Home Assistant.':
-    'Optional: {app} funktioniert auch ohne Home Assistant.',
+  'Es opcional: {app} funciona igual sin {name}.': 'Optional: {app} funktioniert auch ohne {name}.',
   'Usar Home Assistant': 'Home Assistant verwenden',
   'Conectando…': 'Verbinde…',
   Conectado: 'Verbunden',
@@ -372,8 +371,6 @@ export const de: Dictionary = {
   'Con un código que aprobás en el celular': 'Mit einem Code, den du am Handy bestätigst',
   'Entrar con usuario y contraseña': 'Mit Benutzer und Passwort anmelden',
   'Todo desde la tele': 'Alles am Fernseher',
-  'Es opcional: {app} funciona igual sin Jellyfin.':
-    'Optional: {app} funktioniert auch ohne Jellyfin.',
   'Usar Jellyfin': 'Jellyfin verwenden',
   'Pantalla Jellyfin': 'Jellyfin-Bildschirm',
   'Seguir viendo': 'Weiterschauen',
@@ -393,8 +390,6 @@ export const de: Dictionary = {
     'Benötigt Moonlight 1.15 oder neuer (von Ndriqim Lahu) auf dem Fernseher, bereits mit dem PC gekoppelt, und Sunshine auf dem PC.',
   'Buscar la PC': 'PC suchen',
   'Con el usuario y la contraseña de Sunshine': 'Mit Benutzer und Passwort von Sunshine',
-  'Es opcional: {app} funciona igual sin Moonlight.':
-    'Optional: {app} funktioniert auch ohne Moonlight.',
   'Usar Moonlight': 'Moonlight verwenden',
   'Actualizar la lista de juegos': 'Spieleliste aktualisieren',
   'Juegos en la lista: {count}': 'Spiele in der Liste: {count}',
@@ -474,4 +469,13 @@ export const de: Dictionary = {
   'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
     'Die Türklingel, die Alarmanlage und Hinweise mit hoher Priorität holen {app} nach vorn',
   'Volver a {name}': 'Zurück zu {name}',
+  'Modo ambiente': 'Ambient-Modus',
+  'Casa en modo ambiente': 'Zuhause im Ambient-Modus',
+  'Luces y puertas en el modo ambiente': 'Licht und Türen im Ambient-Modus',
+  'Cualquier tecla para volver': 'Beliebige Taste zum Zurückkehren',
+  '{lights} en {room}': '{lights}: {room}',
+  'Luces apagadas': 'Licht aus',
+  '{name} sin llave': '{name} nicht abgeschlossen',
+  '{name} sin cerrar': '{name} offen',
+  'Puertas cerradas': 'Türen geschlossen',
 };

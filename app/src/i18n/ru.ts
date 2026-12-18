@@ -150,8 +150,7 @@ export const ru: Dictionary = {
     'Они есть в списке приложений. Удерживайте OK, чтобы закрепить или скрыть.',
   'Vincular Home Assistant': 'Подключить Home Assistant',
   'Con un código QR y el celular': 'С помощью QR-кода и телефона',
-  'Es opcional: {app} funciona igual sin Home Assistant.':
-    'Необязательно: {app} работает и без Home Assistant.',
+  'Es opcional: {app} funciona igual sin {name}.': 'Необязательно: {app} работает и без {name}.',
   'Usar Home Assistant': 'Использовать Home Assistant',
   'Conectando…': 'Подключение…',
   Conectado: 'Подключено',
@@ -369,8 +368,6 @@ export const ru: Dictionary = {
   'Con un código que aprobás en el celular': 'С кодом, который вы подтверждаете на телефоне',
   'Entrar con usuario y contraseña': 'Войти с логином и паролем',
   'Todo desde la tele': 'Всё с телевизора',
-  'Es opcional: {app} funciona igual sin Jellyfin.':
-    'Это необязательно: {app} работает и без Jellyfin.',
   'Usar Jellyfin': 'Использовать Jellyfin',
   'Pantalla Jellyfin': 'Экран Jellyfin',
   'Seguir viendo': 'Продолжить просмотр',
@@ -390,8 +387,6 @@ export const ru: Dictionary = {
     'Нужен Moonlight 1.15 или новее (от Ndriqim Lahu) на телевизоре, уже сопряжённый с ПК, и Sunshine на ПК.',
   'Buscar la PC': 'Найти ПК',
   'Con el usuario y la contraseña de Sunshine': 'С логином и паролем Sunshine',
-  'Es opcional: {app} funciona igual sin Moonlight.':
-    'Это необязательно: {app} работает и без Moonlight.',
   'Usar Moonlight': 'Использовать Moonlight',
   'Actualizar la lista de juegos': 'Обновить список игр',
   'Juegos en la lista: {count}': 'Игр в списке: {count}',
@@ -469,4 +464,13 @@ export const ru: Dictionary = {
   'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
     'Дверной звонок, сигнализация и срочные уведомления выводят {app} на экран',
   'Volver a {name}': 'Вернуться к {name}',
+  'Modo ambiente': 'Фоновый режим',
+  'Casa en modo ambiente': 'Дом в фоновом режиме',
+  'Luces y puertas en el modo ambiente': 'Свет и двери в фоновом режиме',
+  'Cualquier tecla para volver': 'Нажмите любую кнопку, чтобы вернуться',
+  '{lights} en {room}': '{room}: {lights}',
+  'Luces apagadas': 'Свет выключен',
+  '{name} sin llave': '{name}: не заперто',
+  '{name} sin cerrar': '{name}: открыто',
+  'Puertas cerradas': 'Двери закрыты',
 };

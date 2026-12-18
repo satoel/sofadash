@@ -97,3 +97,19 @@ test('finds nothing when the service is not running', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   expect(await interruptions.collect()).toBeNull();
 });
+
+test('a service that fails after the input is open is only logged', async () => {
+  vi.useFakeTimers();
+  const { interruptions, lookout } = setup();
+  let fail: (error: Error) => void = () => {};
+  lookout.watch.mockReturnValue(new Promise<undefined>((_resolve, reject) => (fail = reject)));
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const armed = interruptions.arm('HDMI2');
+  await vi.advanceTimersByTimeAsync(5000);
+  await armed;
+  fail(new Error('no service'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(error).toHaveBeenCalledWith('The TV will not watch the house', expect.any(Error));
+  error.mockRestore();
+  vi.useRealTimers();
+});

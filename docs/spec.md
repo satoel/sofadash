@@ -134,6 +134,7 @@ La versión 0.4 (fase 2) también:
 | 0.5.2 | Jellyfin (RF-24) y Moonlight con Wake-on-LAN (RF-23), opcionales y apagados de fábrica | Hecha, a probar en la tele |
 | 0.6.0 | Temas de la comunidad (RF-19): instalar desde GitHub, `.zip` o carpeta, por QR o con el teclado; validador para autores | Hecha, a probar en la tele |
 | 0.6.1 | Avisos en HDMI directo (RF-18): el servicio mira Home Assistant y trae Sofadash al frente con la cámara y la entrada en un recuadro | Hecha, a probar en la tele |
+| 0.6.2 | Modo ambiente con luces y puertas (RF-20, RF-29), revisión de código y 8 KB menos de paquete | Hecha, a probar en la tele |
 
 | Fase | Versión | Qué entrega | Se da por terminada cuando |
 |---|---|---|---|

@@ -44,7 +44,10 @@ export function HouseSection({ from = 'settings' }: { from?: 'settings' | 'setup
           onPress={() => goTo({ name: 'sign-in', from })}
         />
         <p class="settings__note">
-          {t('Es opcional: {app} funciona igual sin Home Assistant.', { app: APP_NAME })}
+          {t('Es opcional: {app} funciona igual sin {name}.', {
+            app: APP_NAME,
+            name: 'Home Assistant',
+          })}
         </p>
       </>
     );
@@ -102,6 +105,18 @@ export function HouseSection({ from = 'settings' }: { from?: 'settings' | 'setup
                 onPress={() => goTo({ name: 'house-order', pick: 'rooms' })}
               />
             )}
+          </div>
+          <h2 class="label settings__label">{t('Modo ambiente')}</h2>
+          <div class="inputs">
+            <Toggle
+              id="showAmbient"
+              title={t('Casa en modo ambiente')}
+              text={t('Luces y puertas en el modo ambiente')}
+              on={homeAssistant.showAmbient}
+              onPress={() =>
+                settings.update('homeAssistant', { showAmbient: !homeAssistant.showAmbient })
+              }
+            />
           </div>
         </>
       )}

@@ -465,4 +465,8 @@ export const en = {
   'Hay una versión nueva: {version}.': 'There is a new version: {version}.',
   'Instalando {source}…': 'Installing {source}…',
   'Listo: {name} {version}, de {author}.': 'Done: {name} {version}, by {author}.',
+  'Avisos importantes en modo directo': 'Important notifications in direct mode',
+  'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
+    'The doorbell, the alarm and high-priority notifications bring {app} to the front',
+  'Volver a {name}': 'Back to {name}',
 };

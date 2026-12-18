@@ -27,6 +27,7 @@ import { HouseOrderScreen } from './screens/HouseOrderScreen';
 import { HouseScreen } from './screens/HouseScreen';
 import { HouseTileNameScreen } from './screens/HouseTileNameScreen';
 import { HouseTileScreen } from './screens/HouseTileScreen';
+import { InterruptionScreen } from './screens/InterruptionScreen';
 import { JellyfinScreen } from './screens/JellyfinScreen';
 import { JellyfinSignInScreen } from './screens/JellyfinSignInScreen';
 import { LinkScreen } from './screens/LinkScreen';
@@ -115,7 +116,7 @@ export function App({ platform, services }: AppProps) {
   const isResting = useStore(saver.store);
 
   const context = useMemo<AppContextValue>(() => {
-    const { apps, hdmi, settings } = services;
+    const { apps, hdmi, interruptions, settings } = services;
     return {
       ...services,
       goTo: setRoute,
@@ -127,12 +128,12 @@ export function App({ platform, services }: AppProps) {
           hdmi.resume();
         });
       },
-      openSource(sourceId) {
-        if (settings.get().hdmi.openMode === 'overlay') {
-          setRoute({ name: 'overlay', sourceId });
-        } else {
-          hdmi.openDirect(sourceId).catch((error) => console.error('Direct HDMI failed', error));
-        }
+      openSource(sourceId, isDirect = settings.get().hdmi.openMode === 'direct') {
+        if (!isDirect) return setRoute({ name: 'overlay', sourceId });
+        interruptions
+          .arm(sourceId)
+          .then(() => hdmi.openDirect(sourceId))
+          .catch((error) => console.error('Direct HDMI failed', error));
       },
     };
   }, []);
@@ -143,6 +144,15 @@ export function App({ platform, services }: AppProps) {
     listenNotificationKeys(platform.keys.codes, notificationAction);
     saver.start();
     listenCombo(DEBUG_COMBO, () => debugPanel.set(!debugPanel.get()));
+    // Back from an input in direct mode, maybe because of the doorbell.
+    const comeBack = () =>
+      services.interruptions.collect().then((found) => {
+        if (!found) return;
+        saver.store.set(false);
+        setRoute({ name: 'interruption', ...found });
+      });
+    comeBack();
+    platform.lifecycle.onVisibilityChange((visible) => visible && comeBack());
     // The way out of a theme or a layout that cannot be used.
     listenCombo(RESET_LOOKS_COMBO, () => resetLooks(services.settings));
     listenRemoteKeys(platform.keys.codes, (key) => {
@@ -259,6 +269,8 @@ export function App({ platform, services }: AppProps) {
         return <MoonlightSetupScreen />;
       case 'moonlight-wake':
         return <MoonlightWakeScreen />;
+      case 'interruption':
+        return <InterruptionScreen sourceId={route.sourceId} notification={route.notification} />;
       case 'theme-install':
         return <ThemeInstallScreen key={route.update || ''} update={route.update} />;
     }

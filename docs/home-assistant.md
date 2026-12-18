@@ -114,7 +114,7 @@ Son las de la campanita de Home Assistant (`persistent_notification/subscribe`),
 
    El nombre del evento sale de `APP_SLUG` (`<slug>_notify`). Si el proyecto cambia de nombre, cambia el evento: documentarlo en el README.
 
-   Home Assistant solo les deja escuchar este evento a los usuarios administradores. Con uno que no lo es, sirve `persistent_notification.create`, que también aparece como aviso (Ajustes › Notificaciones). `duration: 0` lo deja hasta cerrarlo. `priority` todavía no hace nada: es para el modo HDMI directo (0.6).
+   Home Assistant solo les deja escuchar este evento a los usuarios administradores. Con uno que no lo es, sirve `persistent_notification.create`, que también aparece como aviso (Ajustes › Notificaciones). `duration: 0` lo deja hasta cerrarlo. `priority: high` sirve para el modo HDMI directo (0.6.1): con una entrada abierta así, trae Sofadash al frente con el aviso y la entrada en un recuadro (ver `docs/hdmi.md`). En los demás casos no cambia nada. Con `persistent_notification.create` no hay prioridad.
 
 2. **Timbre:** una entidad `binary_sensor` o `event` del timbre más una cámara. Se eligen en Ajustes › Notificaciones. Con OK la cámara se ve a pantalla completa, y Back cierra el aviso.
 3. **Alarma:** un `alarm_control_panel` que pasa a `triggered`. Se elige en Ajustes › Notificaciones. El aviso queda hasta cerrarlo, o hasta que la alarma se apague.

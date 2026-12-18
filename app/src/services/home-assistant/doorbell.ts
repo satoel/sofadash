@@ -1,5 +1,21 @@
+import { t } from '../../i18n';
+import type { NewNotification } from '../notifications';
+import type { Settings } from '../settings';
 import { domainOf } from './entities';
 import type { EntityState } from './states';
+
+/** What to show when somebody rings. */
+export function doorbellNotification({
+  doorbell,
+  doorbellCamera,
+}: Settings['notifications']): NewNotification {
+  return {
+    tag: 'doorbell',
+    title: t('Tocaron el timbre'),
+    text: doorbell ? doorbell.name : '',
+    cameraId: doorbellCamera ? doorbellCamera.id : '',
+  };
+}
 
 const isGone = ({ state }: EntityState) => state === 'unavailable' || state === 'unknown';
 

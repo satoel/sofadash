@@ -108,3 +108,49 @@
   background: rgba(0, 0, 0, 0.65);
   color: #fff;
 }
+
+/* Back from an input in direct mode: the camera big, the input in a box over it. */
+.interruption {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  background: #000;
+}
+.interruption .camera-screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.interruption__words {
+  position: absolute;
+  left: var(--space-safe-x);
+  top: var(--space-safe-y);
+  max-width: 900px;
+  padding: 24px 32px;
+  border-radius: 24px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+}
+.interruption__words b {
+  display: block;
+  font-size: 40px;
+}
+.interruption__words span {
+  display: block;
+  margin-top: 8px;
+  font-size: 26px;
+}
+.interruption__input {
+  position: absolute;
+  right: var(--space-safe-x);
+  top: var(--space-safe-y);
+  width: 640px;
+  height: 360px;
+  background: #15171b;
+}
+.interruption__back {
+  position: absolute;
+  right: var(--space-safe-x);
+  top: 450px;
+  max-width: 640px;
+}

@@ -2,6 +2,13 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.6.1 · 2026-12-18
+
+- Avisos importantes en HDMI directo: con una entrada abierta en modo directo, el timbre, la alarma y las notificaciones con `priority: high` traen Sofadash al frente. Se ve la cámara grande (si hay), el aviso y la entrada en un recuadro arriba a la derecha. Con OK en "Volver a …" se vuelve a la entrada en modo directo.
+- Mientras la entrada está abierta, quien mira la casa es el servicio de la tele: se conecta a Home Assistant por su cuenta, con el mismo token, y deja de mirar al volver a Sofadash o a las 12 horas.
+- Se apaga en Ajustes › Entradas HDMI › "Avisos importantes en modo directo" (aparece con el modo directo elegido). Viene prendido. También hace falta tener las notificaciones prendidas.
+- Falta probarlo en la tele: ver `docs/tv-checklist.md`.
+
 ## 0.6.0 · 2026-12-18
 
 - Temas de la comunidad: en Ajustes › Apariencia y temas › Instalar tema se pasa la dirección desde el celular, con el QR, o se escribe en la tele. Sirve `usuario/repo@versión` de GitHub, un enlace a un `.zip` o a una carpeta.

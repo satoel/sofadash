@@ -1,4 +1,4 @@
-import type { LinkPoll, PlatformAdapter, SunshineApp } from './types';
+import type { LinkPoll, LookoutAnswer, PlatformAdapter, SunshineApp } from './types';
 
 // The service of service/index.js, on this same TV.
 const SERVICE_URL = 'http://127.0.0.1:8099/app/';
@@ -74,6 +74,16 @@ export function createSunshine(launchService: () => Promise<void>): PlatformAdap
       );
       return answer.apps;
     },
+  };
+}
+
+export function createLookout(launchService: () => Promise<void>): PlatformAdapter['lookout'] {
+  return {
+    async watch(request) {
+      await launchAndAsk(launchService, 'watch', request, TIMEOUT_MS, true);
+    },
+    // Not launched for this: if it is not running, it saw nothing.
+    take: () => ask<LookoutAnswer>('alert', {}),
   };
 }
 

@@ -1,4 +1,5 @@
 import { isRoomTile } from './services/home-assistant/rooms';
+import type { Interruption } from './services/interruptions';
 import type { MediaItem } from './services/jellyfin/api';
 import type { ColorKey } from './services/shortcuts';
 
@@ -65,6 +66,8 @@ export type Route =
   | { name: 'games' }
   | { name: 'moonlight-setup' }
   | { name: 'moonlight-wake' }
+  /** What brought the app back from an input in direct mode. */
+  | ({ name: 'interruption' } & Interruption)
   /** With `update`, looks for a newer version of that installed theme. */
   | { name: 'theme-install'; update?: string };
 

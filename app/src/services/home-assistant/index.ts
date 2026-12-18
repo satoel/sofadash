@@ -1,4 +1,3 @@
-import { t } from '../../i18n';
 import type { LinkResult } from '../../platform';
 import type { NewNotification } from '../notifications';
 import { notificationFrom } from '../notifications/event';
@@ -11,8 +10,8 @@ import { type House, houseFrom, idsToWatch } from './house';
 import { tokenFrom } from './link';
 import { applyNotices, type Notice, type NoticesEvent } from './notices';
 import { signIn } from './sign-in';
-import { alarmChange } from './alarm';
-import { didRing } from './doorbell';
+import { alarmChange, alarmNotification } from './alarm';
+import { didRing, doorbellNotification } from './doorbell';
 import { domainOf, type Entity, entityFrom } from './entities';
 import { idsByRoom, type Room, roomsFrom } from './rooms';
 import { applyEvent, type EntitiesEvent, type States } from './states';
@@ -54,6 +53,8 @@ export interface HomeAssistantService {
   link(result: LinkResult): Promise<void>;
   /** Forgets everything about this Home Assistant. */
   forget(): void;
+  /** For the service on this TV, to watch the house while the page cannot. Null if it is off. */
+  credentials(): { url: string; token: string } | null;
   /** Turns a tile on or off, or runs it. False if there is nothing like that to do. */
   press(tile: TileView): boolean;
   call(service: string, entities: string[], data?: object): void;
@@ -213,19 +214,11 @@ export function createHomeAssistant(
   }
 
   function listenDoorbell(before: States, event: EntitiesEvent): void {
-    const { doorbell, doorbellCamera } = settings.get().notifications;
+    const { doorbell } = settings.get().notifications;
     // What was already ringing when it connected is not news.
     if (!doorbell || !event.c || !event.c[doorbell.id]) return;
     if (!didRing(doorbell.id, before[doorbell.id], states[doorbell.id])) return;
-    tell({
-      type: 'doorbell',
-      notification: {
-        tag: 'doorbell',
-        title: t('Tocaron el timbre'),
-        text: doorbell.name,
-        cameraId: doorbellCamera ? doorbellCamera.id : '',
-      },
-    });
+    tell({ type: 'doorbell', notification: doorbellNotification(settings.get().notifications) });
   }
 
   function listenAlarm(before: States): void {
@@ -234,15 +227,7 @@ export function createHomeAssistant(
     const change = alarmChange(before[alarm.id], states[alarm.id]);
     if (change === 'stopped') tell({ type: 'over', tag: 'alarm' });
     if (change !== 'started') return;
-    tell({
-      type: 'alarm',
-      notification: {
-        tag: 'alarm',
-        title: t('Se disparó la alarma'),
-        text: alarm.name,
-        seconds: null,
-      },
-    });
+    tell({ type: 'alarm', notification: alarmNotification(settings.get().notifications) });
   }
 
   function disconnect(): void {
@@ -366,6 +351,8 @@ export function createHomeAssistant(
     onMoment(listener) {
       tell = listener;
     },
+    credentials: () =>
+      isWanted() && !isSample && token ? { url: settings.get().homeAssistant.url, token } : null,
     watchCamera,
     openRooms,
     closeRooms,

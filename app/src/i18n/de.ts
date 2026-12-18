@@ -470,4 +470,8 @@ export const de: Dictionary = {
   'Hay una versión nueva: {version}.': 'Es gibt eine neue Version: {version}.',
   'Instalando {source}…': 'Installiere {source}…',
   'Listo: {name} {version}, de {author}.': 'Fertig: {name} {version} von {author}.',
+  'Avisos importantes en modo directo': 'Wichtige Hinweise im Direktmodus',
+  'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
+    'Die Türklingel, die Alarmanlage und Hinweise mit hoher Priorität holen {app} nach vorn',
+  'Volver a {name}': 'Zurück zu {name}',
 };

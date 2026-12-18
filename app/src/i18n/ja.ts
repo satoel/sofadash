@@ -467,4 +467,8 @@ export const ja: Dictionary = {
   'Hay una versión nueva: {version}.': '新しいバージョンがあります：{version}。',
   'Instalando {source}…': '{source} をインストール中…',
   'Listo: {name} {version}, de {author}.': '完了：{name} {version}（作者：{author}）。',
+  'Avisos importantes en modo directo': 'ダイレクトモードでの重要な通知',
+  'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
+    'ドアベル、アラーム、優先度の高い通知で {app} を前面に表示します',
+  'Volver a {name}': '{name} に戻る',
 };

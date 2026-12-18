@@ -432,14 +432,364 @@ function listGames(host, username, password, callback) {
   });
 }
 
+/*
+ * The lookout: while the TV is on an input in direct mode, the page sleeps, so this watches Home
+ * Assistant for it. On the doorbell, the alarm or an automation's notification with priority
+ * high, it brings Sofadash to the front and keeps what happened until the page asks.
+ */
+var WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+/** Nothing a doorbell or an alarm says is anywhere near this. */
+var MAX_MESSAGE = 1024 * 1024;
+var SOCKET_TIMEOUT_MS = 10 * 1000;
+/** A game can last a whole evening; after that, nobody is likely to be looking. */
+var LOOKOUT_MS = 12 * 60 * 60 * 1000;
+/** For a page that never came back to ask. */
+var KEEP_ALERT_MS = 10 * 60 * 1000;
+var RETRY_MS = 10 * 1000;
+var PING_MS = 60 * 1000;
+var MAX_WORDS = 400;
+var ENTITIES_ID = 1;
+var EVENTS_ID = 2;
+
+/** A frame from the client side, which has to be masked. */
+function encodeFrame(opcode, payload) {
+  var length = payload.length;
+  var header = length < 126 ? 2 : length < 65536 ? 4 : 10;
+  var frame = new Buffer(header + 4 + length);
+  frame[0] = 0x80 | opcode;
+  if (length < 126) frame[1] = 0x80 | length;
+  else if (length < 65536) {
+    frame[1] = 0x80 | 126;
+    frame.writeUInt16BE(length, 2);
+  } else {
+    frame[1] = 0x80 | 127;
+    frame.writeUInt32BE(0, 2);
+    frame.writeUInt32BE(length, 6);
+  }
+  var mask = crypto.randomBytes(4);
+  mask.copy(frame, header);
+  for (var i = 0; i < length; i++) frame[header + 4 + i] = payload[i] ^ mask[i % 4];
+  return frame;
+}
+
+/** Puts frames back together from what arrives. False once it got something it will not take. */
+function frameReader(onMessage) {
+  var pending = new Buffer(0);
+  var parts = [];
+  var kind = 1;
+  return (chunk) => {
+    pending = Buffer.concat([pending, chunk]);
+    for (;;) {
+      if (pending.length < 2) return true;
+      var opcode = pending[0] & 0x0f;
+      var isLast = (pending[0] & 0x80) !== 0;
+      var isMasked = (pending[1] & 0x80) !== 0;
+      var length = pending[1] & 0x7f;
+      var offset = 2;
+      if (length === 126) {
+        if (pending.length < 4) return true;
+        length = pending.readUInt16BE(2);
+        offset = 4;
+      } else if (length === 127) {
+        if (pending.length < 10) return true;
+        length = pending.readUInt32BE(2) * 4294967296 + pending.readUInt32BE(6);
+        offset = 10;
+      }
+      if (length > MAX_MESSAGE) return false;
+      var start = offset + (isMasked ? 4 : 0);
+      if (pending.length < start + length) return true;
+      var payload = pending.slice(start, start + length);
+      if (isMasked) {
+        for (var i = 0; i < length; i++) payload[i] ^= pending[offset + (i % 4)];
+      }
+      pending = pending.slice(start + length);
+      if (opcode >= 8) {
+        onMessage(opcode, payload);
+        continue;
+      }
+      if (opcode !== 0) kind = opcode;
+      parts.push(payload);
+      var size = parts.reduce((sum, part) => sum + part.length, 0);
+      if (size > MAX_MESSAGE) return false;
+      if (isLast) {
+        onMessage(kind, Buffer.concat(parts));
+        parts = [];
+      }
+    }
+  };
+}
+
+/** A WebSocket to Home Assistant, with the TV's Node and nothing else. */
+function openSocket(url, events) {
+  var target = parseUrl(`${url}/api/websocket`);
+  var key = crypto.randomBytes(16).toString('base64');
+  var socket = null;
+  var isClosed = false;
+  var request = (target.protocol === 'https:' ? https : http).request({
+    hostname: target.hostname,
+    port: target.port,
+    path: target.path,
+    headers: {
+      Connection: 'Upgrade',
+      Upgrade: 'websocket',
+      'Sec-WebSocket-Key': key,
+      'Sec-WebSocket-Version': '13',
+    },
+  });
+
+  function close() {
+    if (isClosed) return;
+    isClosed = true;
+    clearTimeout(timer);
+    if (socket) socket.destroy();
+    else request.abort();
+    events.onClose();
+  }
+
+  function write(opcode, text) {
+    if (socket && !isClosed) socket.write(encodeFrame(opcode, new Buffer(text, 'utf8')));
+  }
+
+  var timer = setTimeout(close, SOCKET_TIMEOUT_MS);
+  request.on('upgrade', (response, upgraded, head) => {
+    clearTimeout(timer);
+    socket = upgraded;
+    var accept = crypto
+      .createHash('sha1')
+      .update(key + WEBSOCKET_GUID)
+      .digest('base64');
+    if (response.headers['sec-websocket-accept'] !== accept) return close();
+    var read = frameReader((opcode, payload) => {
+      if (opcode === 1) events.onText(payload.toString('utf8'));
+      else if (opcode === 9) write(10, payload.toString('binary'));
+      else if (opcode === 8) close();
+    });
+    var take = (chunk) => {
+      if (!read(chunk)) close();
+    };
+    socket.on('data', take);
+    socket.on('close', close);
+    socket.on('error', close);
+    if (head && head.length) take(head);
+    events.onOpen();
+  });
+  request.on('response', (response) => {
+    response.resume();
+    close();
+  });
+  request.on('error', close);
+  request.end();
+  return { send: (text) => write(1, text), close };
+}
+
+var isGone = (state) => state === 'unavailable' || state === 'unknown';
+
+/** As the page does it: a button that is pressed, or an event, whose state is the last time. */
+function didRing(id, before, after) {
+  if (before === undefined || after === undefined || isGone(after) || before === after) {
+    return false;
+  }
+  if (id.indexOf('event.') === 0) return before !== 'unavailable';
+  return after === 'on' && !isGone(before);
+}
+
+/** Only what the page reads, as words. It comes from any automation: the page checks it again. */
+function wordsOf(data) {
+  var picked = {};
+  ['title', 'message', 'image', 'duration', 'tag'].forEach((name) => {
+    var value = data[name];
+    if (typeof value === 'string' || typeof value === 'number') {
+      picked[name] = String(value).slice(0, MAX_WORDS);
+    }
+  });
+  return picked;
+}
+
+var ENTITY_ID = /^[a-z_]+\.\w+$/;
+
+/** What the page asks to watch. Null if something in it is not what it should be. */
+function readWatch(fields) {
+  var url = String(fields.url || '');
+  var request = {
+    url: url.replace(/\/+$/, ''),
+    token: String(fields.token || ''),
+    sourceId: String(fields.sourceId || '').slice(0, 40),
+    doorbell: String(fields.doorbell || ''),
+    alarm: String(fields.alarm || ''),
+    event: String(fields.event || ''),
+  };
+  if (!/^https?:\/\/[^\s/]+/.test(url) || !request.token || !request.sourceId) return null;
+  if (request.doorbell && !ENTITY_ID.test(request.doorbell)) return null;
+  if (request.alarm && !ENTITY_ID.test(request.alarm)) return null;
+  if (request.event && !/^\w+$/.test(request.event)) return null;
+  if (!request.doorbell && !request.alarm && !request.event) return null;
+  return request;
+}
+
+function bringToFront() {
+  var app = `${tizen.application.getCurrentApplication().appInfo.packageId}.Sofadash`;
+  tizen.application.launch(
+    app,
+    () => {},
+    (error) => console.error('Could not come to the front', error)
+  );
+}
+
+function createLookout(options) {
+  var settings = Object.assign(
+    {
+      open: openSocket,
+      bringToFront,
+      watchMs: LOOKOUT_MS,
+      retryMs: RETRY_MS,
+      pingMs: PING_MS,
+      keepMs: KEEP_ALERT_MS,
+    },
+    options
+  );
+  /** What it is watching, while it is. */
+  var watching = null;
+  /** What happened, until the page takes it. */
+  var happened = null;
+  var forget = null;
+
+  function stop() {
+    if (!watching) return;
+    var was = watching;
+    watching = null;
+    clearTimeout(was.until);
+    clearTimeout(was.retry);
+    clearInterval(was.ping);
+    if (was.socket) was.socket.close();
+  }
+
+  function raise(alert) {
+    if (!watching) return;
+    happened = { alert, sourceId: watching.request.sourceId };
+    stop();
+    clearTimeout(forget);
+    forget = setTimeout(() => (happened = null), settings.keepMs);
+    settings.bringToFront();
+  }
+
+  function readEntities(event) {
+    var states = watching.states;
+    var request = watching.request;
+    Object.keys(event.a || {}).forEach((id) => (states[id] = event.a[id].s));
+    var changed = event.c || {};
+    Object.keys(changed).forEach((id) => {
+      var plus = changed[id]['+'];
+      if (!plus || plus.s === undefined) return;
+      var before = states[id];
+      states[id] = plus.s;
+      if (!watching) return;
+      if (id === request.doorbell && didRing(id, before, plus.s)) raise({ kind: 'doorbell' });
+      else if (id === request.alarm && before !== 'triggered' && plus.s === 'triggered') {
+        raise({ kind: 'alarm' });
+      }
+    });
+  }
+
+  function read(text) {
+    var message = parseJson(text);
+    var current = watching;
+    var request = current.request;
+    var send = (body) => current.socket.send(JSON.stringify(body));
+    if (message.type === 'auth_required') {
+      send({ type: 'auth', access_token: request.token });
+    } else if (message.type === 'auth_invalid') {
+      // Another try would get the same answer.
+      console.error('Home Assistant did not take the token');
+      stop();
+    } else if (message.type === 'auth_ok') {
+      var entities = [request.doorbell, request.alarm].filter(Boolean);
+      if (entities.length) {
+        send({ id: ENTITIES_ID, type: 'subscribe_entities', entity_ids: entities });
+      }
+      // Home Assistant only tells administrators about events: without it, the rest still works.
+      if (request.event)
+        send({ id: EVENTS_ID, type: 'subscribe_events', event_type: request.event });
+    } else if (message.type === 'event' && message.event) {
+      if (message.id === ENTITIES_ID) readEntities(message.event);
+      var data = message.event.data;
+      if (message.id === EVENTS_ID && data && data.priority === 'high') {
+        raise({ kind: 'event', data: wordsOf(data) });
+      }
+    }
+  }
+
+  function connect() {
+    var current = watching;
+    if (!current) return;
+    var nextId = EVENTS_ID;
+    current.states = {};
+    current.heard = Date.now();
+    current.socket = settings.open(current.request.url, {
+      onOpen: () => {},
+      onText: (text) => {
+        current.heard = Date.now();
+        if (watching === current) read(text);
+      },
+      onClose: () => {
+        clearInterval(current.ping);
+        if (watching !== current) return;
+        current.socket = null;
+        current.retry = setTimeout(connect, settings.retryMs);
+      },
+    });
+    // A connection can die without a word: asking now and then finds out.
+    current.ping = setInterval(() => {
+      if (!current.socket) return;
+      if (Date.now() - current.heard > 2 * settings.pingMs) return current.socket.close();
+      current.socket.send(JSON.stringify({ id: ++nextId, type: 'ping' }));
+    }, settings.pingMs);
+  }
+
+  return {
+    /** Starts over with a new request. False if it cannot be watched. */
+    watch: (fields) => {
+      var request = readWatch(fields);
+      if (!request) return false;
+      stop();
+      happened = null;
+      watching = { request, until: setTimeout(stop, settings.watchMs) };
+      connect();
+      return true;
+    },
+    /** What happened, once, and the end of watching: the page is back. */
+    take: () => {
+      var answer = happened || {
+        alert: null,
+        sourceId: watching ? watching.request.sourceId : null,
+      };
+      happened = null;
+      clearTimeout(forget);
+      stop();
+      return answer;
+    },
+    /** Something to keep the service for. */
+    isBusy: () => !!watching || !!happened,
+    stop,
+  };
+}
+
 function createLinkServer(options) {
   var settings = Object.assign(
-    { port: PORT, sessionMs: SESSION_MS, findAddress, isLocal, listGames, onClose: () => {} },
+    {
+      port: PORT,
+      sessionMs: SESSION_MS,
+      findAddress,
+      isLocal,
+      listGames,
+      lookout: null,
+      onClose: () => {},
+    },
     options
   );
   var session = null;
   var closing = null;
   var server = http.createServer(handle);
+  var lookout = settings.lookout || createLookout();
 
   function isLocal(request) {
     return /^((::ffff:)?127\.|::1$)/.test(request.socket.remoteAddress || '');
@@ -448,6 +798,8 @@ function createLinkServer(options) {
   function scheduleClose(ms) {
     clearTimeout(closing);
     closing = setTimeout(() => {
+      // Not while it watches the house for an input in direct mode.
+      if (lookout.isBusy()) return scheduleClose(ms);
       session = null;
       server.close();
       settings.onClose();
@@ -504,6 +856,16 @@ function createLinkServer(options) {
         }
       );
       return;
+    }
+    if (path === '/app/watch') {
+      if (!lookout.watch(fields)) return json(response, {}, 400);
+      if (!session) scheduleClose(GOODBYE_MS);
+      return json(response, {});
+    }
+    if (path === '/app/alert') {
+      var answer = lookout.take();
+      if (!session) scheduleClose(GOODBYE_MS);
+      return json(response, answer);
     }
     if (path === '/app/start') {
       if (!/^\d{4}$/.test(pin) || String(secret).length < 16) return json(response, {}, 400);
@@ -636,6 +998,7 @@ function createLinkServer(options) {
     },
     close: () => {
       clearTimeout(closing);
+      lookout.stop();
       server.close();
     },
   };
@@ -675,7 +1038,10 @@ function stop() {
 
 module.exports = {
   createLinkServer,
+  createLookout,
   crc32,
+  encodeFrame,
+  frameReader,
   gameIds,
   isThemeSource,
   normalizeUrl,

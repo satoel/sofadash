@@ -465,4 +465,8 @@ export const ru: Dictionary = {
   'Hay una versión nueva: {version}.': 'Есть новая версия: {version}.',
   'Instalando {source}…': 'Устанавливаем {source}…',
   'Listo: {name} {version}, de {author}.': 'Готово: {name} {version}, автор {author}.',
+  'Avisos importantes en modo directo': 'Важные уведомления в прямом режиме',
+  'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
+    'Дверной звонок, сигнализация и срочные уведомления выводят {app} на экран',
+  'Volver a {name}': 'Вернуться к {name}',
 };

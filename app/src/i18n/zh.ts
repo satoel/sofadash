@@ -456,4 +456,8 @@ export const zh: Dictionary = {
   'Hay una versión nueva: {version}.': '有新版本：{version}。',
   'Instalando {source}…': '正在安装 {source}…',
   'Listo: {name} {version}, de {author}.': '完成：{name} {version}，作者 {author}。',
+  'Avisos importantes en modo directo': '直通模式下的重要通知',
+  'El timbre, la alarma y los avisos con prioridad alta traen {app} al frente':
+    '门铃、警报和高优先级通知会把 {app} 调到前台',
+  'Volver a {name}': '返回 {name}',
 };

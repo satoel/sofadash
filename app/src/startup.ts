@@ -8,7 +8,18 @@ const APP_LIST_DELAY_MS = 500;
 /** Everything that has to happen once the first screen is drawn, and never before. */
 export function startUp(
   platform: PlatformAdapter,
-  { apps, audio, hdmi, home, jellyfin, moonlight, notifications, settings, weather }: Services,
+  {
+    apps,
+    audio,
+    hdmi,
+    home,
+    interruptions,
+    jellyfin,
+    moonlight,
+    notifications,
+    settings,
+    weather,
+  }: Services,
 ): void {
   markAfterPaint('firstRender');
   markBoot('focusReady');
@@ -23,6 +34,8 @@ export function startUp(
   home.onMoment((moment) => {
     if (moment.type === 'over') return notifications.dismiss(moment.tag);
     if (moment.type === 'bell' && !settings.get().notifications.showBell) return;
+    // It is on the screen already, big.
+    if (interruptions.isEcho(moment.notification.tag)) return;
     notifications.show(moment.notification);
   });
   home.start();

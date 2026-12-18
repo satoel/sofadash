@@ -1,4 +1,4 @@
-import { createLinker, createSunshine } from './linker';
+import { createLinker, createLookout, createSunshine } from './linker';
 import { documentVisibility, FULL_SCREEN, setPageTransparent, sortSources } from './shared';
 import { listTizenBrewModules } from './tizenbrew';
 import type { TizenApi, TizenVideoSource } from './tizen-api';
@@ -178,6 +178,7 @@ export function createTizenPlatform(tizen: TizenApi): PlatformAdapter {
 
     linker: createLinker(launchService),
     sunshine: createSunshine(launchService),
+    lookout: createLookout(launchService),
 
     lifecycle: {
       ...documentVisibility,

@@ -61,6 +61,27 @@ export interface SunshineApp {
   cover: string | null;
 }
 
+/** What the service watches in Home Assistant while the TV is on an input in direct mode. */
+export interface LookoutRequest {
+  url: string;
+  token: string;
+  /** The input to go back to. */
+  sourceId: string;
+  /** Entity ids, or empty. */
+  doorbell: string;
+  alarm: string;
+  /** The event of automations, or empty. */
+  event: string;
+}
+
+/** What brought the app to the front. The data of an event is as an automation sent it. */
+export type LookoutAlert = { kind: 'doorbell' | 'alarm' } | { kind: 'event'; data: unknown };
+
+export interface LookoutAnswer {
+  alert: LookoutAlert | null;
+  sourceId: string | null;
+}
+
 export interface PlatformAdapter {
   readonly kind: 'tizen' | 'mock';
   apps: {
@@ -110,6 +131,12 @@ export interface PlatformAdapter {
    */
   sunshine: {
     listApps(host: string, username: string, password: string): Promise<SunshineApp[]>;
+  };
+  /** The service keeps an eye on the house while the page sleeps behind an input. */
+  lookout: {
+    watch(request: LookoutRequest): Promise<void>;
+    /** What happened meanwhile, once. Also the end of watching. */
+    take(): Promise<LookoutAnswer>;
   };
   lifecycle: {
     isVisible(): boolean;

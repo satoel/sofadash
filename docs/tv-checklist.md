@@ -4,6 +4,20 @@ Lo que falta verificar en la TU7100. Cada entrega que necesite la tele agrega su
 
 Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (la Host PC IP del Developer Mode es la de la computadora con Apps2Samsung).
 
+## 0.6.1 · Avisos en HDMI directo
+
+Antes: Home Assistant vinculado, el timbre elegido en Ajustes › Notificaciones (con su cámara) y una entrada en modo directo (Ajustes › Entradas HDMI › "Al abrir una entrada" › Directo). "Avisos importantes en modo directo" prendido.
+
+- [ ] **Se arma:** abrir la entrada. ¿Se abre igual de rápido que antes (menos de 3 segundos)?
+- [ ] **Timbre:** con la entrada en pantalla, tocar el timbre (o prender el sensor desde Home Assistant). ¿Sofadash vuelve al frente con la cámara grande, el aviso y la entrada en el recuadro? ¿Cuánto tarda?
+- [ ] **El recuadro:** ¿se ve la entrada en vivo? ¿Suena o queda muda (según Ajustes › Entradas HDMI › sonido)?
+- [ ] **Volver:** OK en "Volver a …". ¿Vuelve a la entrada en modo directo? Tocar el timbre otra vez: ¿interrumpe de nuevo?
+- [ ] **Una sola vez:** después de volver, ¿aparece el mismo timbre repetido como notificación?
+- [ ] **Alarma y prioridad alta:** disparar la alarma y mandar un `sofadash_notify` con `priority: high`. ¿Interrumpen? Uno sin prioridad, ¿no interrumpe?
+- [ ] **Un rato largo:** dejar la entrada 30 minutos o más y tocar el timbre. ¿Sigue andando el servicio?
+- [ ] **Apagado:** con el interruptor apagado, el timbre no interrumpe.
+- [ ] **Salir por el menú de la tele:** con la entrada abierta, ir a otra app desde el menú de la tele y tocar el timbre. Anotar qué pasa.
+
 ## 0.6.0 · Temas de la comunidad
 
 Antes: un tema publicado en un repo de GitHub con un tag (sirve copiar `examples/tema-cine`).

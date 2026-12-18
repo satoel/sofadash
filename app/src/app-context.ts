@@ -6,7 +6,8 @@ import type { Services } from './services';
 export interface AppContextValue extends Services {
   goTo(route: Route): void;
   openApp(appId: string): void;
-  openSource(sourceId: string): void;
+  /** As the settings say, or in direct mode. */
+  openSource(sourceId: string, isDirect?: boolean): void;
   showScreensaver(): void;
 }
 

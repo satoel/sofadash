@@ -19,6 +19,19 @@ export function HdmiSection() {
     <>
       <h2 class="label">{t('Al abrir una entrada')}</h2>
       <OpenModeChoices />
+      {hdmi.openMode === 'direct' && (
+        <div class="inputs settings__row">
+          <Toggle
+            id="directAlerts"
+            title={t('Avisos importantes en modo directo')}
+            text={t('El timbre, la alarma y los avisos con prioridad alta traen {app} al frente', {
+              app: APP_NAME,
+            })}
+            on={hdmi.directAlerts}
+            onPress={() => settings.update('hdmi', { directAlerts: !hdmi.directAlerts })}
+          />
+        </div>
+      )}
       <h2 class="label settings__label">{t('Vista previa')}</h2>
       <div class="inputs">
         <Toggle

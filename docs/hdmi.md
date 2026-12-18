@@ -60,7 +60,23 @@ Ajustes › Entradas HDMI › "Al abrir una entrada". El valor por defecto es **
 
 - `setSource` + visor nativo de la tele (`org.tizen.tv-viewer`). Sofadash sale de pantalla.
 - Cero procesamiento de Sofadash en el medio. Sin avisos encima.
-- Avisos importantes en este modo: **interrupción**. Ante un evento prioritario (timbre), el servicio de Sofadash lo trae al frente con la cámara grande y la entrada en un recuadro. Con OK se vuelve a la entrada en modo directo. Fase 3 (0.6).
+- Avisos importantes en este modo: **interrupción** (0.6.1, a probar en la tele). Ante un evento prioritario, el servicio de Sofadash lo trae al frente con la cámara grande y la entrada en un recuadro. Con OK se vuelve a la entrada en modo directo.
+
+#### Cómo funciona la interrupción
+
+1. Antes de pasar la entrada al visor de la tele, la página le pide al servicio que mire la casa (`POST /app/watch`, solo desde la misma tele): dirección y token de Home Assistant, el timbre y la alarma elegidos en Ajustes › Notificaciones, y el evento `sofadash_notify`. Si el servicio tarda más de 2,5 segundos, la entrada se abre igual.
+2. La página queda dormida detrás del visor (`background-support="disable"`). El servicio abre su propio WebSocket a Home Assistant (`/api/websocket`, `subscribe_entities` y `subscribe_events`).
+3. Cuenta como prioritario: el timbre que suena, la alarma que se dispara y un `sofadash_notify` con `priority: high`. El estado al conectarse no cuenta.
+4. El servicio guarda el aviso (10 minutos), deja de mirar y abre Sofadash con `tizen.application.launch`.
+5. Al volver a estar visible, la página le pregunta qué pasó (`POST /app/alert`, una sola vez) y muestra la pantalla de interrupción: la cámara del aviso (si tiene), el texto, la entrada en un recuadro de 640×360 y el botón "Volver a {entrada}", que la abre otra vez en modo directo y vuelve a armar la vigilancia.
+6. Si no pasa nada, el servicio deja de mirar a las 12 horas o cuando el usuario vuelve a Sofadash por su cuenta.
+
+Detalles:
+
+- Se apaga en Ajustes › Entradas HDMI › "Avisos importantes en modo directo". Sin Home Assistant vinculado o con las notificaciones apagadas, no se arma.
+- Al reconectarse, la página puede ver el mismo timbre: se descarta durante 30 segundos para no avisar dos veces.
+- Si el usuario deja la entrada por el menú de la tele para ir a otra app, el servicio sigue mirando y puede traer Sofadash al frente (hasta 12 horas). Se acepta: el timbre sigue siendo importante.
+- Con Home Assistant por `https://`, los certificados de 2016 del servicio pueden no validar (ver `docs/platform-notes.md`).
 
 ### Por entrada (versión 1.1)
 

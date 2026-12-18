@@ -139,6 +139,12 @@ export function createMockPlatform(): PlatformAdapter {
         ];
       },
     },
+    lookout: {
+      async watch({ sourceId }) {
+        console.info('[mock] watching the house while on', sourceId);
+      },
+      take: async () => ({ alert: null, sourceId: null }),
+    },
     lifecycle: {
       ...documentVisibility,
       exit() {

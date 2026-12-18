@@ -78,7 +78,7 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
 - **Fecha:** 2026-12-09. **Estado:** aceptada.
 - **Contexto:** la .wgt tiene `<access origin="*">`, así que puede abrir el WebSocket a Home Assistant en la red local.
 - **Decisión:** `home-assistant-js-websocket` con token de larga duración y `subscribe_entities`. El servicio Node de la .wgt se usa solo para la vinculación por QR (servidor HTTP temporal) y, más adelante, para traer Sofadash al frente.
-- **Consecuencias:** sin servicio para lo básico. Un servicio en Node v16.5.0 para la fase 2, con la API de servicios web de Tizen a verificar en la TU7100.
+- **Consecuencias:** sin servicio para lo básico. El servicio resultó correr en Node 4.4 (ver `docs/platform-notes.md`). Desde la 0.6.1 también abre su propio WebSocket a Home Assistant mientras la página duerme en HDMI directo (ADR-015).
 
 ## ADR-010 · Clima desde Open-Meteo, sin depender de Home Assistant
 
@@ -142,3 +142,19 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
   - Si `localStorage` se llena, el tema no se instala y se avisa.
   - El selector todavía no usa `preview.png`: dibuja una muestra con los tokens.
   - La `.wgt` quedó en 148 KB comprimida, cerca del límite de 150 KB: la próxima versión tiene poco margen.
+
+## ADR-015 · Avisos en HDMI directo: el servicio mira la casa y trae Sofadash al frente
+
+- **Fecha:** 2026-12-18. **Estado:** aceptada, a probar en la tele.
+- **Contexto:** RF-18. En modo directo Sofadash sale de pantalla y la página queda dormida (`background-support="disable"`), así que su WebSocket a Home Assistant no avisa de nada. El servicio de la `.wgt` sigue corriendo, pero en Node 4.4, sin WebSocket propio ni paquetes.
+- **Decisión:**
+  - La página arma la vigilancia justo antes de pasar la entrada, con lo mínimo: dirección, token, timbre, alarma y el evento `sofadash_notify`. No se guarda en el servicio nada más que en memoria.
+  - Un cliente WebSocket escrito a mano en el servicio (RFC 6455, en ES5), sin dependencias, para no sumar peso ni algo que no corra en Node 4.4.
+  - Solo interrumpen el timbre, la alarma y `priority: high`. El resto espera a que el usuario vuelva.
+  - El servicio trae Sofadash con `tizen.application.launch` y guarda el aviso; la página lo pide una vez al volver. Deja de mirar con el primer aviso, al volver a Sofadash o a las 12 horas.
+  - La pantalla de interrupción reusa la de la cámara y la vista en vivo del HDMI en un recuadro.
+- **Consecuencias:**
+  - El token de Home Assistant pasa de la página al servicio por `127.0.0.1` (solo pedidos de la misma tele) y vive en memoria mientras mira.
+  - Mientras mira, el servicio no se cierra solo como después de vincular.
+  - Falta probar en la TU7100 que el servicio pueda abrir la app desde atrás del visor y que siga vivo mientras tanto. Si no puede, RF-18 queda para la 1.1 con otra idea (por ejemplo, el overlay).
+  - La `.wgt` quedó en 149,8 KB comprimida: la próxima versión tiene que sacar algo antes de sumar.

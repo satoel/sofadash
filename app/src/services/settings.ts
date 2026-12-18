@@ -38,6 +38,8 @@ export interface Settings {
     names: Record<string, string>;
     /** Ids of the inputs kept off the home row. */
     hidden: string[];
+    /** In direct mode, the doorbell, the alarm and urgent notifications bring the app back. */
+    directAlerts: boolean;
   };
   dock: Dock;
   clock: { format: '24h' | '12h' };
@@ -137,6 +139,7 @@ export const DEFAULT_SETTINGS: Settings = {
     sound: 'focus',
     names: {},
     hidden: [],
+    directAlerts: true,
   },
   dock: { pinned: null, hidden: [] },
   clock: { format: '24h' },

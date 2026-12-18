@@ -3,6 +3,7 @@ import { type AppsService, createApps } from './apps';
 import { type AudioService, createAudio } from './audio';
 import { createHdmi, type HdmiService } from './hdmi';
 import { createHomeAssistant, type HomeAssistantService } from './home-assistant';
+import { createInterruptions, type InterruptionsService } from './interruptions';
 import { connectToSample } from './home-assistant/sample';
 import { createJellyfin, type JellyfinService } from './jellyfin';
 import { createMoonlight, type MoonlightService } from './moonlight';
@@ -17,6 +18,7 @@ export interface Services {
   audio: AudioService;
   hdmi: HdmiService;
   home: HomeAssistantService;
+  interruptions: InterruptionsService;
   jellyfin: JellyfinService;
   linker: PlatformAdapter['linker'];
   moonlight: MoonlightService;
@@ -40,6 +42,7 @@ export function createServices(platform: PlatformAdapter, hasSampleHome: boolean
     audio,
     hdmi,
     home,
+    interruptions: createInterruptions(platform.lookout, home, settings),
     jellyfin: createJellyfin(settings),
     linker: platform.linker,
     moonlight: createMoonlight({

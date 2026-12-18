@@ -61,6 +61,8 @@ export interface NotificationsService {
   covered: Store<ReadonlyArray<Rect>>;
   show(notification: NewNotification): void;
   dismiss(tag: string): void;
+  /** Only the sound of one. */
+  chime(): void;
 }
 
 const MAX_SHOWN = 3;
@@ -85,6 +87,12 @@ export function createNotifications(
     store.set(list);
   }
 
+  function chime(): void {
+    if (Date.now() - soundAt < SOUND_GAP_MS) return;
+    soundAt = Date.now();
+    playSound(settings.get().notifications.sound);
+  }
+
   const dismiss = (tag: string) => {
     if (store.get().some((one) => one.tag === tag)) {
       keep(store.get().filter((one) => one.tag !== tag));
@@ -95,9 +103,9 @@ export function createNotifications(
     store,
     covered: createStore<ReadonlyArray<Rect>>([]),
     dismiss,
+    chime,
     show({ look, isQuiet, isTest, ...content }) {
-      const { enabled, sound, seconds, size, position, transparency } =
-        settings.get().notifications;
+      const { enabled, seconds, size, position, transparency } = settings.get().notifications;
       // Nobody would see it: the TV is on something else.
       if ((!enabled && !isTest) || document.hidden) return;
       const key = ++lastKey;
@@ -121,9 +129,7 @@ export function createNotifications(
           shown.seconds * 1000,
         );
       }
-      if (isQuiet || Date.now() - soundAt < SOUND_GAP_MS) return;
-      soundAt = Date.now();
-      playSound(sound);
+      if (!isQuiet) chime();
     },
   };
 }

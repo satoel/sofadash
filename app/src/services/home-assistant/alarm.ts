@@ -1,4 +1,15 @@
+import { t } from '../../i18n';
+import type { NewNotification } from '../notifications';
+import type { Settings } from '../settings';
 import type { EntityState } from './states';
+
+/** What to show while it goes off. */
+export const alarmNotification = ({ alarm }: Settings['notifications']): NewNotification => ({
+  tag: 'alarm',
+  title: t('Se disparó la alarma'),
+  text: alarm ? alarm.name : '',
+  seconds: null,
+});
 
 const TRIGGERED = 'triggered';
 

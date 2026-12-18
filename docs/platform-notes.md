@@ -164,6 +164,12 @@ tizen.application.launchAppControl(
 
 El servicio exporta `onStart`, `onRequest` y `onStop`. La página le habla por `http://127.0.0.1:8099`.
 
+Desde la 0.6.1 el servicio también mira Home Assistant en HDMI directo (ADR-015). Sin probar en la TU7100:
+
+- Si `tizen.application.launch` desde el servicio trae la app al frente mientras el visor de la tele muestra la entrada.
+- Si la tele deja vivo el servicio mientras la página duerme detrás del visor, y por cuánto.
+- El WebSocket escrito a mano contra Home Assistant desde Node 4.4.
+
 ## Entradas HDMI
 
 ### Listar fuentes

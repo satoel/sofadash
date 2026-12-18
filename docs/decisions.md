@@ -124,3 +124,21 @@ Formato corto: contexto, decisión, consecuencias. Una decisión nueva que contr
   - Nada de esto se carga ni hace pedidos con las dos cosas apagadas, que es como vienen.
   - Con versiones viejas de Sunshine sin `/api/covers`, los ids pueden no coincidir.
   - Mientras suena el reproductor, la vista previa del HDMI se suspende.
+
+## ADR-014 · Temas de la comunidad: por jsDelivr, validados y guardados en la tele
+
+- **Fecha:** 2026-12-18. **Estado:** aceptada, a probar en la tele.
+- **Contexto:** RF-19 pide instalar temas desde GitHub, una URL o un QR. La API de GitHub limita los pedidos sin cuenta y `raw.githubusercontent.com` no siempre deja leer desde otra página. Chromium M69 no descomprime `.zip` por su cuenta. Un tema es solo datos (ADR-004, ADR-011), pero llega de alguien que no conocemos.
+- **Decisión:**
+  - GitHub a través de jsDelivr: los archivos de `cdn.jsdelivr.net/gh/usuario/repo@ref/` y, sin `@`, el tag SemVer más nuevo según `data.jsdelivr.com`. Se guarda el tag instalado, nunca una rama que cambie sola.
+  - `.zip` con fflate (solo `unzipSync`, unos 6 KB). Del zip solo se leen JSON, CSS y SVG.
+  - La dirección llega por la página del servicio de la tele (la misma de Home Assistant, con un propósito `theme`), o se escribe con el control.
+  - El mismo validador para los temas incluidos, los instalados y `npm run validate-theme`, con más reglas para los de afuera: `tokens.json` sin cosas que traigan contenido, rutas sin `..`, 2 MB en total y el autor `sofadash` reservado.
+  - Se guardan en `localStorage` ya validados y se vuelven a validar al arrancar.
+  - Buscar versiones nuevas solo cuando el usuario lo pide.
+- **Consecuencias:**
+  - RNF-11: instalar o buscar versiones le pide a jsDelivr (o al servidor del enlace) el repo y los archivos del tema. Nada más, y solo cuando el usuario lo hace.
+  - Un tema de una carpeta en otro servidor necesita CORS; GitHub por jsDelivr no.
+  - Si `localStorage` se llena, el tema no se instala y se avisa.
+  - El selector todavía no usa `preview.png`: dibuja una muestra con los tokens.
+  - La `.wgt` quedó en 148 KB comprimida, cerca del límite de 150 KB: la próxima versión tiene poco margen.

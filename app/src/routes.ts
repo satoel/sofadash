@@ -64,7 +64,9 @@ export type Route =
   | { name: 'player'; item: MediaItem; from: 'home' | 'jellyfin' }
   | { name: 'games' }
   | { name: 'moonlight-setup' }
-  | { name: 'moonlight-wake' };
+  | { name: 'moonlight-wake' }
+  /** With `update`, looks for a newer version of that installed theme. */
+  | { name: 'theme-install'; update?: string };
 
 export const HOME: Route = { name: 'home' };
 
@@ -121,6 +123,8 @@ export function parentOf(route: Route): Route | null {
       return { name: 'settings', section: 'jellyfin' };
     case 'player':
       return { name: route.from };
+    case 'theme-install':
+      return { name: 'settings', section: 'appearance' };
     case 'moonlight-setup':
     case 'moonlight-wake':
       return { name: 'settings', section: 'moonlight' };

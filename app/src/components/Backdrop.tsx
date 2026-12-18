@@ -3,11 +3,14 @@ import { useApp } from '../app-context';
 import { useStore } from '../services/store';
 import { findTheme } from '../themes';
 import { accentOf } from '../themes/apply';
+import { installedThemes } from '../themes/installed';
 
 /** The theme's moving picture, behind every screen. */
 export function Backdrop() {
   const { settings } = useApp();
   const { theme: choices, background } = useStore(settings);
+  // A community theme that is updated or removed changes what is drawn.
+  useStore(installedThemes());
   const theme = findTheme(choices.id);
   const accent = accentOf(theme, choices);
   const layers = useMemo(() => {

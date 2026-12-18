@@ -428,4 +428,41 @@ export const ru: Dictionary = {
     'Только чтобы прочитать список игр: пароль не сохраняется.',
   'No encontré Sunshine en {host}. ¿Está prendida la PC?':
     'Sunshine не найден на {host}. ПК включён?',
+  'Instalar tema': 'Установить тему',
+  'Tema de la comunidad': 'Тема сообщества',
+  '{name} {version}, de {author}. Instalado desde {source}.':
+    '{name} {version}, автор {author}. Установлена из {source}.',
+  'Buscar una versión nueva': 'Проверить новую версию',
+  'Pregunta en GitHub, solo cuando lo pedís': 'Спрашивает GitHub, только по вашей просьбе',
+  'Quitar el tema': 'Удалить тему',
+  'Apretá OK otra vez para quitarlo de esta tele':
+    'Нажмите OK ещё раз, чтобы удалить её с этого телевизора',
+  'Esa dirección no parece un tema. Probá con usuario/repo@versión o un enlace a un .zip.':
+    'Этот адрес не похож на тему. Попробуйте пользователь/репозиторий@версия или ссылку на .zip.',
+  'No se pudo llegar al tema. Revisá que la tele tenga internet.':
+    'Не удалось получить тему. Проверьте, что телевизор подключён к интернету.',
+  'No hay un tema en esa dirección.': 'По этому адресу темы нет.',
+  'El repo no tiene versiones publicadas. Agregá @ y la versión, o el nombre de una rama.':
+    'В репозитории нет опубликованных версий. Добавьте @ и версию или имя ветки.',
+  'El tema pesa más de 2 MB.': 'Тема больше 2 МБ.',
+  'El tema tiene errores y no se instaló:': 'В теме есть ошибки, она не установлена:',
+  'El tema es para otra versión de Sofadash (pide {range}).':
+    'Тема для другой версии Sofadash (нужна {range}).',
+  'No queda lugar en la tele para otro tema. Quitá alguno y probá de nuevo.':
+    'На телевизоре нет места для ещё одной темы. Удалите какую-нибудь и попробуйте снова.',
+  'Dirección del tema': 'Адрес темы',
+  'Un repo de GitHub, o un enlace a un .zip o a una carpeta.':
+    'Репозиторий GitHub или ссылка на .zip или папку.',
+  'Pasale a la tele la dirección de un tema de la comunidad.':
+    'Передайте телевизору адрес темы сообщества.',
+  'Pegá el repo de GitHub o el enlace al tema.': 'Вставьте репозиторий GitHub или ссылку на тему.',
+  'La tele lo revisa antes de instalarlo.': 'Телевизор проверит её перед установкой.',
+  'Actualizar a {version}': 'Обновить до {version}',
+  'Usar ahora': 'Использовать сейчас',
+  'Escribir en la tele': 'Ввести на телевизоре',
+  'Buscando versiones en GitHub…': 'Ищем версии на GitHub…',
+  'Ya tenés la última versión.': 'У вас уже последняя версия.',
+  'Hay una versión nueva: {version}.': 'Есть новая версия: {version}.',
+  'Instalando {source}…': 'Устанавливаем {source}…',
+  'Listo: {name} {version}, de {author}.': 'Готово: {name} {version}, автор {author}.',
 };

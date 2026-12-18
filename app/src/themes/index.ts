@@ -27,6 +27,7 @@ import campoFireflies1 from '../../../themes/campo/assets/fireflies-1.svg?raw';
 import campoFireflies2 from '../../../themes/campo/assets/fireflies-2.svg?raw';
 import campoPlantsLeft from '../../../themes/campo/assets/plants-left.svg?raw';
 import campoPlantsRight from '../../../themes/campo/assets/plants-right.svg?raw';
+import { installedThemes } from './installed';
 import type { Theme, ThemeManifest, TokenTree } from './types';
 
 export type { Theme } from './types';
@@ -61,6 +62,7 @@ const load = (
 
 export const defaultTheme = load(sofadashManifest, sofadashTokens);
 
+/** The themes that come with Sofadash. */
 export const themes: ReadonlyArray<Theme> = [
   defaultTheme,
   load(medianocheManifest, medianocheTokens),
@@ -72,6 +74,15 @@ export const themes: ReadonlyArray<Theme> = [
   load(contrasteManifest, contrasteTokens, { css: contrasteCss }),
 ];
 
+/** Those that come with it, then those the user installed. */
+export function allThemes(): Theme[] {
+  return themes.concat(
+    installedThemes()
+      .get()
+      .map(({ theme }) => theme),
+  );
+}
+
 export function findTheme(id: string): Theme {
-  return themes.filter((theme) => theme.manifest.id === id)[0] || defaultTheme;
+  return allThemes().filter((theme) => theme.manifest.id === id)[0] || defaultTheme;
 }

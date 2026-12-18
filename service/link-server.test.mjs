@@ -107,6 +107,41 @@ test('gives up after a few wrong codes', async () => {
   expect((await form({})).status).toBe(410);
 });
 
+const themeForm = (fields) =>
+  fetch(`${base}/theme`, {
+    method: 'POST',
+    body: new URLSearchParams({ pin: PIN, source: 'autor/cine@1.0.0', ...fields }),
+  });
+
+test('hands over the theme typed on the phone, and nothing else', async () => {
+  await app('start', { pin: PIN, secret: SECRET, purpose: 'theme', language: 'en' });
+  const page = await (await fetch(base)).text();
+  expect(page).toContain('Install a theme');
+  expect(page).not.toContain('Home Assistant');
+  // Not the Home Assistant form, nor its callback.
+  expect((await form({})).status).toBe(404);
+  expect((await fetch(`${base}/callback?code=x&state=y`)).status).toBe(404);
+  expect((await themeForm({ source: 'not a theme' })).status).toBe(400);
+  expect((await themeForm({ pin: '0000' })).status).toBe(403);
+  expect((await themeForm({ source: ' https://example.com/cine.zip ' })).status).toBe(200);
+  expect(await poll()).toEqual({
+    status: 'done',
+    result: { theme: 'https://example.com/cine.zip' },
+  });
+});
+
+test.each([
+  ['autor/cine@1.0.0', true],
+  ['autor/cine', true],
+  ['autor/temas@v2/cine', true],
+  ['https://github.com/autor/cine', true],
+  ['http://192.168.0.5/cine.zip', true],
+  ['', false],
+  ['cine', false],
+  ['autor/cine@1.0.0 extra', false],
+  ['javascript:alert(1)', false],
+])('takes %s as a theme: %s', (source, ok) => expect(service.isThemeSource(source)).toBe(ok));
+
 test('only this TV can talk to the app side', async () => {
   isLocal = false;
   const response = await fetch(`${base}/app/start`, {

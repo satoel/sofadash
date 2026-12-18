@@ -1,13 +1,18 @@
 import { t, tName } from '../../i18n';
 import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import { useApp } from '../../app-context';
 import { Card } from '../../components/Card';
 import { Icon } from '../../components/Icon';
 import { findLayout, layouts } from '../../layouts';
 import type { ThemeChoices } from '../../services/settings';
 import { useStore } from '../../services/store';
-import { findTheme, type Theme, themes } from '../../themes';
+import { allThemes, defaultTheme, findTheme, type Theme } from '../../themes';
 import { settingValue, themeVariables } from '../../themes/apply';
+import type { InstalledTheme } from '../../themes/install';
+import { findInstalled, installedThemes, removeTheme } from '../../themes/installed';
+import { describeSource } from '../../themes/source';
+import { Action } from './controls';
 import { LayoutPreview } from './LayoutPreview';
 
 const BACKGROUNDS = [
@@ -20,22 +25,25 @@ export function AppearanceSection() {
   return (
     <>
       <h2 class="label">{t('Tema')}</h2>
-      <ThemePicker />
+      <ThemePicker canInstall />
       <h2 class="label settings__label">{t('Layout del Inicio')}</h2>
       <LayoutPicker />
     </>
   );
 }
 
-/** The themes, and the settings of the chosen one. */
-export function ThemePicker() {
-  const { settings } = useApp();
+/** The themes, and the settings of the chosen one. In Settings, also those of the community. */
+export function ThemePicker({ canInstall = false }: { canInstall?: boolean }) {
+  const { settings, goTo } = useApp();
   const { theme: choices } = useStore(settings);
+  // Installing or removing one changes the list.
+  useStore(installedThemes());
   const current = findTheme(choices.id);
+  const installed = findInstalled(current.manifest.id);
   return (
     <>
       <div class="themes">
-        {themes.map((theme) => (
+        {allThemes().map((theme) => (
           <PickCard
             key={theme.manifest.id}
             id={`theme:${theme.manifest.id}`}
@@ -47,10 +55,72 @@ export function ThemePicker() {
             <ThemeSample theme={theme} choices={choices} />
           </PickCard>
         ))}
+        {canInstall && (
+          <Card
+            id="theme:install"
+            className="theme-card theme-card--install"
+            onPress={() => goTo({ name: 'theme-install' })}
+          >
+            <div class="theme-install__plus">+</div>
+            <div class="theme-card__text">
+              <b>{t('Instalar tema')}</b>
+            </div>
+          </Card>
+        )}
       </div>
       <div class="theme-settings" key={current.manifest.id}>
         <ThemeSettings theme={current} />
         {current.manifest.background && <BackgroundSetting />}
+      </div>
+      {canInstall && installed && (
+        <InstalledThemeInfo key={current.manifest.id} entry={installed} />
+      )}
+    </>
+  );
+}
+
+/** Who made a community theme, where it came from, and what can be done with it. */
+function InstalledThemeInfo({ entry }: { entry: InstalledTheme }) {
+  const { settings, goTo } = useApp();
+  const [isSure, setIsSure] = useState(false);
+  const { manifest } = entry.theme;
+  const fromGitHub = entry.source.kind === 'github';
+
+  function remove(): void {
+    if (!isSure) return setIsSure(true);
+    const { options } = settings.get().theme;
+    const kept = { ...options };
+    delete kept[manifest.id];
+    settings.update('theme', { id: defaultTheme.manifest.id, options: kept });
+    removeTheme(manifest.id);
+  }
+
+  return (
+    <>
+      <h2 class="label settings__label">{t('Tema de la comunidad')}</h2>
+      <p class="settings__note">
+        {t('{name} {version}, de {author}. Instalado desde {source}.', {
+          name: manifest.name,
+          version: manifest.version,
+          author: manifest.author,
+          source: describeSource(entry.source),
+        })}
+      </p>
+      <div class="inputs">
+        {fromGitHub && (
+          <Action
+            id="theme-update"
+            title={t('Buscar una versión nueva')}
+            text={t('Pregunta en GitHub, solo cuando lo pedís')}
+            onPress={() => goTo({ name: 'theme-install', update: manifest.id })}
+          />
+        )}
+        <Action
+          id="theme-remove"
+          title={t('Quitar el tema')}
+          text={isSure ? t('Apretá OK otra vez para quitarlo de esta tele') : undefined}
+          onPress={remove}
+        />
       </div>
     </>
   );

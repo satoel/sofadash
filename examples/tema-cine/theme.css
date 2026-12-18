@@ -1,0 +1,10 @@
+/* Solo reglas comunes y @media. Sin url(), @import, position: fixed ni !important. */
+.label {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tile.is-focused {
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    0 18px 48px rgba(0, 0, 0, 0.6);
+}

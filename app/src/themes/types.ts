@@ -8,6 +8,10 @@ export interface ThemeManifest {
   author: string;
   description: string;
   sofadashApi: string;
+  /** Files of the theme. tokens.json if missing. */
+  tokens?: string;
+  styles?: string[];
+  preview?: string;
   settings?: ColorSetting[];
   background?: { layers: BackgroundLayer[] };
 }

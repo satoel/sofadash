@@ -2,6 +2,14 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.6.0 · 2026-12-18
+
+- Temas de la comunidad: en Ajustes › Apariencia y temas › Instalar tema se pasa la dirección desde el celular, con el QR, o se escribe en la tele. Sirve `usuario/repo@versión` de GitHub, un enlace a un `.zip` o a una carpeta.
+- Antes de instalar, la tele revisa el tema con el mismo validador que los incluidos (más el tamaño, las rutas y la versión de la API) y, si algo falla, dice qué.
+- Los temas instalados quedan guardados, andan sin internet y se validan otra vez al arrancar.
+- Para un tema de GitHub, "Buscar una versión nueva" pregunta solo cuando se aprieta. "Quitar el tema" lo saca y vuelve al tema Sofadash.
+- Para autores: `npm run validate-theme -- ./mi-tema` y un tema de ejemplo en `examples/tema-cine`.
+
 ## 0.5.2 · 2026-12-18
 
 - Jellyfin, opcional: en Ajustes › Jellyfin se entra con Quick Connect o con usuario y contraseña. En el Inicio aparece una tarjeta que abre "Seguir viendo" y "Agregado hace poco", con pósters y progreso.

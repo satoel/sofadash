@@ -421,4 +421,39 @@ export const zh: Dictionary = {
     '仅用于读取游戏列表：不会保存密码。',
   'No encontré Sunshine en {host}. ¿Está prendida la PC?':
     '在 {host} 上找不到 Sunshine。电脑开机了吗？',
+  'Instalar tema': '安装主题',
+  'Tema de la comunidad': '社区主题',
+  '{name} {version}, de {author}. Instalado desde {source}.':
+    '{name} {version}，作者 {author}。安装自 {source}。',
+  'Buscar una versión nueva': '查找新版本',
+  'Pregunta en GitHub, solo cuando lo pedís': '仅在你要求时查询 GitHub',
+  'Quitar el tema': '移除主题',
+  'Apretá OK otra vez para quitarlo de esta tele': '再按一次 OK 从这台电视移除',
+  'Esa dirección no parece un tema. Probá con usuario/repo@versión o un enlace a un .zip.':
+    '这个地址不像主题。试试 用户/仓库@版本 或 .zip 链接。',
+  'No se pudo llegar al tema. Revisá que la tele tenga internet.':
+    '无法获取主题。请检查电视是否联网。',
+  'No hay un tema en esa dirección.': '该地址没有主题。',
+  'El repo no tiene versiones publicadas. Agregá @ y la versión, o el nombre de una rama.':
+    '该仓库没有发布版本。请加上 @ 和版本号，或分支名。',
+  'El tema pesa más de 2 MB.': '主题超过 2 MB。',
+  'El tema tiene errores y no se instaló:': '主题有错误，未安装：',
+  'El tema es para otra versión de Sofadash (pide {range}).':
+    '该主题适用于其他版本的 Sofadash（需要 {range}）。',
+  'No queda lugar en la tele para otro tema. Quitá alguno y probá de nuevo.':
+    '电视上没有空间再放主题了。移除一个后再试。',
+  'Dirección del tema': '主题地址',
+  'Un repo de GitHub, o un enlace a un .zip o a una carpeta.':
+    'GitHub 仓库，或 .zip 或文件夹的链接。',
+  'Pasale a la tele la dirección de un tema de la comunidad.': '把社区主题的地址发给电视。',
+  'Pegá el repo de GitHub o el enlace al tema.': '粘贴 GitHub 仓库或主题链接。',
+  'La tele lo revisa antes de instalarlo.': '电视会在安装前检查。',
+  'Actualizar a {version}': '更新到 {version}',
+  'Usar ahora': '立即使用',
+  'Escribir en la tele': '在电视上输入',
+  'Buscando versiones en GitHub…': '正在 GitHub 上查找版本…',
+  'Ya tenés la última versión.': '已是最新版本。',
+  'Hay una versión nueva: {version}.': '有新版本：{version}。',
+  'Instalando {source}…': '正在安装 {source}…',
+  'Listo: {name} {version}, de {author}.': '完成：{name} {version}，作者 {author}。',
 };

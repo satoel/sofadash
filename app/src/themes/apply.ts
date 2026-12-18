@@ -2,6 +2,7 @@ import type { SettingsService, ThemeChoices } from '../services/settings';
 import { scopeCss, validateCss } from './css';
 import { tokensToCss } from './tokens';
 import type { ColorSetting, Theme, TokenTree } from './types';
+import { installedThemes } from './installed';
 import { defaultTheme, findTheme } from '.';
 
 /** What the user picked for a theme's setting, if the theme still offers it. */
@@ -39,12 +40,15 @@ export function watchTheme(settings: SettingsService): void {
   const style = document.createElement('style');
   document.head.appendChild(style);
   let applied: ThemeChoices | null = null;
+  let appliedTheme: Theme | null = null;
 
   function apply(): void {
     const choices = settings.get().theme;
-    if (choices === applied) return;
-    applied = choices;
     const theme = findTheme(choices.id);
+    // An update of an installed theme brings a new object with the same id.
+    if (choices === applied && theme === appliedTheme) return;
+    applied = choices;
+    appliedTheme = theme;
     const variables = themeVariables(theme, choices);
     for (const name of Object.keys(variables)) {
       document.documentElement.style.setProperty(name, variables[name]!);
@@ -55,4 +59,5 @@ export function watchTheme(settings: SettingsService): void {
 
   apply();
   settings.subscribe(apply);
+  installedThemes().subscribe(apply);
 }

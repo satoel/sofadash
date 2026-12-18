@@ -26,7 +26,7 @@ const STEPS: Record<SetupStep, { title: Text; note?: Text; content: ComponentTyp
     content: CityStep,
   },
   clock: { title: '¿Cómo ves la hora y la temperatura?', content: ClockStep },
-  theme: { title: 'Elegí un tema', content: ThemePicker },
+  theme: { title: 'Elegí un tema', content: () => <ThemePicker /> },
   layout: { title: '¿Cómo querés ver el Inicio?', content: LayoutPicker },
   inputs: { title: 'Tus entradas HDMI', content: InputsStep },
   house: { title: '¿Usás Home Assistant?', content: () => <HouseSection from="setup" /> },

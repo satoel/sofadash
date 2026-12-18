@@ -30,6 +30,7 @@ import { HouseTileScreen } from './screens/HouseTileScreen';
 import { JellyfinScreen } from './screens/JellyfinScreen';
 import { JellyfinSignInScreen } from './screens/JellyfinSignInScreen';
 import { LinkScreen } from './screens/LinkScreen';
+import { ThemeInstallScreen } from './screens/ThemeInstallScreen';
 import { MoonlightSetupScreen } from './screens/MoonlightSetupScreen';
 import { MoonlightWakeScreen } from './screens/MoonlightWakeScreen';
 import { OverlayScreen } from './screens/OverlayScreen';
@@ -258,6 +259,8 @@ export function App({ platform, services }: AppProps) {
         return <MoonlightSetupScreen />;
       case 'moonlight-wake':
         return <MoonlightWakeScreen />;
+      case 'theme-install':
+        return <ThemeInstallScreen key={route.update || ''} update={route.update} />;
     }
   }
 

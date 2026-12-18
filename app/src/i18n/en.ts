@@ -429,4 +429,40 @@ export const en = {
     'Only to read the list of games: the password is not kept.',
   'No encontré Sunshine en {host}. ¿Está prendida la PC?':
     'Could not find Sunshine at {host}. Is the PC on?',
+  'Instalar tema': 'Install theme',
+  'Tema de la comunidad': 'Community theme',
+  '{name} {version}, de {author}. Instalado desde {source}.':
+    '{name} {version}, by {author}. Installed from {source}.',
+  'Buscar una versión nueva': 'Look for a new version',
+  'Pregunta en GitHub, solo cuando lo pedís': 'Asks GitHub, only when you ask',
+  'Quitar el tema': 'Remove the theme',
+  'Apretá OK otra vez para quitarlo de esta tele': 'Press OK again to remove it from this TV',
+  'Esa dirección no parece un tema. Probá con usuario/repo@versión o un enlace a un .zip.':
+    'That address does not look like a theme. Try user/repo@version or a link to a .zip.',
+  'No se pudo llegar al tema. Revisá que la tele tenga internet.':
+    'Could not reach the theme. Check that the TV is online.',
+  'No hay un tema en esa dirección.': 'There is no theme at that address.',
+  'El repo no tiene versiones publicadas. Agregá @ y la versión, o el nombre de una rama.':
+    'The repo has no published versions. Add @ and the version, or a branch name.',
+  'El tema pesa más de 2 MB.': 'The theme is larger than 2 MB.',
+  'El tema tiene errores y no se instaló:': 'The theme has errors and was not installed:',
+  'El tema es para otra versión de Sofadash (pide {range}).':
+    'The theme is for another version of Sofadash (it asks for {range}).',
+  'No queda lugar en la tele para otro tema. Quitá alguno y probá de nuevo.':
+    'There is no room left on the TV for another theme. Remove one and try again.',
+  'Dirección del tema': 'Theme address',
+  'Un repo de GitHub, o un enlace a un .zip o a una carpeta.':
+    'A GitHub repo, or a link to a .zip or a folder.',
+  'Pasale a la tele la dirección de un tema de la comunidad.':
+    'Give the TV the address of a community theme.',
+  'Pegá el repo de GitHub o el enlace al tema.': 'Paste the GitHub repo or the link to the theme.',
+  'La tele lo revisa antes de instalarlo.': 'The TV checks it before installing it.',
+  'Actualizar a {version}': 'Update to {version}',
+  'Usar ahora': 'Use it now',
+  'Escribir en la tele': 'Type it on the TV',
+  'Buscando versiones en GitHub…': 'Looking for versions on GitHub…',
+  'Ya tenés la última versión.': 'You already have the latest version.',
+  'Hay una versión nueva: {version}.': 'There is a new version: {version}.',
+  'Instalando {source}…': 'Installing {source}…',
+  'Listo: {name} {version}, de {author}.': 'Done: {name} {version}, by {author}.',
 };

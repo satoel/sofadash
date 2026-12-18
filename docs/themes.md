@@ -141,12 +141,26 @@ Reglas de los widgets:
 
 ## Instalar, actualizar y cambiar
 
-- **Fuentes:** GitHub (`usuario/repo@tag`, servido por jsDelivr), una URL a un `.zip`, o un QR que abre la página de vinculación en el celular para pegar la URL.
-- **Validación al instalar:** esquema de `theme.json`, `sofadashApi` compatible, contraste, CSS permitido, tamaño total de 2 MB o menos.
-- **Guardado:** el tema queda guardado en la tele. Abre sin internet y no se vuelve a bajar en cada arranque.
+Desde la 0.6.0, en Ajustes › Apariencia y temas › Instalar tema (ADR-014).
+
+- **Fuentes:** la dirección se escribe en el celular, con el QR de la pantalla (misma página y mismo PIN que la vinculación de Home Assistant), o en la tele con el teclado. Sirve:
+  - `usuario/repo@1.0.0`, con `/carpeta` al final si el tema no está en la raíz. Se baja de jsDelivr (`cdn.jsdelivr.net/gh/…`). Sin `@`, se usa el tag SemVer más nuevo del repo; si no hay tags, hay que poner una versión o una rama.
+  - Un enlace de GitHub (`github.com/usuario/repo`, o `…/tree/tag/carpeta`), que se lee igual que lo anterior.
+  - Un enlace a un `.zip` (4 MB como máximo). Adentro, el `theme.json` menos profundo marca la raíz del tema.
+  - Un enlace a la carpeta donde está `theme.json`, en cualquier servidor que deje leer los archivos desde otra página (CORS).
+- **Qué se baja:** solo lo que nombra `theme.json`: `tokens.json`, los CSS de `styles` y los SVG del fondo. No se pide nada más, ni `preview.png` (el selector dibuja una muestra con los tokens).
+- **Validación al instalar:** el mismo validador para todo, en la tele y en `npm run validate-theme`:
+  - `theme.json`: `id` como `autor.nombre` (minúsculas, números y guiones), nombre y autor de 40 caracteres o menos, `version` `x.y.z`, `sofadashApi` compatible con la API de la tele (hoy 1.0.0), rutas dentro del tema (sin `..`), hasta 4 CSS, 6 opciones y 12 capas de fondo.
+  - El autor `sofadash` es de los temas incluidos: un tema de la comunidad no puede usarlo.
+  - `tokens.json`: obligatorio, nombres simples, nada que traiga cosas de afuera (`url(`, `@`, `\`, `!important`, `<`, `;`…).
+  - Contraste, CSS permitido y fondo, como los temas incluidos.
+  - Todo junto, 2 MB o menos.
+  - Si algo falla, no se instala nada y la pantalla dice por qué, con los primeros problemas que encontró el validador.
+- **Guardado:** el tema queda guardado en la tele (`localStorage`). Abre sin internet y no se vuelve a bajar en cada arranque. Al arrancar se valida otra vez: si una versión nueva de Sofadash es más estricta, el tema se ignora y queda el tema Sofadash.
 - **Cambio en vivo:** cambiar de tema no reinicia la app. Se reemplazan los tokens y el CSS.
 - **Seguro:** si un tema tira error al dibujar, Sofadash vuelve al tema Sofadash y avisa. La secuencia ↓ ↓ ↑ ↑ → ← → ← vuelve al tema Sofadash y al layout Filas en cualquier momento. Reemplaza a mantener Back 5 segundos: en el Inicio, Back cierra Sofadash apenas se aprieta.
-- **Actualizaciones:** Ajustes muestra si hay versión nueva de un tema instalado desde GitHub. No se actualiza solo.
+- **Actualizaciones:** con un tema de GitHub elegido, Ajustes ofrece "Buscar una versión nueva". Solo pregunta a jsDelivr cuando se aprieta, nunca solo, y se actualiza si se acepta. Un tema de un `.zip` o de una carpeta se actualiza instalándolo de nuevo.
+- **Quitar:** "Quitar el tema", con un segundo OK para confirmar. Vuelve el tema Sofadash; las opciones elegidas de los otros temas quedan.
 
 ## Temas incluidos
 
@@ -167,7 +181,11 @@ Las tarjetas "Cine" y "Ambient" del diseño de Ajustes son ejemplos de temas de 
 
 ## Herramientas para autores (fase 3)
 
-- `npx sofadash-theme validate`: corre el mismo validador que la tele.
-- `npm run dev -- --theme ./mi-tema`: el tema en el navegador con la plataforma `mock`.
-- `npm run shots -- --theme ./mi-tema`: capturas 1920×1080 de cada pantalla.
-- Plantilla de repositorio en GitHub con un tema de ejemplo y su `preview.png`.
+- Hecho en la 0.6.0:
+  - `npm run validate-theme -- ./mi-tema`, desde una copia de este repo: corre el mismo validador que la tele y dice qué arreglar.
+  - `examples/tema-cine`: un tema completo para copiar (tokens, CSS, una opción de acento y dos capas de fondo), con los pasos para publicarlo.
+- Pendiente:
+  - `npx sofadash-theme validate`, sin clonar Sofadash (un paquete en npm).
+  - `npm run dev -- --theme ./mi-tema`: el tema en el navegador con la plataforma `mock`.
+  - `npm run shots -- --theme ./mi-tema`: capturas 1920×1080 de cada pantalla.
+  - Plantilla de repositorio en GitHub con el tema de ejemplo y su `preview.png`.

@@ -4,6 +4,20 @@ Lo que falta verificar en la TU7100. Cada entrega que necesite la tele agrega su
 
 Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (la Host PC IP del Developer Mode es la de la computadora con Apps2Samsung).
 
+## 0.6.0 · Temas de la comunidad
+
+Antes: un tema publicado en un repo de GitHub con un tag (sirve copiar `examples/tema-cine`).
+
+- [ ] **Desde el celular:** Ajustes › Apariencia y temas › Instalar tema. Escanear el QR, pegar `usuario/repo@1.0.0`. ¿Se instala y "Usar ahora" lo pone?
+- [ ] **jsDelivr desde la tele:** ¿los pedidos a `cdn.jsdelivr.net` y `data.jsdelivr.com` andan desde la `.wgt`? Sin `@versión`, ¿toma el tag más nuevo?
+- [ ] **Con el teclado:** "Escribir en la tele" con la misma dirección.
+- [ ] **Un `.zip`:** el enlace al zip de un release o de un tag.
+- [ ] **Un tema roto:** por ejemplo, con `url()` en el CSS. ¿Dice qué está mal y no instala nada?
+- [ ] **Usarlo un rato:** fondo animado, opción de acento, Inicio y Ajustes. ¿Fluido y legible?
+- [ ] **Sin internet:** desenchufar el router y reiniciar Sofadash. ¿Sigue el tema?
+- [ ] **Versión nueva:** subir un tag `1.0.1` y apretar "Buscar una versión nueva". ¿La ofrece y se actualiza?
+- [ ] **Quitar el tema:** ¿vuelve el tema Sofadash y la tele queda como antes?
+
 ## 0.5.2 · Jellyfin y Moonlight
 
 Antes: Moonlight 1.15 o más nueva (la de Ndriqim Lahu) instalada y emparejada con la PC; Sunshine prendido en la PC.

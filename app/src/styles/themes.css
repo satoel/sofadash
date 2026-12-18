@@ -55,6 +55,15 @@
 .theme-card__text b {
   color: var(--color-text);
 }
+/* As tall as the other cards: a sample on top, the name under it. */
+.theme-install__plus {
+  height: 104px;
+  font-size: 64px;
+  line-height: 104px;
+  text-align: center;
+  color: var(--color-accent);
+  background: var(--color-surface);
+}
 
 .layout-card {
   display: flex;

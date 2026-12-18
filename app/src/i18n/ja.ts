@@ -430,4 +430,41 @@ export const ja: Dictionary = {
     'ゲーム一覧を読むためだけに使い、パスワードは保存しません。',
   'No encontré Sunshine en {host}. ¿Está prendida la PC?':
     '{host} に Sunshine が見つかりません。PC はオンですか？',
+  'Instalar tema': 'テーマをインストール',
+  'Tema de la comunidad': 'コミュニティのテーマ',
+  '{name} {version}, de {author}. Instalado desde {source}.':
+    '{name} {version}（作者：{author}）。{source} からインストール。',
+  'Buscar una versión nueva': '新しいバージョンを探す',
+  'Pregunta en GitHub, solo cuando lo pedís': '頼んだときだけ GitHub に問い合わせます',
+  'Quitar el tema': 'テーマを削除',
+  'Apretá OK otra vez para quitarlo de esta tele': 'もう一度 OK を押すとこのテレビから削除します',
+  'Esa dirección no parece un tema. Probá con usuario/repo@versión o un enlace a un .zip.':
+    'そのアドレスはテーマではないようです。ユーザー/リポジトリ@バージョン か .zip へのリンクを試してください。',
+  'No se pudo llegar al tema. Revisá que la tele tenga internet.':
+    'テーマに接続できませんでした。テレビがインターネットにつながっているか確認してください。',
+  'No hay un tema en esa dirección.': 'そのアドレスにテーマはありません。',
+  'El repo no tiene versiones publicadas. Agregá @ y la versión, o el nombre de una rama.':
+    'リポジトリに公開バージョンがありません。@ とバージョンかブランチ名を付けてください。',
+  'El tema pesa más de 2 MB.': 'テーマが 2 MB を超えています。',
+  'El tema tiene errores y no se instaló:': 'テーマにエラーがあり、インストールしませんでした：',
+  'El tema es para otra versión de Sofadash (pide {range}).':
+    'このテーマは別のバージョンの Sofadash 用です（{range} が必要）。',
+  'No queda lugar en la tele para otro tema. Quitá alguno y probá de nuevo.':
+    'テレビに別のテーマを入れる空きがありません。どれかを削除してもう一度試してください。',
+  'Dirección del tema': 'テーマのアドレス',
+  'Un repo de GitHub, o un enlace a un .zip o a una carpeta.':
+    'GitHub のリポジトリ、または .zip かフォルダへのリンク。',
+  'Pasale a la tele la dirección de un tema de la comunidad.':
+    'コミュニティのテーマのアドレスをテレビに渡します。',
+  'Pegá el repo de GitHub o el enlace al tema.':
+    'GitHub のリポジトリかテーマへのリンクを貼り付けます。',
+  'La tele lo revisa antes de instalarlo.': 'テレビがインストール前にチェックします。',
+  'Actualizar a {version}': '{version} に更新',
+  'Usar ahora': '今すぐ使う',
+  'Escribir en la tele': 'テレビで入力',
+  'Buscando versiones en GitHub…': 'GitHub でバージョンを探しています…',
+  'Ya tenés la última versión.': '最新バージョンです。',
+  'Hay una versión nueva: {version}.': '新しいバージョンがあります：{version}。',
+  'Instalando {source}…': '{source} をインストール中…',
+  'Listo: {name} {version}, de {author}.': '完了：{name} {version}（作者：{author}）。',
 };

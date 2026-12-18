@@ -52,3 +52,12 @@
   font-size: 20px;
   color: var(--color-text-muted);
 }
+
+/* What the validator found wrong in a community theme. */
+.theme-install__problems {
+  margin: 0 0 24px;
+  padding-left: 32px;
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}

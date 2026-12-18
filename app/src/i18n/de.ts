@@ -433,4 +433,41 @@ export const de: Dictionary = {
     'Nur um die Spieleliste zu lesen: das Passwort wird nicht gespeichert.',
   'No encontré Sunshine en {host}. ¿Está prendida la PC?':
     'Sunshine auf {host} nicht gefunden. Ist der PC an?',
+  'Instalar tema': 'Theme installieren',
+  'Tema de la comunidad': 'Community-Theme',
+  '{name} {version}, de {author}. Instalado desde {source}.':
+    '{name} {version} von {author}. Installiert von {source}.',
+  'Buscar una versión nueva': 'Nach neuer Version suchen',
+  'Pregunta en GitHub, solo cuando lo pedís': 'Fragt GitHub, nur wenn du es willst',
+  'Quitar el tema': 'Theme entfernen',
+  'Apretá OK otra vez para quitarlo de esta tele':
+    'Drück nochmal OK, um es von diesem Fernseher zu entfernen',
+  'Esa dirección no parece un tema. Probá con usuario/repo@versión o un enlace a un .zip.':
+    'Diese Adresse sieht nicht nach einem Theme aus. Versuch es mit nutzer/repo@version oder einem Link zu einer .zip.',
+  'No se pudo llegar al tema. Revisá que la tele tenga internet.':
+    'Das Theme ist nicht erreichbar. Prüf, ob der Fernseher online ist.',
+  'No hay un tema en esa dirección.': 'Unter dieser Adresse gibt es kein Theme.',
+  'El repo no tiene versiones publicadas. Agregá @ y la versión, o el nombre de una rama.':
+    'Das Repo hat keine veröffentlichten Versionen. Füg @ und die Version oder einen Branch-Namen hinzu.',
+  'El tema pesa más de 2 MB.': 'Das Theme ist größer als 2 MB.',
+  'El tema tiene errores y no se instaló:': 'Das Theme hat Fehler und wurde nicht installiert:',
+  'El tema es para otra versión de Sofadash (pide {range}).':
+    'Das Theme ist für eine andere Sofadash-Version (verlangt {range}).',
+  'No queda lugar en la tele para otro tema. Quitá alguno y probá de nuevo.':
+    'Auf dem Fernseher ist kein Platz für ein weiteres Theme. Entfern eins und versuch es nochmal.',
+  'Dirección del tema': 'Adresse des Themes',
+  'Un repo de GitHub, o un enlace a un .zip o a una carpeta.':
+    'Ein GitHub-Repo oder ein Link zu einer .zip oder einem Ordner.',
+  'Pasale a la tele la dirección de un tema de la comunidad.':
+    'Gib dem Fernseher die Adresse eines Community-Themes.',
+  'Pegá el repo de GitHub o el enlace al tema.': 'Füg das GitHub-Repo oder den Link zum Theme ein.',
+  'La tele lo revisa antes de instalarlo.': 'Der Fernseher prüft es vor der Installation.',
+  'Actualizar a {version}': 'Auf {version} aktualisieren',
+  'Usar ahora': 'Jetzt verwenden',
+  'Escribir en la tele': 'Am Fernseher eintippen',
+  'Buscando versiones en GitHub…': 'Suche Versionen auf GitHub…',
+  'Ya tenés la última versión.': 'Du hast schon die neueste Version.',
+  'Hay una versión nueva: {version}.': 'Es gibt eine neue Version: {version}.',
+  'Instalando {source}…': 'Installiere {source}…',
+  'Listo: {name} {version}, de {author}.': 'Fertig: {name} {version} von {author}.',
 };

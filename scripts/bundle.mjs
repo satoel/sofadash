@@ -6,7 +6,7 @@ export const root = fileURLToPath(new URL('..', import.meta.url));
 export const { version } = JSON.parse(await readFile(`${root}package.json`, 'utf8'));
 
 /** `import text from './file?raw'`, as Vite (and so Vitest) does it. */
-const rawFiles = {
+export const rawFiles = {
   name: 'raw-files',
   setup(build) {
     build.onResolve({ filter: /\?raw$/ }, ({ path, resolveDir }) => ({

@@ -79,15 +79,16 @@ export function createSunshine(launchService: () => Promise<void>): PlatformAdap
 
 export function createLinker(launchService: () => Promise<void>): PlatformAdapter['linker'] {
   return {
-    async start(pin, secret, language) {
+    async start(pin, secret, language, purpose = 'home-assistant') {
       const answer = await launchAndAsk<{ origin: string }>(launchService, 'start', {
         pin,
         secret,
         language,
+        purpose,
       });
       return answer.origin;
     },
-    poll: (secret) => ask<LinkPoll>('poll', { secret }),
+    poll: <Result>(secret: string) => ask<LinkPoll<Result>>('poll', { secret }),
     async stop(secret) {
       await ask('stop', { secret });
     },

@@ -6,6 +6,7 @@ import { resetLooks } from '../services/settings';
 import { findTheme } from '../themes';
 import { findLayout } from '../layouts';
 import { Layout } from '../layouts/Layout';
+import { installedThemes } from '../themes/installed';
 import { ThemeBoundary } from '../themes/ThemeBoundary';
 import { createWidgets } from '../widgets';
 
@@ -15,6 +16,7 @@ export function HomeScreen() {
   const hasHome = status !== 'off';
   const hasWeather = useStore(weather.store) !== null;
   const looks = useStore(settings);
+  useStore(installedThemes());
   const choices = looks.homeAssistant;
   const widgets = useMemo(
     () => createWidgets({ house, choices, hasHome, hasWeather }),

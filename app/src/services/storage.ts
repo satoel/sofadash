@@ -27,3 +27,14 @@ export function writeJson(name: string, value: unknown): void {
     console.warn(`Could not store "${name}"`, error);
   }
 }
+
+/** Like writeJson, but says whether it fit: the TV's storage is not endless. */
+export function tryWriteJson(name: string, value: unknown): boolean {
+  try {
+    localStorage.setItem(keyFor(name), JSON.stringify(value));
+    return true;
+  } catch (error) {
+    console.warn(`Could not store "${name}"`, error);
+    return false;
+  }
+}

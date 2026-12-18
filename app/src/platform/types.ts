@@ -38,10 +38,18 @@ export type RemoteKey = 'back' | 'red' | 'green' | 'yellow' | 'blue';
 export type LinkResult =
   { url: string; token: string } | { url: string; code: string; clientId: string };
 
-export interface LinkPoll {
+/** What the phone sent to install a theme: as typed, for the app to read and check. */
+export interface ThemeLinkResult {
+  theme: string;
+}
+
+/** What the phone is for. */
+export type LinkPurpose = 'home-assistant' | 'theme';
+
+export interface LinkPoll<Result = LinkResult> {
   status: 'waiting' | 'opened' | 'done' | 'gone';
   /** Once, when done. */
-  result?: LinkResult;
+  result?: Result;
 }
 
 /** A game as Sunshine lists it, with what Moonlight needs to open it. */
@@ -89,11 +97,11 @@ export interface PlatformAdapter {
     /** Asks the TV to send the color keys to the app. */
     register(): void;
   };
-  /** Lets a phone in the same network link Home Assistant. */
+  /** Lets a phone in the same network link Home Assistant, or send a theme to install. */
   linker: {
     /** Resolves to the address that the phone has to open. The secret is for the other calls. */
-    start(pin: string, secret: string, language: string): Promise<string>;
-    poll(secret: string): Promise<LinkPoll>;
+    start(pin: string, secret: string, language: string, purpose?: LinkPurpose): Promise<string>;
+    poll<Result = LinkResult>(secret: string): Promise<LinkPoll<Result>>;
     stop(secret: string): Promise<void>;
   };
   /**

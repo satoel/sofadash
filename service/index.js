@@ -23,6 +23,8 @@ var GOODBYE_MS = 10 * 1000;
 var PROBE_MS = 6000;
 var MAX_WRONG_PINS = 5;
 var MAX_BODY = 8192;
+var MAX_SOURCE = 500;
+var PURPOSES = ['home-assistant', 'theme'];
 var SUNSHINE_PORT = 47990;
 var SUNSHINE_MS = 8000;
 var MAX_GAMES = 40;
@@ -47,6 +49,12 @@ var TEXTS = {
     notFound:
       'La tele no encuentra un Home Assistant en {url}. Si usaste un nombre, probá con la IP.',
     wrong: 'Algo salió mal. Probá de nuevo.',
+    themeTitle: 'Instalá un tema',
+    themeSource: 'Tema de GitHub (usuario/repo@versión) o dirección de un .zip',
+    themeGo: 'Mandar a la tele',
+    themeHint: 'Por ejemplo: autor/mi-tema@1.0.0',
+    badTheme: 'No es un tema de GitHub ni una dirección.',
+    themeDone: 'La tele lo está bajando y revisando.',
   },
   en: {
     title: 'Connect your Home Assistant',
@@ -64,6 +72,12 @@ var TEXTS = {
     badUrl: 'That address is not valid.',
     notFound: 'The TV cannot find a Home Assistant at {url}. If you used a name, try the IP.',
     wrong: 'Something went wrong. Try again.',
+    themeTitle: 'Install a theme',
+    themeSource: 'GitHub theme (user/repo@version) or the address of a .zip',
+    themeGo: 'Send to the TV',
+    themeHint: 'For example: author/my-theme@1.0.0',
+    badTheme: 'That is not a GitHub theme or an address.',
+    themeDone: 'The TV is downloading and checking it.',
   },
   de: {
     title: 'Verbinde dein Home Assistant',
@@ -82,6 +96,12 @@ var TEXTS = {
     notFound:
       'Der Fernseher findet unter {url} kein Home Assistant. Versuch es mit der IP statt mit einem Namen.',
     wrong: 'Etwas ist schiefgelaufen. Versuch es noch mal.',
+    themeTitle: 'Design installieren',
+    themeSource: 'Design auf GitHub (benutzer/repo@version) oder Adresse einer .zip',
+    themeGo: 'An den Fernseher senden',
+    themeHint: 'Zum Beispiel: autor/mein-design@1.0.0',
+    badTheme: 'Das ist weder ein Design auf GitHub noch eine Adresse.',
+    themeDone: 'Der Fernseher lädt es herunter und prüft es.',
   },
   ru: {
     title: 'Подключите Home Assistant',
@@ -100,6 +120,12 @@ var TEXTS = {
     notFound:
       'Телевизор не находит Home Assistant по адресу {url}. Если указали имя, попробуйте IP.',
     wrong: 'Что-то пошло не так. Попробуйте снова.',
+    themeTitle: 'Установите тему',
+    themeSource: 'Тема на GitHub (user/repo@версия) или адрес .zip',
+    themeGo: 'Отправить на телевизор',
+    themeHint: 'Например: author/my-theme@1.0.0',
+    badTheme: 'Это не тема GitHub и не адрес.',
+    themeDone: 'Телевизор скачивает и проверяет её.',
   },
   ja: {
     title: 'Home Assistant に接続',
@@ -118,6 +144,12 @@ var TEXTS = {
     notFound:
       'テレビから {url} の Home Assistant が見つかりません。名前の代わりにIPアドレスをお試しください。',
     wrong: '問題が発生しました。もう一度お試しください。',
+    themeTitle: 'テーマをインストール',
+    themeSource: 'GitHub のテーマ(user/repo@バージョン)または .zip のアドレス',
+    themeGo: 'テレビに送る',
+    themeHint: '例:author/my-theme@1.0.0',
+    badTheme: 'GitHub のテーマでもアドレスでもありません。',
+    themeDone: 'テレビがダウンロードして確認しています。',
   },
   zh: {
     title: '连接你的 Home Assistant',
@@ -135,6 +167,12 @@ var TEXTS = {
     badUrl: '该地址无效。',
     notFound: '电视在 {url} 找不到 Home Assistant。如果用的是名称,请改用 IP。',
     wrong: '出了点问题,请重试。',
+    themeTitle: '安装主题',
+    themeSource: 'GitHub 主题(user/repo@版本)或 .zip 的地址',
+    themeGo: '发送到电视',
+    themeHint: '例如:author/my-theme@1.0.0',
+    badTheme: '这不是 GitHub 主题,也不是地址。',
+    themeDone: '电视正在下载并检查它。',
   },
 };
 
@@ -174,7 +212,35 @@ ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
 <script>if(/^#\\d{4}$/.test(location.hash))document.getElementById('pin').value=location.hash.slice(1)</script>`);
 }
 
-var donePage = () => page(`<h1>${texts.done}</h1><p>${texts.look}</p>`);
+function themeFormPage(values, error) {
+  return page(`<h1>${texts.themeTitle}</h1>
+${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
+<form method="post" action="/theme" autocomplete="off">
+<label for="pin">${texts.pin}</label>
+<input id="pin" name="pin" inputmode="numeric" maxlength="4" required value="${escapeHtml(values.pin || '')}">
+<label for="source">${texts.themeSource}</label>
+<input id="source" name="source" inputmode="url" autocapitalize="off" required maxlength="${MAX_SOURCE}" placeholder="${texts.themeHint}" value="${escapeHtml(values.source || '')}">
+<button>${texts.themeGo}</button></form>
+<script>if(/^#\\d{4}$/.test(location.hash))document.getElementById('pin').value=location.hash.slice(1)</script>`);
+}
+
+/**
+ * Only its shape: the app downloads and checks it. The same shapes as
+ * app/src/themes/source.ts: user/repo@tag, a GitHub address or any http(s) address.
+ */
+function isThemeSource(text) {
+  var source = String(text || '').trim();
+  return (
+    source.length > 0 &&
+    source.length <= MAX_SOURCE &&
+    !/\s/.test(source) &&
+    (/^https?:\/\//i.test(source) ||
+      /^[a-z0-9][a-z0-9-]*\/[\w.-]+(@[\w.-]+)?(\/[\w.-]+)*\/?$/i.test(source))
+  );
+}
+
+var donePage = (purpose) =>
+  page(`<h1>${texts.done}</h1><p>${purpose === 'theme' ? texts.themeDone : texts.look}</p>`);
 var closedPage = () => page(`<h1>${texts.closed}</h1><p>${texts.again}</p>`);
 
 /**
@@ -414,7 +480,7 @@ function createLinkServer(options) {
   function finish(response, result) {
     session.result = result;
     session.status = 'done';
-    html(response, donePage());
+    html(response, donePage(session.purpose));
   }
 
   /** What the app on this same TV asks for. */
@@ -442,11 +508,21 @@ function createLinkServer(options) {
     if (path === '/app/start') {
       if (!/^\d{4}$/.test(pin) || String(secret).length < 16) return json(response, {}, 400);
       texts = TEXTS[fields.language] || TEXTS.es;
+      var purpose = PURPOSES.indexOf(fields.purpose) < 0 ? PURPOSES[0] : fields.purpose;
       settings.findAddress((address) => {
         if (!address) return json(response, { error: 'no-address' }, 500);
         var origin = `http://${address}:${server.address().port}`;
         var state = crypto.randomBytes(16).toString('hex');
-        session = { pin, secret, state, origin, status: 'waiting', url: null, wrongPins: 0 };
+        session = {
+          pin,
+          secret,
+          purpose,
+          state,
+          origin,
+          status: 'waiting',
+          url: null,
+          wrongPins: 0,
+        };
         scheduleClose(settings.sessionMs);
         json(response, { origin });
       });
@@ -468,20 +544,36 @@ function createLinkServer(options) {
     json(response, { status, result });
   }
 
+  /** False, having answered, if the pin is not the TV's. Too many wrong ones end the session. */
+  function checkPin(pin, response, retry) {
+    if (pin === session.pin) return true;
+    session.wrongPins++;
+    if (session.wrongPins >= MAX_WRONG_PINS) {
+      session = null;
+      html(response, closedPage(), 410);
+    } else {
+      html(response, retry(texts.badPin), 403);
+    }
+    return false;
+  }
+
+  function handleThemeForm(body, response) {
+    var fields = querystring.parse(body);
+    var source = String(fields.source || '').trim();
+    if (!checkPin(fields.pin, response, (error) => themeFormPage({ source }, error))) return;
+    if (!isThemeSource(source)) {
+      return html(response, themeFormPage({ pin: fields.pin, source }, texts.badTheme), 400);
+    }
+    finish(response, { theme: source });
+  }
+
   function handleForm(body, response) {
     var fields = querystring.parse(body);
     var pin = fields.pin;
     var typedUrl = fields.url;
     var token = fields.token;
     var values = { pin, url: typedUrl };
-    if (pin !== session.pin) {
-      session.wrongPins++;
-      if (session.wrongPins >= MAX_WRONG_PINS) {
-        session = null;
-        return html(response, closedPage(), 410);
-      }
-      return html(response, formPage({ url: typedUrl }, texts.badPin), 403);
-    }
+    if (!checkPin(pin, response, (error) => formPage({ url: typedUrl }, error))) return;
     var url = normalizeUrl(typedUrl);
     if (!url) return html(response, formPage(values, texts.badUrl), 400);
 
@@ -512,12 +604,15 @@ function createLinkServer(options) {
       return readBody(request, (body) => handleApp(pathname, body, response));
     }
     if (!session) return html(response, closedPage(), 410);
-    if (pathname === '/link' && request.method === 'POST') {
-      return readBody(request, (body) =>
-        session ? handleForm(body, response) : html(response, closedPage(), 410)
-      );
+    var isTheme = session.purpose === 'theme';
+    if (pathname === (isTheme ? '/theme' : '/link') && request.method === 'POST') {
+      return readBody(request, (body) => {
+        if (!session) return html(response, closedPage(), 410);
+        if (isTheme) handleThemeForm(body, response);
+        else handleForm(body, response);
+      });
     }
-    if (pathname === '/callback') {
+    if (pathname === '/callback' && !isTheme) {
       var code = url.query.code;
       if (!session.url || !code || url.query.state !== session.state) {
         return html(response, formPage({}, texts.wrong), 400);
@@ -525,9 +620,9 @@ function createLinkServer(options) {
       return finish(response, { url: session.url, code, clientId: `${session.origin}/` });
     }
     if (pathname === '/') {
-      if (session.status === 'done') return html(response, donePage());
+      if (session.status === 'done') return html(response, donePage(session.purpose));
       session.status = 'opened';
-      return html(response, formPage({}));
+      return html(response, isTheme ? themeFormPage({}) : formPage({}));
     }
     html(response, page('<h1>404</h1>'), 404);
   }
@@ -582,6 +677,7 @@ module.exports = {
   createLinkServer,
   crc32,
   gameIds,
+  isThemeSource,
   normalizeUrl,
   // Called by Tizen. Launching a service that already runs is a request.
   onStart: start,

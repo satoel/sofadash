@@ -1,0 +1,41 @@
+{
+  "id": "ejemplo.cine",
+  "name": "Cine",
+  "version": "1.0.0",
+  "author": "ejemplo",
+  "description": "Negro de sala de cine con acento dorado y un telón",
+  "sofadashApi": "^1.0",
+  "tokens": "tokens.json",
+  "styles": ["theme.css"],
+  "settings": [
+    {
+      "id": "accent",
+      "label": "Acento",
+      "type": "color",
+      "default": "#E8C26B",
+      "options": ["#E8C26B", "#F28C8C", "#8FC7E8"],
+      "token": "color.accent"
+    }
+  ],
+  "background": {
+    "layers": [
+      {
+        "src": "assets/telon.svg",
+        "left": 0,
+        "top": 0,
+        "width": 1920,
+        "height": 1080,
+        "motion": "none"
+      },
+      {
+        "src": "assets/luz.svg",
+        "left": 0,
+        "top": 0,
+        "width": 1920,
+        "height": 1080,
+        "motion": "twinkle",
+        "seconds": 9
+      }
+    ]
+  }
+}

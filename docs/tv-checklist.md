@@ -4,6 +4,17 @@ Lo que falta verificar en la TU7100. Cada entrega que necesite la tele agrega su
 
 Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (la Host PC IP del Developer Mode es la de la computadora con Apps2Samsung).
 
+## 0.6.3 · Margen de las pantallas de Moonlight, Jellyfin y temas
+
+Antes: Moonlight y Jellyfin prendidos en Ajustes.
+
+- [ ] **Moonlight:** Ajustes › Moonlight › buscar la PC. ¿El teclado entra entero, con el mismo margen que Ajustes? ¿Siguiente queda al lado del teclado, del ancho de un botón?
+- [ ] **Escribir largo:** escribir una dirección de más de 30 letras. ¿Se ve lo último que se escribió y el texto no pisa el botón Siguiente?
+- [ ] **Jellyfin:** Ajustes › Jellyfin › usuario y contraseña, y Quick Connect. ¿Mismo margen?
+- [ ] **Temas:** Ajustes › Apariencia y temas › Instalar tema › escribir la dirección. ¿Mismo margen?
+- [ ] **Juegos y Jellyfin en el Inicio:** abrir "Juegos de la PC" y Jellyfin. ¿El título y la grilla quedan separados del borde, y la última fila entra?
+- [ ] **Lo de antes sigue:** el teclado de Home Assistant (Vincular con usuario y contraseña) y el de nombre de una entrada HDMI se ven igual que antes, salvo el botón más angosto.
+
 ## 0.6.2 · Modo ambiente con la casa y revisión de código
 
 Antes: Home Assistant vinculado, con alguna luz prendida y, si hay, una puerta o cerradura. Ajustes › Protector de pantalla prendido (bajar los minutos para no esperar).

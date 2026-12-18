@@ -25,7 +25,9 @@ export function SourceNameScreen({ sourceId, from }: { sourceId: string; from: S
       <div class="typing">
         <div class="typing__keyboard">
           <div class="typing__text">
-            {name || <span class="typing__placeholder">{t('Por ejemplo, PS5')}</span>}
+            <span class="typing__line">
+              {name || <span class="typing__placeholder">{t('Por ejemplo, PS5')}</span>}
+            </span>
           </div>
           <Keyboard
             digits

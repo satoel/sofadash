@@ -51,7 +51,9 @@ export function CityPicker({ onPick }: { onPick: (city: City) => void }) {
     <div class="typing">
       <div class="typing__keyboard">
         <div class="typing__text typing__text--name">
-          {query || <span class="typing__placeholder">{t('Ciudad')}</span>}
+          <span class="typing__line">
+            {query || <span class="typing__placeholder">{t('Ciudad')}</span>}
+          </span>
         </div>
         <Keyboard onType={type} onDelete={() => setQuery((old) => old.slice(0, -1))} />
       </div>

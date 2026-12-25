@@ -2,6 +2,14 @@
 
 Versiones según [SemVer](https://semver.org/lang/es/). Mientras sea 0.x, puede cambiar cualquier cosa.
 
+## 0.7.1 · 2026-12-24
+
+- Arreglo: en Ajustes › Apariencia y temas, el "Layout del Inicio" (Filas o Grilla) quedaba cortado abajo y tapado por las pestañas, y con ↓ el foco saltaba a las pestañas sin dejar verlo. La sección no tenía scroll y era más alta que el lugar que queda arriba de la barra.
+- Ahora todas las secciones de Ajustes tienen scroll: con ↓ se recorre todo, la tarjeta con el foco siempre queda a la vista, y recién después de la última se llega a las pestañas. La parte que se mueve termina arriba de la barra, así que nada queda debajo de las pestañas.
+- Toda tarjeta dentro de una zona con scroll se muestra sola al recibir el foco, sin que cada pantalla tenga que pedirlo.
+- Más pruebas (416). El paquete pesa 145,5 KB comprimido, de 150.
+- Falta probarlo en la tele: ver `docs/tv-checklist.md`.
+
 ## 0.7.0 · 2026-12-18
 
 - Pantallas al costado: Apps, Jellyfin, Inicio, Casa, Juegos de la PC, las pantallas propias y Ajustes quedan una al lado de la otra, con el Inicio en el medio y Ajustes al final. Con ← o → desde el borde de una pantalla se pasa a la de al lado. En los bordes flotan flechas semitransparentes con el nombre de la pantalla que viene (ADR-017).

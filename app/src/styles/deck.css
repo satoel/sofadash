@@ -57,6 +57,13 @@
   background: var(--color-surface);
   color: var(--color-text);
 }
+/* The bar is 63px tall (16 + 1 + a 46px tab): Settings ends above it, with room for the focus. */
+.deck--bar .screen--settings {
+  padding-bottom: calc(var(--space-safe-y) + 80px);
+}
+.deck--bar .settings__content > .scroll {
+  height: auto;
+}
 /* What the tabs take, off the height of the screens that scroll. */
 .deck--bar .apps,
 .deck--bar .scroll,

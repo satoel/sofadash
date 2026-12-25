@@ -1,6 +1,5 @@
 import { t } from '../../i18n';
 import { useApp } from '../../app-context';
-import { ScrollArea } from '../../components/ScrollArea';
 import { deckPages, MAX_OWN, newOwnId } from '../../navigation/pages';
 import { useDeckPages } from '../../navigation/Deck';
 import { useStore } from '../../services/store';
@@ -30,29 +29,22 @@ export function ScreensSection() {
     goTo({ name: 'screen-menu', id });
   };
   return (
-    <ScrollArea>
-      {(reveal) => (
-        <>
-          <h2 class="label">{t('Pantallas')}</h2>
-          <p class="settings__note">
-            {t('Se pasa de una a otra con ← y → desde el borde, o con las pestañas de abajo.')}
-          </p>
-          {list.map((id, index) => (
-            <Action
-              key={id}
-              id={`screen:${id}`}
-              title={name(id)}
-              text={screens.hidden.indexOf(id) >= 0 ? t('Oculta') : undefined}
-              value={t('Lugar {n} de {total}', { n: index + 1, total: list.length + 1 })}
-              onFocus={reveal}
-              onPress={() => goTo({ name: 'screen-menu', id })}
-            />
-          ))}
-          {screens.own.length < MAX_OWN && (
-            <Action id="add" title={t('Agregar')} onFocus={reveal} onPress={add} />
-          )}
-        </>
-      )}
-    </ScrollArea>
+    <>
+      <h2 class="label">{t('Pantallas')}</h2>
+      <p class="settings__note">
+        {t('Se pasa de una a otra con ← y → desde el borde, o con las pestañas de abajo.')}
+      </p>
+      {list.map((id, index) => (
+        <Action
+          key={id}
+          id={`screen:${id}`}
+          title={name(id)}
+          text={screens.hidden.indexOf(id) >= 0 ? t('Oculta') : undefined}
+          value={t('Lugar {n} de {total}', { n: index + 1, total: list.length + 1 })}
+          onPress={() => goTo({ name: 'screen-menu', id })}
+        />
+      ))}
+      {screens.own.length < MAX_OWN && <Action id="add" title={t('Agregar')} onPress={add} />}
+    </>
   );
 }

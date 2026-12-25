@@ -1,6 +1,7 @@
 import { tName, trail } from '../i18n';
 import { useApp } from '../app-context';
 import { Card } from '../components/Card';
+import { ScrollArea } from '../components/ScrollArea';
 import { FocusGroup } from '../navigation/FocusGroup';
 import { Screen } from '../navigation/Screen';
 import type { SettingsSection } from '../routes';
@@ -72,7 +73,10 @@ export function SettingsScreen({ section }: { section: SettingsSection }) {
           ))}
         </FocusGroup>
         <FocusGroup focusKey="settings:content" className="settings__content" key={section}>
-          <Section />
+          {/* Every section scrolls: some are taller than the room above the tabs. */}
+          <ScrollArea>
+            <Section />
+          </ScrollArea>
         </FocusGroup>
       </div>
     </Screen>

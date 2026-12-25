@@ -21,6 +21,8 @@
   color: var(--color-text);
 }
 .settings__content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0;
 }
@@ -170,7 +172,22 @@
   transition: transform var(--motion-screen-ms) var(--motion-easing);
 }
 
+/*
+ * The sections scroll in whatever room is left under the title (and above the tabs, in the deck),
+ * so the last card of a long one is never cut off or drawn under the tabs.
+ */
+.screen--settings {
+  display: flex;
+  flex-direction: column;
+}
+.settings {
+  flex: 1;
+  min-height: 0;
+}
 .settings__content > .scroll {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
   margin-top: -24px;
 }
 .toggle__words {

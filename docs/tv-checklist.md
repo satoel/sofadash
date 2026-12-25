@@ -4,6 +4,13 @@ Lo que falta verificar en la TU7100. Cada entrega que necesite la tele agrega su
 
 Cómo instalar: Apps2Samsung › Custom WGT File › `dist/sofadash.wgt` (la Host PC IP del Developer Mode es la de la computadora con Apps2Samsung).
 
+## 0.7.1 · Ajustes con scroll, sin quedar debajo de las pestañas
+
+- [ ] **Apariencia y temas:** bajar con ↓ desde el primer tema. ¿Pasa por todos los temas, los colores y el fondo, y llega a Filas y Grilla, que suben y se ven enteras arriba de la barra? Recién con ↓ desde Filas o Grilla, ¿llega a las pestañas?
+- [ ] **Nada tapado:** mientras se baja, ¿alguna tarjeta queda pisada por la barra de pestañas o cortada abajo? Con ↑ desde las pestañas, ¿vuelve al contenido y sube hasta el principio?
+- [ ] **Las demás secciones:** Entradas HDMI, Home Assistant, Notificaciones, Idioma y sistema y Pantallas. ¿Se recorren enteras con ↓, con la tarjeta con el foco siempre a la vista?
+- [ ] **Con un tema de la comunidad instalado:** sale el bloque "Tema de la comunidad" abajo. ¿Se llega a "Quitar el tema" y a los layouts?
+
 ## 0.7.0 · Pantallas al costado, pestañas y layouts
 
 Antes: Home Assistant vinculado con ambientes (para que aparezca Casa) y Moonlight prendido (para Juegos de la PC).

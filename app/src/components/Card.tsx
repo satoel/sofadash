@@ -2,6 +2,7 @@ import { useFocusable } from '@noriginmedia/norigin-spatial-navigation';
 import type { ComponentChildren } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { rememberFocus, ScreenContext, useInitialFocus } from '../navigation/Screen';
+import { RevealContext } from '../navigation/useReveal';
 
 const HOLD_MS = 700;
 
@@ -32,6 +33,7 @@ export function Card(props: CardProps) {
 function CardBody(props: CardProps) {
   const { id, className = '', onPress, onHold, onFocus, onBlur, onArrow, children } = props;
   const screen = useContext(ScreenContext).name;
+  const reveal = useContext(RevealContext);
   const [pressed, setPressed] = useState(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const focusKey = `${screen}:${id}`;
@@ -68,6 +70,8 @@ function CardBody(props: CardProps) {
     },
     onFocus(layout) {
       rememberFocus(screen, focusKey);
+      // Inside a ScrollArea, out of sight under the tabs or past the bottom otherwise.
+      if (reveal) reveal(layout.node);
       if (onFocus) onFocus(layout.node);
     },
     onBlur() {

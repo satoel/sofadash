@@ -1,4 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { createContext } from 'preact';
+import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
+
+/** The `reveal` of the scrolling area around a card, which every card calls when focused. */
+export const RevealContext = createContext<((node: HTMLElement) => void) | null>(null);
 
 /**
  * Scrolls a strip of cards inside a clipped viewport so that the focused one is in full view.
@@ -11,7 +15,8 @@ export function useReveal(axis: 'x' | 'y', margin: number) {
 
   const lastCard = useRef<HTMLElement | null>(null);
 
-  function reveal(card: HTMLElement): void {
+  // The same function on every render, so that the cards that get it through RevealContext stay put.
+  const reveal = useCallback((card: HTMLElement): void => {
     lastCard.current = card;
     if (!viewport.current || !viewport.current.contains(card)) return;
     const isX = axis === 'x';
@@ -19,7 +24,7 @@ export function useReveal(axis: 'x' | 'y', margin: number) {
     const start = (isX ? card.offsetLeft : card.offsetTop) - margin;
     const end = start + (isX ? card.offsetWidth : card.offsetHeight) + 2 * margin;
     setOffset((old) => Math.max(0, Math.min(start, Math.max(old, end - size))));
-  }
+  }, []);
 
   // Cards that arrive late, or an input that grows, push the focused one around.
   useLayoutEffect(() => {
